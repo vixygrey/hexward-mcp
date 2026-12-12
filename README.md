@@ -1,9 +1,9 @@
 <!-- markdownlint-disable MD013 -->
 <!-- The masthead image deliberately comes before the title, so MD041 (first line must be a heading) does not apply to it. -->
 <!-- markdownlint-disable-next-line MD041 -->
-![Hexward: every line warded. The unicursal hexagram sigil beside the name, over a starfield: grounded reads, edits that can't clobber, rules that hold, never calls a model.](docs/assets/social-preview.png)
+![Hexward, the wards: the unicursal hexagram sigil inside a hexagon, with a crescent at its heart, glowing crimson on a night sky with drifting blossom petals.](docs/assets/hexward-masthead.png)
 
-# Hexward
+# 🥀 Hexward
 
 **Every line warded.**
 
@@ -126,3 +126,7 @@ Licensed under either of
 at your option.
 
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, as defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
+
+---
+
+🌸 Hexward is part of [the estate](https://github.com/vixygrey), vixygrey's family of projects.
