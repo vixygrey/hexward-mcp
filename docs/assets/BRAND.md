@@ -12,7 +12,7 @@ All of them share one palette, one type system, and one voice.
 | --- | --- |
 | **Name** | Hexward |
 | **Room** | *the wards* |
-| **Glyph** | 🥀 |
+| **Glyph** | 🔮 |
 | **Hook** | Every line warded. |
 
 **Motif.** The Hexward mark from [ADR-0030](../decisions/0030-full-occult-identity.md), a unicursal hexagram sigil inside a hexagon with a crescent at its heart, glowing crimson on the estate night.

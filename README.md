@@ -3,7 +3,7 @@
 <!-- markdownlint-disable-next-line MD041 -->
 ![Hexward, the wards: the unicursal hexagram sigil inside a hexagon, with a crescent at its heart, glowing crimson on a night sky with drifting blossom petals.](docs/assets/hexward-masthead.png)
 
-# 🥀 Hexward
+# 🔮 Hexward
 
 **Every line warded.**
 
