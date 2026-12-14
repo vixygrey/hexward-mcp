@@ -8,7 +8,7 @@ This design implements [requirements.md](requirements.md).
 Intent and rationale live in [VISION.md](../VISION.md), [docs/overview.md](../docs/overview.md), and the decision records in [docs/decisions/](../docs/decisions/), which this document cites as ADR-NNNN.
 User-facing behavior follows [docs/experience.md](../docs/experience.md).
 
-Hexward is one Rust binary built from a Cargo workspace (Rust 2024 edition, MSRV pinned in `rust-toolchain.toml`), on the Tokio runtime.
+Hexward is one Rust binary built from a Cargo workspace (Rust 2024 edition; the release it builds with pinned in `rust-toolchain.toml`, and the oldest supported release in `Cargo.toml`'s `rust-version`), on the Tokio runtime.
 A per-repository daemon owns all state; every interface (MCP, hooks, CLI, watch, library client) is a thin client over local IPC.
 Property tests use `proptest`; benchmarks use `criterion`.
 
