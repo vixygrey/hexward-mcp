@@ -21,7 +21,7 @@ trim_trailing_whitespace = false
 indent_size = 2
 
 # Data / config formats
-[*.{json,jsonc,yaml,yml,toml}]
+[*.{json,jsonc,yaml,yml,toml,kdl}]
 indent_size = 2
 
 # Shell scripts
