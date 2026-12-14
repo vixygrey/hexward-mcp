@@ -1,12 +1,12 @@
-name: Omen (bug report)
+name: Grievance (bug report)
 description: Something in Hexward behaves wrongly. Security problems go through private vulnerability reporting instead.
-title: "omen: "
+title: "grievance: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting an omen. Please describe the problem plainly; security issues belong in private vulnerability reporting (see SECURITY.md), not here.
+        A grievance is a bug report. Please describe the problem plainly. Security problems belong in private vulnerability reporting, not here.
   - type: textarea
     id: what-happened
     attributes:
@@ -40,7 +40,12 @@ body:
       label: Environment
       description: Operating system, agent host (for example Claude Code) and its version.
   - type: textarea
+    id: decisions
+    attributes:
+      label: Decision records
+      description: Any record in docs/decisions/ this touches, if you know.
+  - type: textarea
     id: spec
     attributes:
       label: Spec items
-      description: Any requirement, property, task, or ADR this touches, if you know.
+      description: Any capability, requirement, property, or task in the specs this touches, if you know.
