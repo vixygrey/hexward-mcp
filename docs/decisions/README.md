@@ -7,6 +7,7 @@
 Each pact records one design decision: the context, the decision, and its consequences.
 Specs cite pacts by their plain id (for example "ADR-0002"), and file names stay as they are.
 A pact changes only through a new one that supersedes it.
+To add one, copy [0000-template.md](0000-template.md) to the next number and add a row below.
 
 | ADR | Decision | Status |
 | :--- | :--- | :--- |
@@ -42,3 +43,4 @@ A pact changes only through a new one that supersedes it.
 | [0030](0030-full-occult-identity.md) | Hexward commits fully to an occult identity, everywhere a person reads | Accepted, amended by 0031 |
 | [0031](0031-plain-where-it-matters.md) | Hexward keeps plain names where people act, install, and filter | Accepted, amended by 0032 |
 | [0032](0032-shared-issue-forms.md) | Hexward files issues with the estate's shared forms: Grievance, Petition, and Writ | Accepted |
+| [0033](0033-record-decisions.md) | Hexward records its design decisions as numbered ADRs | Accepted |
