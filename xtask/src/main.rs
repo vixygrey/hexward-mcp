@@ -7,6 +7,7 @@ mod crates;
 mod error;
 mod finding;
 mod links;
+mod markdown;
 mod specs;
 
 use std::path::{Path, PathBuf};
@@ -15,7 +16,7 @@ use std::process::ExitCode;
 use error::XtaskError;
 use finding::Finding;
 
-const USAGE: &str = "usage: cargo xtask check [specs|crates|links]";
+const USAGE: &str = "usage: cargo xtask check [specs|crates|links|markdown]";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -50,6 +51,7 @@ fn run(args: &[String]) -> Result<Vec<Finding>, XtaskError> {
         ["check", "specs"] => specs::check(&root),
         ["check", "crates"] => crates::check(&root),
         ["check", "links"] => links::check(&root),
+        ["check", "markdown"] => markdown::check(&root),
         _ => Err(XtaskError::Usage {
             got: args.join(" "),
             usage: USAGE,
@@ -59,6 +61,14 @@ fn run(args: &[String]) -> Result<Vec<Finding>, XtaskError> {
 
 /// Runs every check against the repository at `root`.
 pub fn check_all(root: &Path) -> Result<Vec<Finding>, XtaskError> {
+    let mut findings = check_in_process(root)?;
+    findings.extend(markdown::check(root)?);
+    Ok(findings)
+}
+
+/// The checks xtask runs itself, without another program: everything but the
+/// Markdown lint, which needs rumdl installed.
+fn check_in_process(root: &Path) -> Result<Vec<Finding>, XtaskError> {
     let mut findings = specs::check(root)?;
     findings.extend(crates::check(root)?);
     findings.extend(links::check(root)?);
@@ -81,9 +91,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn repository_passes_every_check() {
+    fn repository_passes_every_in_process_check() {
+        // The Markdown lint needs rumdl installed, so `cargo test` leaves it to
+        // `cargo xtask check`, which CI's docs job runs with rumdl installed.
         let root = workspace_root().unwrap();
-        let findings = check_all(&root).unwrap();
+        let findings = check_in_process(&root).unwrap();
         let report: Vec<String> = findings.iter().map(ToString::to_string).collect();
         assert!(findings.is_empty(), "findings:\n{}", report.join("\n"));
     }

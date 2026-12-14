@@ -8,6 +8,7 @@ pub enum Check {
     Specs,
     Crates,
     Links,
+    Markdown,
 }
 
 impl fmt::Display for Check {
@@ -16,6 +17,7 @@ impl fmt::Display for Check {
             Check::Specs => "specs",
             Check::Crates => "crates",
             Check::Links => "links",
+            Check::Markdown => "markdown",
         })
     }
 }

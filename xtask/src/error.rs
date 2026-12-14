@@ -28,6 +28,26 @@ pub enum XtaskError {
 
     #[error("`cargo metadata` failed: {source}; check that `cargo` runs in this repository")]
     Metadata { source: cargo_metadata::Error },
+
+    #[error("cannot run `{tool}`: {source}; install it with `{install}`")]
+    ToolMissing {
+        tool: &'static str,
+        install: &'static str,
+        source: std::io::Error,
+    },
+
+    #[error(
+        "`{tool}` is version {found}, but this repository pins {expected}; \
+         install {expected} so the check matches CI"
+    )]
+    ToolVersion {
+        tool: &'static str,
+        found: String,
+        expected: &'static str,
+    },
+
+    #[error("`{tool}` failed without reporting an issue; its output was:\n{output}")]
+    ToolFailed { tool: &'static str, output: String },
 }
 
 /// Compiles one of xtask's own patterns, reporting a typed error instead of panicking.

@@ -88,15 +88,14 @@ Change them in both repositories together.
 ## Checks to run
 
 ```sh
-# Traceability invariants, crate milestone order, and internal links (must pass)
+# Traceability invariants, crate milestone order, internal links, and Markdown lint (must pass)
 cargo xtask check
-
-# Markdown lint (must pass); needs Node.js
-npx --yes markdownlint-cli@0.43.0 -c .markdownlint.json -- README.md VISION.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md AGENTS.md docs specs
 ```
 
 `cargo xtask check` enforces the invariants above except one: whether a requirement's wording relies on a later milestone's component is checked in review.
-CI runs both commands on every pull request.
+Its Markdown lint runs rumdl with the rules in `.markdownlint.jsonc`, so it needs rumdl at the version CI pins: `cargo install rumdl --locked --version 0.4.2`.
+`cargo xtask check markdown` runs the lint alone, and `rumdl fmt <file>` fixes most of what it reports.
+CI runs `cargo xtask check` on every pull request.
 
 ## Product rules that code must honor
 

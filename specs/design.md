@@ -626,7 +626,7 @@ Principles:
 - **Smoke tests** check that the binary has no network client or model code, that grammars are statically linked, and that it runs in a clean container.
 - **Task suite** runs per milestone gate on a reference machine.
 - **CI matrix:** macOS and Linux from M0, Windows from M5.
-- **Spec checks:** CI runs `cargo xtask check` (requirement-to-task, property-to-task, and capability-to-requirement coverage, reference validity, task group and crate milestone order, and internal links) and markdownlint on every change.
+- **Spec checks:** CI runs `cargo xtask check` (requirement-to-task, property-to-task, and capability-to-requirement coverage, reference validity, task group and crate milestone order, internal links, and the Markdown lint, which runs rumdl) on every change.
 
 ## Correctness Properties
 
