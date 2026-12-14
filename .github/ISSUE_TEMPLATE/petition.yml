@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Hexward is built spec-first: a change to behavior starts as a change to the documents. A petition that states the problem clearly is the best start.
+        A petition is a feature request. A change to behavior starts as a change to the documents, so a petition that states the problem clearly is the best start.
   - type: textarea
     id: problem
     attributes:
@@ -27,7 +27,12 @@ body:
       label: Proposed approach
       description: Optional. How you would solve it, and any alternatives you considered.
   - type: textarea
+    id: decisions
+    attributes:
+      label: Decision records
+      description: Any record in docs/decisions/ this would touch, if you know.
+  - type: textarea
     id: spec
     attributes:
       label: Spec items
-      description: Capabilities, requirements, properties, tasks, or ADRs this would touch, if you know.
+      description: Any capability, requirement, property, or task in the specs this would touch, if you know.

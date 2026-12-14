@@ -2,7 +2,7 @@
 
 # ADR-0031: Hexward keeps plain names where people act, install, and filter
 
-**Status:** Accepted (amends [ADR-0030](0030-full-occult-identity.md))
+**Status:** Accepted (amends [ADR-0030](0030-full-occult-identity.md)); amended by [ADR-0032](0032-shared-issue-forms.md)
 **Refs:** [issue #30](https://github.com/vixygrey/hexward-mcp/issues/30)
 
 ## Context

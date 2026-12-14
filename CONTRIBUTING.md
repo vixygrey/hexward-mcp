@@ -19,7 +19,7 @@ When a change touches a decision or a capability, update the source document and
 
 Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's code of conduct.
 
-- Report bugs with the **Omen** issue template and request features with the **Petition** template; report security problems privately, as [SECURITY.md](SECURITY.md) describes.
+- Report bugs with the **Grievance** (bug report) issue form, request features with the **Petition** (feature request) form, and file planned work with the **Writ** (planned work) form; report security problems privately, as [SECURITY.md](SECURITY.md) describes.
 - Labels are plain, so anyone can filter on them ([ADR-0031](docs/decisions/0031-plain-where-it-matters.md)): `bug`, `enhancement`, `documentation`, `build`, `ci`, `accessibility`, `adr`, `spec`, `question`, `duplicate`, `invalid`, `wontfix`, `good first issue`, and `help wanted`.
 
 ## Workflow
