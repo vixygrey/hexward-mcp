@@ -30,7 +30,7 @@ Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's co
 4. Write atomic [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a `Refs: #N` footer.
 5. Open a pull request that closes the issue; it lands with rebase-and-merge once CI is green.
 
-[AGENTS.md](AGENTS.md) has the full rules for commits, pull requests, and traceability.
+[AGENTS.md](AGENTS.md) has the full rules for commits, pull requests, and traceability, and gives each step with jj, the default, and with git.
 
 ## Writing style
 
