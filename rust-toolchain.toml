@@ -1,6 +1,8 @@
-# The pinned toolchain is also the minimum supported Rust version (MSRV);
-# keep it in step with `rust-version` in Cargo.toml.
+# The Rust release Hexward builds with, here and in CI. Dependabot moves it to
+# each new stable release. The oldest Rust Hexward supports is `rust-version` in
+# Cargo.toml, raised only when the code needs a newer release; clippy's
+# incompatible_msrv lint flags a standard library API newer than it.
 [toolchain]
-channel = "1.97.1"
+channel = "1.100.1"
 components = ["clippy", "rustfmt"]
 profile = "minimal"
