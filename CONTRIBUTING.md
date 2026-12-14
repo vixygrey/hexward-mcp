@@ -28,7 +28,9 @@ Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's co
 2. Agree on the approach in the issue when the change involves a design choice.
 3. Branch from the latest `main` as `<type>/<issue-number>-<short-slug>`, for example `docs/57-lease-expiry`.
 4. Write atomic, signed [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a `Refs: #N` footer.
-5. Open a pull request that closes the issue; it lands with rebase-and-merge once CI is green.
+5. Open a pull request that closes the issue.
+6. Once every required check passes, the maintainer lands it with the `Land` workflow, which pushes your branch's commits to `main` unchanged, with your signatures.
+   GitHub's merge button isn't used, because it can't keep them signed.
 
 [AGENTS.md](AGENTS.md) has the full rules for commits, pull requests, and traceability, and gives each step with jj, the default, and with git.
 
