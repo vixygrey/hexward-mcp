@@ -122,10 +122,12 @@ Install and setup instructions use only the plain name, because people copy them
 ## 5. Visual identity
 
 - **Mark:** a unicursal hexagram sigil inside a hexagon, with a crescent at its heart ([assets/sigil.svg](assets/sigil.svg)), used in the social preview; `⬡` in the terminal, with the ASCII fallback `<>`. Used once per screen at most.
+
 - **Masthead and social preview:** the sigil glowing crimson on the estate night, beside the name, the room title *the wards*, and the tagline, in the estate theme shared across vixygrey's repositories ([assets/BRAND.md](assets/BRAND.md)).
   The README shows the 2400×600 masthead ([assets/hexward-masthead.svg](assets/hexward-masthead.svg), rendered as [assets/hexward-masthead.png](assets/hexward-masthead.png)).
   The 1280×640 social preview ([assets/social-preview.svg](assets/social-preview.svg), rendered as [assets/social-preview.png](assets/social-preview.png)) is uploaded in the repository settings.
   Render both with `rsvg-convert` at exactly those sizes, with Liberation Serif and Liberation Sans installed, and keep each PNG under 1 MB.
+
 - **Status glyphs,** only from Unicode blocks that common terminal fonts cover, each with an ASCII fallback:
 
   | Meaning | Glyph | Fallback |
@@ -139,6 +141,7 @@ Install and setup instructions use only the plain name, because people copy them
   | failed | `✗` | `x` |
 
   Alchemical symbols (U+1F700 and up) appear only in images, never in terminal output, because many terminal fonts lack them.
+
 - **Palettes** (theme names, each with light and dark variants):
   - `yozakura` (default): midnight ink, night-blossom pink, and lantern gold;
   - `higanbana`: near-black with spider-lily red, easy on the eyes;
@@ -148,7 +151,9 @@ Install and setup instructions use only the plain name, because people copy them
   - `nosferatu`: silent-film greyscale;
   - `bone`: high contrast for accessibility;
   - `mono`: no color.
+
 - **Motion:** one spinner, the moon through its phases (`◐ ◓ ◑ ◒`), that settles when work finishes. It appears only after 300ms of waiting, never on non-interactive output, and never when reduced motion is set.
+
 - **Layout:** cards with a one-line headline, a short body, and a dimmed "next" line. No more than about 72 columns of prose.
 
 ## 6. Surfaces

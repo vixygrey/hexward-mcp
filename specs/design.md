@@ -405,7 +405,6 @@ pub enum NativeCall { Read { path: PathBuf }, Edit { path: PathBuf }, Shell { co
 - After each append, the head `(seq, hash)` is written atomically to `<state dir>/hexward/heads/<repo-hash>`; `hexward logbook anchor` prints it.
 - `verify` also accepts `--head <seq>:<hash>`; a chain shorter than, or disagreeing with, any head is reported as tampered.
 - Change set entries store keyed hashes plus the git blob id of each path before and after; the evidence export carries the blob ids (Requirement 29.8, 41.3).
-
 - Entries are rows in `logbook` with `prev_hash` and `hash = BLAKE3(prev_hash || canonical_json(entry))`.
 - `verify` streams entries in order and recomputes hashes.
 

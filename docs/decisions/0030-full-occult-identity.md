@@ -91,6 +91,7 @@ Commands without a fitting word (`review`, `coverage import`) and the protocol c
 ### Visuals
 
 - **Mark:** a unicursal hexagram sigil inside a hexagon, with a crescent at its heart, for the README and the GitHub social preview ([assets/sigil.svg](../assets/sigil.svg)); `⬡` in the terminal. The unicursal form is the occult hexagram and is not mistaken for a religious symbol.
+
 - **Glyphs** come only from blocks that common terminal fonts cover, each with an ASCII fallback:
 
   | Meaning | Glyph | Fallback |
@@ -104,10 +105,13 @@ Commands without a fitting word (`review`, `coverage import`) and the protocol c
   | failed | `✗` | `x` |
 
   Alchemical symbols (U+1F700 and up) appear only in images, never in terminal output, because many terminal fonts lack them.
+
 - **Spinner:** moon phases, `◐ ◓ ◑ ◒`, with the existing rules: only after 300ms, never on non-interactive output, never with reduced motion.
+
 - **Themes,** each with light and dark variants:
   - existing: `yozakura` (default), `higanbana`, `carmilla`, `bone` (high contrast), `mono`;
   - new: `belladonna` (deep violet), `bloodmoon` (black and red), `nosferatu` (silent-film greyscale).
+
 - **Recaps are tarot cards.** The card is chosen deterministically from the session's facts, never at random, so recaps stay reproducible (ADR-0011):
 
   | Card | When |
@@ -136,15 +140,18 @@ An approval never hides what it would change behind a theme.
   - v0.4 *Ostara*, v0.5 *Beltane*, v1.0 *Litha* (MLP).
 
   The milestone names Salt, Ward, Veil, Augury, Coven, and Bloom stay.
+
 - **Document titles change; paths and ids do not:**
   - decision records are titled *Pacts*;
   - the experience guide is *The Book of Shadows*;
   - the threat model is *The Bestiary*, with each threat written as a creature and the ward against it.
+
 - **Community:**
   - the Code of Conduct is framed as *The Rede*, with the substance of the Contributor Covenant;
   - issue templates are *Omen* (bug) and *Petition* (feature);
   - labels carry themed prefixes (`omen:`, `ritual:`, `hex:`);
   - contributors are the coven.
+
 - **Easter eggs:** on a full moon (computed locally from the date) and on Samhain, the spinner and recap closing lines change. They never appear in `plain`, `quiet`, `NO_COLOR`, or screen-reader mode, and never in model-facing text.
 
 ## Consequences
