@@ -20,7 +20,7 @@ Work proceeds through [docs/tasks.md](docs/tasks.md) in order.
 | Anything | [docs/vision.md](docs/vision.md), [docs/overview.md](docs/overview.md) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/) |
 | Scope or milestones | [docs/roadmap.md](docs/roadmap.md) |
-| Any user-facing text, CLI output, or tool result wording | [docs/experience.md](docs/experience.md) (normative) |
+| Any user-facing text, CLI output, or tool result wording | [docs/experience.md](docs/experience.md) (normative), the [Identity rules](#identity-rules) below with the estate's [Theme rules](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md#theme-rules), and the [brand guide](.assets/BRAND.md) |
 | Security or privacy behavior | [docs/threat-model.md](docs/threat-model.md) |
 | Requirements, design, or tasks | All three, together: [requirements](docs/requirements.md), [design](docs/design.md), and [tasks](docs/tasks.md) |
 | Terminology | [docs/glossary.md](docs/glossary.md) |
@@ -69,7 +69,8 @@ Invariants to preserve on every change:
 
 ## Identity rules
 
-Hexward shares these rules with Malefica ([ADR-0031](docs/decisions/0031-plain-where-it-matters.md)).
+Where the theme may appear in every room is set by the estate's [Theme rules](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md#theme-rules); Hexward follows them, and the rules below add to them, stricter ([ADR-0031](docs/decisions/0031-plain-where-it-matters.md)).
+Hexward shares these rules with Malefica.
 Malefica's `CONVENTIONS.md` carries the same rule text.
 Change them in both repositories together.
 
@@ -117,9 +118,11 @@ The workspace layout and crate responsibilities are in [docs/design.md](docs/des
 
 ```sh
 cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --all-targets --locked
 ```
+
+CI runs the same commands on macOS and Linux on every pull request and every push to `main`.
 
 - Rust 2024 edition. `rust-toolchain.toml` pins the Rust release Hexward builds with, and Dependabot moves it to each new stable release. `Cargo.toml`'s `rust-version` is the oldest Rust Hexward supports; raise it only when the code needs a newer release.
 - Crates depend downward only; a feature crate must not depend on one first delivered in a later milestone. Only the composition crates named in the design may, and later features plug in through traits (see the workspace layout in `docs/design.md`).
@@ -128,6 +131,7 @@ cargo test --workspace
 - Every error is typed and carries what happened, why, and what to do next.
 - No `unwrap()` or `expect()` outside tests, except for invariants documented in a comment.
 - New user-facing strings go in the message catalogue with all four voices, never inline.
+- Where Hexward works with git, shell out to `git` for anything git decides, so it agrees with the user's git.
 
 ## Do it right the first time
 
@@ -186,8 +190,9 @@ With this, `jj git push` signs every unsigned commit of yours before it leaves t
 Commits made with git are signed by git's own settings, as before.
 To check signatures locally, set `signing.backends.ssh.allowed-signers` to the same allowed-signers file as git's `gpg.ssh.allowedSignersFile`.
 Push with `jj push`, never plain `jj git push`.
-`jj push` is the estate's alias: it scans the commits being pushed for secrets with gitleaks, runs this repository's pre-push hooks from `.pre-commit-config.yaml` when it has them, and then runs `jj git push` with the same arguments.
+`jj push` is the estate's alias: it runs this repository's pre-push hooks from `.pre-commit-config.yaml`, which scan the commits being pushed for secrets with gitleaks, and then runs `jj git push` with the same arguments.
 Hallow's jj configuration provides it; on a machine Hallow doesn't manage, copy it from Hallow's `dotfiles/.config/jj/conf.d/estate.toml`.
+With git, install the hooks once, so they scan staged changes before each commit and the commits being pushed before each push: `pre-commit install --hook-type pre-commit --hook-type pre-push`.
 `eol-conversion` applies only to files jj reads after it is set, so set it before creating or cloning a repository.
 
 ### Trunk-based development
@@ -197,6 +202,7 @@ Hallow's jj configuration provides it; on a machine Hallow doesn't manage, copy 
 - Name branches `<type>/<issue-number>-<short-slug>`, for example `feat/42-ledger-remap` or `docs/57-lease-expiry`.
 - Rebase on `main` to stay current; never merge `main` into a branch.
 - Nothing is pushed directly to `main`. Every change lands through a pull request with passing CI.
+- Every commit is signed with a key on its author's GitHub account, whichever tool makes it.
 - Work too large for one short-lived branch is split into a sequence of issues and pull requests, each leaving `main` correct and complete. Unfinished capabilities stay unwired from user-facing surfaces (not registered as tools, commands, or config keys) until they are done. They are never merged in a broken or half-working state.
 
 ### Issue before code
@@ -209,6 +215,7 @@ Every change, including documentation, starts with a GitHub issue.
 4. **Link everything back:** commits reference the issue in a `Refs: #N` footer, and the pull request closes it with `Closes #N`.
 
 If you cannot create or find an issue, stop and ask a human to create one. Do not start the work without it.
+The one exception is Dependabot's update pull requests, which describe themselves.
 
 ### Atomic commits
 
