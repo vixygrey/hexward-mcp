@@ -7,11 +7,11 @@ A change to behavior starts as a change to the documents, and code follows.
 
 ## How the documents fit together
 
-1. [VISION.md](VISION.md) says why. It changes rarely.
+1. [docs/vision.md](docs/vision.md) says why. It changes rarely.
 2. [docs/decisions/](docs/decisions/) records each design decision. A decision changes only through a new record that supersedes it.
 3. [docs/overview.md](docs/overview.md), [docs/roadmap.md](docs/roadmap.md), and [docs/threat-model.md](docs/threat-model.md) describe what Hexward is, when each capability ships, and what it protects.
 4. [docs/experience.md](docs/experience.md) governs every user-facing string and interaction.
-5. [specs/requirements.md](specs/requirements.md), [specs/design.md](specs/design.md), and [specs/tasks.md](specs/tasks.md) are the build spec, derived from the above.
+5. [docs/requirements.md](docs/requirements.md), [docs/design.md](docs/design.md), and [docs/tasks.md](docs/tasks.md) are the build spec, derived from the above.
 
 When a change touches a decision or a capability, update the source document and every derived document in the same pull request, so they never drift apart.
 

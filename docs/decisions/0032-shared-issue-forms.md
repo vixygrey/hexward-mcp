@@ -19,7 +19,7 @@ Hexward had no form for planned work, so docs, chores, and follow-ups were filed
 - Hexward keeps its own fields by adding them to the shared forms:
   - every form has a "Spec items" field for the capabilities, requirements, properties, and tasks it touches;
   - Grievance asks for `hexward --version` and the agent host;
-  - Petition asks which axis from VISION.md a change improves.
+  - Petition asks which axis from docs/vision.md a change improves.
 - Blank issues are off, because planned work has its own form.
 - The pull request template has the shared headings, plus "Spec items affected" and the checks AGENTS.md asks for before review.
 

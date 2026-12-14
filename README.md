@@ -1,7 +1,7 @@
 <!-- markdownlint-disable MD013 -->
 <!-- The masthead image deliberately comes before the title, so MD041 (first line must be a heading) does not apply to it. -->
 <!-- markdownlint-disable-next-line MD041 -->
-![Hexward, the wards: the unicursal hexagram sigil inside a hexagon, with a crescent at its heart, glowing crimson on a night sky with drifting blossom petals.](docs/assets/hexward-masthead.png)
+![Hexward, the wards: the unicursal hexagram sigil inside a hexagon, with a crescent at its heart, glowing crimson on a night sky with drifting blossom petals.](.assets/hexward-masthead.png)
 
 # 🔮 Hexward
 
@@ -103,7 +103,7 @@ Used together, each installs its own host hooks without disturbing the other's, 
 
 ## Documents
 
-- [VISION.md](VISION.md): why Hexward exists and how we judge changes.
+- [docs/vision.md](docs/vision.md): why Hexward exists and how we judge changes.
 - [docs/overview.md](docs/overview.md): architecture, the capability list, and how Hexward compares with what exists.
 - [The Book of Shadows](docs/experience.md): voice, personality, and the user experience on every surface.
 - [docs/roadmap.md](docs/roadmap.md): milestones, the MVP and MLP lines, and benchmark gates.
@@ -111,7 +111,7 @@ Used together, each installs its own host hooks without disturbing the other's, 
 - [The Bestiary](docs/threat-model.md): the threats Hexward wards against, and what it does not.
 - [docs/open-questions.md](docs/open-questions.md): what is still undecided and how each question gets answered.
 - [docs/glossary.md](docs/glossary.md): every term, with its plain-language meaning.
-- [specs/requirements.md](specs/requirements.md), [specs/design.md](specs/design.md), [specs/tasks.md](specs/tasks.md): the build spec.
+- [docs/requirements.md](docs/requirements.md), [docs/design.md](docs/design.md), [docs/tasks.md](docs/tasks.md): the build spec.
 - [The Rede](CODE_OF_CONDUCT.md): how the coven treats each other.
 
 New here? Read the vision, then the overview, then The Book of Shadows.
