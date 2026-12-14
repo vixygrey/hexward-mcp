@@ -11,9 +11,9 @@ use std::path::Path;
 use crate::error::{XtaskError, pattern, read};
 use crate::finding::{Check, Finding};
 
-const REQUIREMENTS: &str = "specs/requirements.md";
-const DESIGN: &str = "specs/design.md";
-const TASKS: &str = "specs/tasks.md";
+const REQUIREMENTS: &str = "docs/requirements.md";
+const DESIGN: &str = "docs/design.md";
+const TASKS: &str = "docs/tasks.md";
 const OVERVIEW: &str = "docs/overview.md";
 
 /// Reads the four documents under `root` and checks them.

@@ -5,8 +5,8 @@
 ## Overview
 
 This design implements [requirements.md](requirements.md).
-Intent and rationale live in [VISION.md](../VISION.md), [docs/overview.md](../docs/overview.md), and the decision records in [docs/decisions/](../docs/decisions/), which this document cites as ADR-NNNN.
-User-facing behavior follows [docs/experience.md](../docs/experience.md).
+Intent and rationale live in [docs/vision.md](vision.md), [docs/overview.md](overview.md), and the decision records in [docs/decisions/](decisions/), which this document cites as ADR-NNNN.
+User-facing behavior follows [docs/experience.md](experience.md).
 
 Hexward is one Rust binary built from a Cargo workspace (Rust 2024 edition; the release it builds with pinned in `rust-toolchain.toml`, and the oldest supported release in `Cargo.toml`'s `rust-version`), on the Tokio runtime.
 A per-repository daemon owns all state; every interface (MCP, hooks, CLI, watch, library client) is a thin client over local IPC.
@@ -880,7 +880,7 @@ _For any_ event sequence and any split of it into render ticks, the display stat
 
 ### Property 42: Retired
 
-Retired with Requirement 37 by [ADR-0016](../docs/decisions/0016-operational-logbook-and-evidence-export.md). This number is not reused.
+Retired with Requirement 37 by [ADR-0016](decisions/0016-operational-logbook-and-evidence-export.md). This number is not reused.
 
 ### Property 45: Host installs preserve other tools' hooks
 

@@ -11,28 +11,28 @@ Hexward is a Rust library, MCP server, CLI, and host hook adapters that give AI 
 It plugs into existing agent hosts; it is **not** an agent harness ([ADR-0001](docs/decisions/0001-library-and-mcp-server.md)).
 
 **Current status: early implementation.** The Cargo workspace, its crates (stubs until their tasks land), and CI exist (task 1.1), and so does the store's writer, read pool, and migrations (tasks 1.2 and 1.3); no capability is implemented yet.
-Work proceeds through [specs/tasks.md](specs/tasks.md) in order.
+Work proceeds through [docs/tasks.md](docs/tasks.md) in order.
 
 ## Read before you change anything
 
 | If you are changing... | Read first |
 | :--- | :--- |
-| Anything | [VISION.md](VISION.md), [docs/overview.md](docs/overview.md) |
+| Anything | [docs/vision.md](docs/vision.md), [docs/overview.md](docs/overview.md) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/) |
 | Scope or milestones | [docs/roadmap.md](docs/roadmap.md) |
 | Any user-facing text, CLI output, or tool result wording | [docs/experience.md](docs/experience.md) (normative) |
 | Security or privacy behavior | [docs/threat-model.md](docs/threat-model.md) |
-| Requirements, design, or tasks | All three files in [specs/](specs/), together |
+| Requirements, design, or tasks | All three, together: [requirements](docs/requirements.md), [design](docs/design.md), and [tasks](docs/tasks.md) |
 | Terminology | [docs/glossary.md](docs/glossary.md) |
 
 ## Document hierarchy and the spec-first rule
 
 Documents are layered; derived documents must never contradict their sources.
 
-1. `VISION.md`: why. Changes rarely.
+1. `docs/vision.md`: why. Changes rarely.
 2. `docs/decisions/NNNN-*.md`: design decisions. **Never edit an accepted decision's substance.** Write a new record that supersedes it, and mark the old one `Superseded by ADR-NNNN`.
 3. `docs/overview.md`, `docs/roadmap.md`, `docs/experience.md`, `docs/threat-model.md`: what and when.
-4. `specs/requirements.md` → `specs/design.md` → `specs/tasks.md`: the build spec.
+4. `docs/requirements.md` → `docs/design.md` → `docs/tasks.md`: the build spec.
 
 Behavior changes start in the documents. Code follows.
 When you change a source document, update every derived document **in the same change**.
@@ -113,7 +113,7 @@ These are design commitments, not preferences. Do not work around them.
 
 ## Rust checks
 
-The workspace layout and crate responsibilities are in [specs/design.md](specs/design.md).
+The workspace layout and crate responsibilities are in [docs/design.md](docs/design.md).
 
 ```sh
 cargo fmt --all --check
@@ -122,7 +122,7 @@ cargo test --workspace
 ```
 
 - Rust 2024 edition. `rust-toolchain.toml` pins the Rust release Hexward builds with, and Dependabot moves it to each new stable release. `Cargo.toml`'s `rust-version` is the oldest Rust Hexward supports; raise it only when the code needs a newer release.
-- Crates depend downward only; a feature crate must not depend on one first delivered in a later milestone. Only the composition crates named in the design may, and later features plug in through traits (see the workspace layout in `specs/design.md`).
+- Crates depend downward only; a feature crate must not depend on one first delivered in a later milestone. Only the composition crates named in the design may, and later features plug in through traits (see the workspace layout in `docs/design.md`).
 - Each correctness property is one `proptest` test named after its number (for example `property_02_served_positions_stay_true`), with at least 256 cases. Property tests are mandatory.
 - Run blocking SQLite calls off the async runtime.
 - Every error is typed and carries what happened, why, and what to do next.

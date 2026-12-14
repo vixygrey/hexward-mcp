@@ -18,7 +18,7 @@ body:
     id: why
     attributes:
       label: Why it matters
-      description: Who it helps, and which axis from VISION.md it improves (grounded, safe, lean, clear, delightful).
+      description: Who it helps, and which axis from docs/vision.md it improves (grounded, safe, lean, clear, delightful).
     validations:
       required: true
   - type: textarea

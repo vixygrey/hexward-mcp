@@ -90,7 +90,7 @@ Commands without a fitting word (`review`, `coverage import`) and the protocol c
 
 ### Visuals
 
-- **Mark:** a unicursal hexagram sigil inside a hexagon, with a crescent at its heart, for the README and the GitHub social preview ([assets/sigil.svg](../assets/sigil.svg)); `⬡` in the terminal. The unicursal form is the occult hexagram and is not mistaken for a religious symbol.
+- **Mark:** a unicursal hexagram sigil inside a hexagon, with a crescent at its heart, for the README and the GitHub social preview ([assets/sigil.svg](../../.assets/sigil.svg)); `⬡` in the terminal. The unicursal form is the occult hexagram and is not mistaken for a religious symbol.
 
 - **Glyphs** come only from blocks that common terminal fonts cover, each with an ASCII fallback:
 

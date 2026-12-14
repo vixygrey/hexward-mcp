@@ -15,13 +15,13 @@ All of them share one palette, one type system, and one voice.
 | **Glyph** | 🔮 |
 | **Hook** | Every line warded. |
 
-**Motif.** The Hexward mark from [ADR-0030](../decisions/0030-full-occult-identity.md), a unicursal hexagram sigil inside a hexagon with a crescent at its heart, glowing crimson on the estate night.
+**Motif.** The Hexward mark from [ADR-0030](../docs/decisions/0030-full-occult-identity.md), a unicursal hexagram sigil inside a hexagon with a crescent at its heart, glowing crimson on the estate night.
 
 **Why.** Hexward's wards are its project rules, which keep an agent's edits inside their bounds.
 
 ## Assets
 
-The artwork lives in `docs/assets/`.
+The artwork lives in `.assets/`, at the repository root.
 
 | File | Size | Use |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ The artwork lives in `docs/assets/`.
 | `hexward-masthead.svg`, `social-preview.svg` | Sources | Editable artwork |
 | `sigil.svg` | Vector | The small mark, where the masthead would lose detail |
 
-Render the sources with `rsvg-convert -w 2400 -h 600 docs/assets/hexward-masthead.svg -o docs/assets/hexward-masthead.png` and `rsvg-convert -w 1280 -h 640 docs/assets/social-preview.svg -o docs/assets/social-preview.png`, with Liberation Serif and Liberation Sans installed.
+Render the sources with `rsvg-convert -w 2400 -h 600 .assets/hexward-masthead.svg -o .assets/hexward-masthead.png` and `rsvg-convert -w 1280 -h 640 .assets/social-preview.svg -o .assets/social-preview.png`, with Liberation Serif and Liberation Sans installed.
 Use the PNGs, not the SVGs, in READMEs, because SVG text depends on the viewer's installed fonts.
 
 ## Voice
@@ -38,7 +38,7 @@ Use the PNGs, not the SVGs, in READMEs, because SVG text depends on the viewer's
 - The GitHub description starts with the glyph, then the hook, then a plain sentence saying what the project is.
 - Keep it dry and witty rather than edgy: "unholy by night," not horror.
 - The theme never hides technical facts. Commands, APIs, errors, and machine-readable output stay plain.
-- Hexward's voice, vocabulary, and status glyphs live in [The Book of Shadows](../experience.md), and the [identity rules](../../AGENTS.md#identity-rules) decide where the theme may appear.
+- Hexward's voice, vocabulary, and status glyphs live in [The Book of Shadows](../docs/experience.md), and the [identity rules](../AGENTS.md#identity-rules) decide where the theme may appear.
 - Errors, approval prompts, safety notices, and everything a model reads stay plain in every voice.
 
 ## Palette
