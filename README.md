@@ -113,6 +113,8 @@ Used together, each installs its own host hooks without disturbing the other's, 
 - [docs/glossary.md](docs/glossary.md): every term, with its plain-language meaning.
 - [docs/requirements.md](docs/requirements.md), [docs/design.md](docs/design.md), [docs/tasks.md](docs/tasks.md): the build spec.
 - [The Rede](CODE_OF_CONDUCT.md): how the coven treats each other.
+- [AGENTS.md](AGENTS.md): how work is done in this repository, for agents and people: checks, traceability, and version control.
+- [The brand guide](.assets/BRAND.md): Hexward's room, glyph, motif, and assets on the estate.
 
 New here? Read the vision, then the overview, then The Book of Shadows.
 
