@@ -1,0 +1,10 @@
+// Markdown lint rules, read by rumdl (and markdownlint). The estate's shared rules
+// (Quickening ADR-0015): every rule on except MD013 (line length), since prose is
+// written one sentence per line.
+{
+  "default": true,
+  "MD013": false,
+  // Hexward's own rule: a heading may repeat, as long as it sits under a different
+  // parent heading.
+  "MD024": { "siblings_only": true }
+}

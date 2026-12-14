@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-description = "Development checks for the Hexward repository: spec traceability, crate milestone order, and internal links. Not shipped."
+description = "Development checks for the Hexward repository: spec traceability, crate milestone order, internal links, and Markdown lint. Not shipped."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

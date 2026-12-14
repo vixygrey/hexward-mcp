@@ -49,13 +49,15 @@ jobs:
       - name: Install the pinned toolchain
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: Traceability, crate order, and links
-        run: cargo xtask check
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Install rumdl, for the Markdown lint
+        uses: rvben/rumdl@237760b9734bb27a55594226f9a5aa91eeb33d90 # v0.4.2
         with:
-          node-version: 24
-      - name: Markdown lint
-        run: npx --yes markdownlint-cli@0.43.0 -c .markdownlint.json -- README.md VISION.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md AGENTS.md docs specs
+          # The release xtask's markdown check expects. Dependabot moves only the
+          # SHA, so a test fails its update until this and RUMDL_VERSION match it.
+          version: "0.4.2"
+          install-only: "true"
+      - name: Traceability, crate order, links, and Markdown lint
+        run: cargo xtask check
 
   # The one check main's ruleset requires: it passes only when every job above
   # passed, so the required check needn't change when the OS matrix does.

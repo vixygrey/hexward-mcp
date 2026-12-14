@@ -41,13 +41,14 @@ Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's co
 
 ## Checks
 
-Continuous integration runs `cargo fmt`, `cargo clippy`, and `cargo test` on macOS and Linux, markdownlint, and `cargo xtask check`, which verifies that:
+Continuous integration runs `cargo fmt`, `cargo clippy`, and `cargo test` on macOS and Linux, and `cargo xtask check`, which verifies that:
 
 - every capability F01–F37 that is not retired appears in at least one requirement;
 - every requirement criterion is covered by at least one task;
 - every correctness property has exactly one property-test task, with the same title and Validates list as the design;
 - no task group or crate depends on one from a later milestone, and the crates match the design's workspace table;
-- every requirement and property reference, and every relative link and heading anchor, points to something that exists.
+- every requirement and property reference, and every relative link and heading anchor, points to something that exists;
+- every Markdown file passes the rules in `.markdownlint.jsonc`, checked with rumdl. Install it once with `cargo install rumdl --locked --version 0.4.2`.
 
 Whether a requirement's wording relies on a later milestone's component is checked in review.
 Run `cargo xtask check` before opening a pull request.
