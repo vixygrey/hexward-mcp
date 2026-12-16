@@ -32,7 +32,7 @@ Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's co
 6. Once every required check passes, the maintainer lands it with the `Land` workflow, which pushes your branch's commits to `main` unchanged, with your signatures.
    GitHub's merge button isn't used, because it can't keep them signed.
 
-[AGENTS.md](AGENTS.md) has the full rules for commits, pull requests, and traceability, and gives each step with jj, the default, and with git.
+[AGENTS.md](AGENTS.md) has the full rules for commits, pull requests, and traceability, and gives the command for each step, and the hooks to install first.
 
 ## Writing style
 
