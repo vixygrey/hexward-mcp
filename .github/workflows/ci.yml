@@ -59,12 +59,40 @@ jobs:
       - name: Traceability, crate order, links, and Markdown lint
         run: cargo xtask check
 
+  # Pull requests land as merge commits, so main's ruleset can't refuse merge commits,
+  # and this refuses them inside a pull request instead (ADR-0022 in Quickening). Its steps
+  # have nothing to do on a push, but the job still runs, because Checks needs it to pass.
+  commits:
+    name: Commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          persist-credentials: false
+          # Every branch's history, so the next step can tell the pull request's commits
+          # from main's.
+          fetch-depth: 0
+      - name: No merge commits in the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          merges=$(git rev-list --merges "refs/remotes/origin/$BASE_REF..$HEAD")
+          if [ -n "$merges" ]; then
+            echo "These commits in the pull request are merge commits:"
+            printf '%s\n' "$merges" | git log --no-walk --stdin --format='  %h %s'
+            echo "Rebase the branch on origin/$BASE_REF instead of merging it, then push again."
+            exit 1
+          fi
+
   # The one check main's ruleset requires: it passes only when every job above
   # passed, so the required check needn't change when the OS matrix does.
   checks:
     name: Checks
     if: always()
-    needs: [rust, docs]
+    needs: [rust, docs, commits]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed
