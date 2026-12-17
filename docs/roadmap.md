@@ -32,7 +32,8 @@ The milestone plan below is unchanged; this gate decides when, and whether, work
 Releases are named for the sabbats of the wheel of the year ([ADR-0030](decisions/0030-full-occult-identity.md)); the names are labels only, and versions follow semantic versioning.
 
 Capability numbers refer to [overview.md](overview.md).
-Platforms: macOS and Linux from M0; Windows from M5.
+Platforms: Linux from M0; Windows from M5.
+macOS is a later decision, and nothing tests it until then.
 
 ## M0 Salt: the grounded editor
 

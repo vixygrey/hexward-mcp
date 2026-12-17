@@ -346,7 +346,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 2. THE Hexward binary SHALL run with no runtime dependency beyond the operating system, reading git data directly with `gitoxide`; only `hexward pack add` from a git URL uses the system `git` command.
 3. THE Hexward binary SHALL require a C toolchain only at build time.
 4. THE Hexward binary SHALL NOT contain a model client, inference code, or network client ([ADR-0011](decisions/0011-no-model-calls.md)).
-5. THE Hexward binary SHALL build for macOS and Linux from M0 and for Windows from M5.
+5. THE Hexward binary SHALL build for Linux from M0 and for Windows from M5.
 6. THE Hexward binary SHALL NOT link TrueNorth MCP ([ADR-0017](decisions/0017-compass-and-truenorth-boundary.md)).
 
 ### Requirement 21: Rules engine (M1)

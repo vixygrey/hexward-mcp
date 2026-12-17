@@ -43,7 +43,7 @@ Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's co
 
 ## Checks
 
-Continuous integration runs `cargo fmt`, `cargo clippy`, and `cargo test` on macOS and Linux, and `cargo xtask check`, which verifies that:
+Continuous integration runs `cargo fmt`, `cargo clippy`, and `cargo test` on Linux, and `cargo xtask check`, which verifies that:
 
 - every capability F01–F37 that is not retired appears in at least one requirement;
 - every requirement criterion is covered by at least one task;
