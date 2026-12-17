@@ -29,8 +29,9 @@ Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's co
 3. Branch from the latest `main` as `<type>/<issue-number>-<short-slug>`, for example `docs/57-lease-expiry`.
 4. Write atomic, signed [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a `Refs: #N` footer.
 5. Open a pull request that closes the issue.
-6. Once every required check passes, the maintainer lands it with the `Land` workflow, which pushes your branch's commits to `main` unchanged, with your signatures.
-   GitHub's merge button isn't used, because it can't keep them signed.
+6. Once every required check passes on a branch that is up to date with `main`, the maintainer lands it with a merge commit.
+   Your commits land unchanged, with your signatures, and GitHub signs the merge commit.
+   Keep the branch current by rebasing it, never by merging `main` into it.
 
 [AGENTS.md](AGENTS.md) has the full rules for commits, pull requests, and traceability, and gives the command for each step, and the hooks to install first.
 
