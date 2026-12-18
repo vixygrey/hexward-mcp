@@ -7,7 +7,7 @@
 
 **Every line warded.**
 
-Hexward is a Rust library and MCP server that gives AI coding agents a grounded, safe way to read and change code.
+Hexward is a Rust library, MCP server, and CLI that gives AI coding agents a grounded, safe way to read and change code.
 It plugs into the agent you already use (Claude Code, Codex, OpenCode, or any client that speaks the Model Context Protocol) and adds three things those agents lack:
 
 - **Grounding.** The agent queries your repository as a typed structure (symbols, references, folded outlines) instead of guessing names and reading whole files.
@@ -15,6 +15,7 @@ It plugs into the agent you already use (Claude Code, Codex, OpenCode, or any cl
 - **Rules that hold.** Project rules run as deterministic Rust code before a change lands, and, on hosts with pre-tool hooks (Claude Code first), host hooks hold the agent's built-in tools to the same rules, so a prompt can't talk its way around them.
 
 Hexward runs locally, ships as one static binary, and never calls a model.
+It targets Linux first; Windows support is planned for M5 Bloom, and macOS is a later decision.
 
 > **Status: early development.**
 > The Cargo workspace, its spec checks, and CI exist (task 1.1), and so does the store's writer, read pool, and migrations (tasks 1.2 and 1.3); no capability is implemented yet.
@@ -86,20 +87,22 @@ Hexward owns the layer underneath: what the code is, what changed, which edits a
 | Release | Milestones | What you get |
 | :--- | :--- | :--- |
 | **MVP** (v0.3 *Imbolc*) | M0 Salt, M1 Ward, M2 Veil | Grounded reads, hash-validated edits, undo, deterministic rules, host hooks, approvals, secret tokenization, local-only files, a logbook with an evidence export |
-| **MLP** (v1.0 *Litha*) | M3 Augury, M4 Coven, M5 Bloom | Structural codemods, impact analysis and affected tests, change reviews, edit-ready diagnostics, budgeted context, multi-agent coordination, a live scrying view, policy packs (tomes), stats, and tarot-card session readings |
+| **MLP** (v1.0 *Litha*) | M3 Augury, M4 Coven, M5 Bloom | Structural codemods, impact analysis and affected tests, change reviews, edit-ready diagnostics, budgeted context, multi-agent coordination, a live scrying view, policy packs (tomes), stats, tarot-card session readings, and Windows support |
 
 See [docs/roadmap.md](docs/roadmap.md) for exit criteria and benchmark gates.
 
-## Hexward and TrueNorth
+## Hexward and Malefica
 
-[TrueNorth MCP](https://github.com/vixygrey/truenorth-mcp), from the same author, is a verification and provenance layer: it proves that a change was test-verified.
+[Malefica](https://github.com/vixygrey/malefica-mcp), from the same author, is a verification and provenance layer: it proves that agent-written code was test-verified.
+It succeeds TrueNorth MCP, which was archived on 2026-12-15, so decision records written before then still call it TrueNorth.
 The two have separate jobs ([ADR-0017](docs/decisions/0017-compass-and-truenorth-boundary.md)):
 
 - **Hexward** helps the agent read and change code correctly.
-- **TrueNorth** proves what happened.
+- **Malefica** proves what happened.
 
 Each works on its own, and neither depends on the other.
-Used together, each installs its own host hooks without disturbing the other's, and Hexward's evidence export lets TrueNorth include edits made through Hexward in its evidence.
+Used together, each installs its own host hooks without disturbing the other's, and Hexward's evidence export lets Malefica include edits made through Hexward in its evidence.
+How Malefica's edit check also covers edits applied through Hexward's `edit` tool is still being decided ([#176](https://github.com/vixygrey/hexward-mcp/issues/176)).
 
 ## Documents
 
@@ -112,7 +115,9 @@ Used together, each installs its own host hooks without disturbing the other's, 
 - [docs/open-questions.md](docs/open-questions.md): what is still undecided and how each question gets answered.
 - [docs/glossary.md](docs/glossary.md): every term, with its plain-language meaning.
 - [docs/requirements.md](docs/requirements.md), [docs/design.md](docs/design.md), [docs/tasks.md](docs/tasks.md): the build spec.
-- [The Rede](CODE_OF_CONDUCT.md): how the coven treats each other.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to take part.
+- [SECURITY.md](SECURITY.md): how to report a vulnerability.
+- [The Rede](CODE_OF_CONDUCT.md): how contributors treat each other.
 - [AGENTS.md](AGENTS.md): how work is done in this repository, for agents and people: checks, traceability, and version control.
 - [The brand guide](.assets/BRAND.md): Hexward's room, glyph, motif, and assets on the estate.
 
