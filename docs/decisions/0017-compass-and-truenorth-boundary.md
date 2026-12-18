@@ -2,7 +2,7 @@
 
 # ADR-0017: Hexward and TrueNorth have separate jobs and a documented contract
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0034](0034-malefica-boundary-and-pre-apply-checks.md)
 **Supersedes:** [ADR-0015](0015-truenorth-separation.md)
 **Related:** [ADR-0007](0007-enforcement-through-host-hooks.md), [ADR-0016](0016-operational-logbook-and-evidence-export.md)
 **Refs:** [issue #1](https://github.com/vixygrey/hexward-mcp/issues/1)
@@ -10,7 +10,7 @@
 ## Context
 
 ADR-0015 described TrueNorth MCP as a development tool and not a dependency, at a time when TrueNorth was a general workflow runtime.
-TrueNorth has since refocused as a verification and provenance layer for agent-written code ([TrueNorth ADR-0023](https://github.com/vixygrey/truenorth-mcp/blob/main/specs/adr/0023-verification-and-provenance-focus.md)).
+TrueNorth has since refocused as a verification and provenance layer for agent-written code ([TrueNorth ADR-0023](https://github.com/vixygrey/truenorth-mcp/blob/24e28f74e06cd3ca7f8536f1f5155ae77469c52e/specs/adr/0023-verification-and-provenance-focus.md)).
 It runs test commands itself and records the results, checks edits and commits through hooks on the same agent hosts Hexward targets, and plans signed receipts bound to commits.
 Both projects have the same author and are often installed in the same repository, so their responsibilities and their meeting points need to be explicit.
 

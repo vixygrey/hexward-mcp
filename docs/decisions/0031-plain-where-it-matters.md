@@ -2,7 +2,7 @@
 
 # ADR-0031: Hexward keeps plain names where people act, install, and filter
 
-**Status:** Accepted (amends [ADR-0030](0030-full-occult-identity.md)); amended by [ADR-0032](0032-shared-issue-forms.md)
+**Status:** Accepted (amends [ADR-0030](0030-full-occult-identity.md)); amended by [ADR-0032](0032-shared-issue-forms.md) and [ADR-0034](0034-malefica-boundary-and-pre-apply-checks.md)
 **Refs:** [issue #30](https://github.com/vixygrey/hexward-mcp/issues/30)
 
 ## Context
@@ -10,7 +10,7 @@
 ADR-0030 committed Hexward to a full occult identity.
 It made the themed command names primary, gave the labels themed prefixes, and allowed themed words in errors and approvals after the plain facts.
 
-The maintainer's verification runtime is being renamed to Malefica, with a tribunal theme ([Malefica ADR-0024](https://github.com/vixygrey/truenorth-mcp/blob/main/specs/adr/0024-malefica-identity.md)).
+The maintainer's verification runtime is being renamed to Malefica, with a tribunal theme ([Malefica ADR-0024](https://github.com/vixygrey/truenorth-mcp/blob/24e28f74e06cd3ca7f8536f1f5155ae77469c52e/specs/adr/0024-malefica-identity.md)).
 The two tools are meant to run side by side in the same projects ([ADR-0017](0017-compass-and-truenorth-boundary.md)).
 The maintainer wants the two projects to follow one set of identity rules, so a person who knows one knows how the other behaves.
 

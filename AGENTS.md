@@ -71,7 +71,7 @@ Invariants to preserve on every change:
 
 Where the theme may appear in every room is set by the estate's [Theme rules](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md#theme-rules); Hexward follows them, and the rules below add to them, stricter ([ADR-0031](docs/decisions/0031-plain-where-it-matters.md)).
 Hexward shares these rules with Malefica.
-Malefica's `CONVENTIONS.md` carries the same rule text.
+Malefica's `AGENTS.md` carries the same rule text.
 Change them in both repositories together.
 
 1. Identifiers stay plain. Package, crate, executable, file, and directory names, configuration keys, environment variables, tool names, JSON fields, and error codes use the project name or a plain word, never a themed word.
@@ -110,7 +110,7 @@ These are design commitments, not preferences. Do not work around them.
 - **Secrets are tokenized** before any text leaves the daemon; the vault is never persisted ([ADR-0024](docs/decisions/0024-session-tagged-secret-tokens.md)).
 - **Configuration is TOML only** ([ADR-0014](docs/decisions/0014-toml-only-config.md)).
 - **Two registers:** developer-facing text comes from the message catalogue in the `familiar`, `ritual`, `plain`, and `quiet` voices; model-facing text is terse, structured, and never decorated. Errors, approval prompts, and safety notices contain no themed word in any voice ([ADR-0030](docs/decisions/0030-full-occult-identity.md), [ADR-0031](docs/decisions/0031-plain-where-it-matters.md)).
-- **Hexward and TrueNorth MCP have separate jobs:** no code dependency either way; they meet only at the evidence export and the hook coexistence rules. Hexward makes no provenance or compliance claims ([ADR-0017](docs/decisions/0017-compass-and-truenorth-boundary.md)).
+- **Hexward and Malefica have separate jobs:** no code dependency either way; they meet only at the evidence export, the hook coexistence rules, and pre-apply checks. Hexward makes no provenance or compliance claims ([ADR-0034](docs/decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
 
 ## Rust checks
 

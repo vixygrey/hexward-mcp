@@ -7,7 +7,7 @@ When one is answered, it moves to a decision record.
 
 ## When does Hexward work continue past M0?
 
-Answered at the sequencing gate in [roadmap.md](roadmap.md), once TrueNorth MCP's Phase 3 gate and Hexward's M0 benchmark gate have both run.
+Answered at the sequencing gate in [roadmap.md](roadmap.md), once Malefica's Prove gate and Hexward's M0 benchmark gate have both run.
 A measurable gain at M0 continues the plan at M1; no gain stops Hexward after M0, with the results recorded here.
 
 ## Does Hexward measurably help?

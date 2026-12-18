@@ -16,7 +16,7 @@ To add one, copy [0000-template.md](0000-template.md) to the next number and add
 | [0003](0003-stable-symbol-keys.md) | Symbols have stable keys and are updated by diff | Accepted |
 | [0004](0004-per-repo-daemon.md) | One daemon per repository owns all state | Accepted |
 | [0005](0005-verify-on-read.md) | Every result is checked against disk before it is returned | Superseded by 0028 |
-| [0006](0006-gate-pipeline.md) | One gate pipeline with a single commit point | Accepted |
+| [0006](0006-gate-pipeline.md) | One gate pipeline with a single commit point | Accepted, amended by 0034 |
 | [0007](0007-enforcement-through-host-hooks.md) | Rules reach native host tools through hooks | Superseded by 0025 |
 | [0008](0008-reversible-secret-tokenization.md) | Secrets are tokenized reversibly, per session | Superseded by 0024 |
 | [0009](0009-undo-journal.md) | Undo uses a file journal; the index is re-derived | Accepted |
@@ -27,7 +27,7 @@ To add one, copy [0000-template.md](0000-template.md) to the next number and add
 | [0014](0014-toml-only-config.md) | All configuration is TOML | Accepted |
 | [0015](0015-truenorth-separation.md) | TrueNorth MCP is a development tool, not a dependency | Superseded by 0017 |
 | [0016](0016-operational-logbook-and-evidence-export.md) | The logbook is an operational record with an evidence export | Superseded by 0027 |
-| [0017](0017-compass-and-truenorth-boundary.md) | Hexward and TrueNorth have separate jobs and a documented contract | Accepted |
+| [0017](0017-compass-and-truenorth-boundary.md) | Hexward and TrueNorth have separate jobs and a documented contract | Superseded by 0034 |
 | [0018](0018-hexward-name.md) | The project is named Hexward | Accepted |
 | [0019](0019-witchy-voice.md) | Hexward has a witchy voice, and models never hear it | Superseded by 0030 |
 | [0020](0020-developer-decision-channel.md) | Developer decisions travel on a channel the agent cannot drive | Accepted |
@@ -41,6 +41,7 @@ To add one, copy [0000-template.md](0000-template.md) to the next number and add
 | [0028](0028-racy-freshness.md) | Freshness checks hash racy files, and results are honest about timing | Accepted |
 | [0029](0029-symbol-references.md) | Models name symbols with a served text reference | Accepted |
 | [0030](0030-full-occult-identity.md) | Hexward commits fully to an occult identity, everywhere a person reads | Accepted, amended by 0031 |
-| [0031](0031-plain-where-it-matters.md) | Hexward keeps plain names where people act, install, and filter | Accepted, amended by 0032 |
+| [0031](0031-plain-where-it-matters.md) | Hexward keeps plain names where people act, install, and filter | Accepted, amended by 0032 and 0034 |
 | [0032](0032-shared-issue-forms.md) | Hexward files issues with the estate's shared forms: Grievance, Petition, and Writ | Accepted |
 | [0033](0033-record-decisions.md) | Hexward records its design decisions as numbered ADRs | Accepted |
+| [0034](0034-malefica-boundary-and-pre-apply-checks.md) | Hexward and Malefica have separate jobs, and meet at the evidence export, hook coexistence, and pre-apply checks | Accepted |

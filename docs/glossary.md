@@ -13,8 +13,8 @@ Themed words follow the vocabulary rules in [The Book of Shadows](experience.md)
 - **Embedded mode:** the library running the daemon's engine in-process, for Rust programs.
 - **Host:** the agent application Hexward plugs into, such as Claude Code.
 - **Host support tier:** full (hooks that can deny or ask), partial (permission configuration only), or advisory (neither).
-- **Hook coexistence:** the rules for sharing a host's hook configuration with other tools: Hexward keeps their entries, places its own first, and returns only its own decision ([ADR-0017](decisions/0017-compass-and-truenorth-boundary.md)).
-- **TrueNorth MCP:** a separate verification and provenance layer by the same author. It proves what happened; Hexward helps it happen correctly.
+- **Hook coexistence:** the rules for sharing a host's hook configuration with other tools: Hexward keeps their entries, places its own first, and returns only its own decision ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
+- **Malefica:** a separate verification and provenance layer by the same author, and the successor to TrueNorth MCP. It proves what happened; Hexward helps it happen correctly.
 - **Store** (`Store`): the SQLite database `.hexward/state.db`, with one writer task and a pool of readers.
 - **Writer task** (`Writer_Task`): the single task that applies every write, in order.
 
@@ -53,6 +53,7 @@ Themed words follow the vocabulary rules in [The Book of Shadows](experience.md)
 - **Rule** (`Rule`): a deterministic check in `hexward.toml` or a policy pack. Kinds: path, pattern, dependency, rewrite limit, command.
 - **Pattern rule:** a rule written as a structural code pattern, matched with tree-sitter.
 - **Verification command** (`Verification_Command`): a project command (build, lint, test) run after a change, blocking or advisory.
+- **Pre-apply check:** a project command declared under `[[pre_apply]]`, run with the paths a change set touches before approval and apply; if it does not pass, the change set is rejected ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
 - **Approval** (`Approval`): a developer decision required before a change set is applied.
 - **Confirmation code** (*true name*): a short random code shown only to the developer with each approval or undo decision, required by `hexward approve`, `hexward deny`, and `hexward undo` ([ADR-0020](decisions/0020-developer-decision-channel.md)).
 - **Protected path:** `hexward.toml`, pack files, host hook configuration, `.hexward/`, and `.git/`; changes need approval or are rejected ([ADR-0021](decisions/0021-protected-paths.md)).
@@ -64,7 +65,7 @@ Themed words follow the vocabulary rules in [The Book of Shadows](experience.md)
 - **Vault:** the in-memory map from tokens to original values for one session label, identified by the tag inside each token.
 - **Local-only file:** a file matched by `privacy.local`, never served by Hexward.
 - **Feedback** (verification): fast results that help the agent fix its own change, which is what Hexward's verification provides.
-- **Evidence** (verification): results a provenance tool observed and bound to a commit, which is TrueNorth's job, not Hexward's.
+- **Evidence** (verification): results a provenance tool observed and bound to a commit, which is Malefica's job, not Hexward's.
 - **Chain head:** the sequence number and hash of the latest logbook entry, recorded outside the repository to detect truncation.
 - **Logbook** (`Logbook`): the hash-chained operational record of what happened ([ADR-0027](decisions/0027-logbook-store-and-anchors.md)).
 - **Evidence export** (`Evidence_Exporter`): selected logbook entries written as versioned JSON Lines for provenance tools to consume.

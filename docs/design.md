@@ -19,7 +19,7 @@ Property tests use `proptest`; benchmarks use `criterion`.
 3. Stable symbol keys, re-index by diff (ADR-0003).
 4. One daemon per repository; one writer, pooled readers (ADR-0004).
 5. Verify on read, hashing racy files (ADR-0028).
-6. One gate pipeline with a single commit point (ADR-0006).
+6. One gate pipeline with a single commit point (ADR-0006), with a pre-apply check step for declared commands (ADR-0034).
 7. Enforcement on native tools through host hooks (ADR-0025).
 8. Reversible per-session secret tokenization (ADR-0024).
 9. Journal-based undo; the index is re-derived (ADR-0009).
@@ -28,7 +28,7 @@ Property tests use `proptest`; benchmarks use `criterion`.
 12. Hash-chained operational logbook with an evidence export for provenance tools (ADR-0027).
 13. A full occult identity for people, a plain register and plain identifiers for models and tools (ADR-0030), with plain command names first and plain text wherever a person must act (ADR-0031).
 14. TOML-only configuration (ADR-0014).
-15. Separate jobs from TrueNorth MCP, meeting only at the evidence export and hook coexistence (ADR-0017).
+15. Separate jobs from Malefica, meeting only at the evidence export, hook coexistence, and pre-apply checks (ADR-0034).
 16. Developer decisions on a channel the agent cannot drive (ADR-0020).
 17. Protected paths for Hexward's and the host's configuration (ADR-0021).
 18. Project trust before declared commands run, and a safety floor (ADR-0022).
@@ -116,6 +116,7 @@ sequenceDiagram
     P->>P: resolve anchors, stale check
     P->>P: lease check (M4), detokenize (M2)
     P->>P: rules on proposed content (M1)
+    P->>P: pre-apply checks with resolved paths (M1)
     alt approval required
         P->>G: request
         G-->>P: approved / denied / pending
@@ -273,12 +274,14 @@ The Pipeline is a fixed list of gates around one apply step (ADR-0006):
 3. `Lease` (M4).
 4. `Privacy` (M2): reject unknown tokens, detokenize known ones, reject edits to local-only files.
 5. `Rules` (M1): compute proposed contents in memory and evaluate rules.
-6. `Approval` (M1).
-7. **Apply** (ADR-0026): write the apply journal entry (`.hexward/journal/<id>/`, originals plus intended hashes, state `applying`) and `fsync` it; write each file to a temp file in the same directory and `fsync` it; rename into place; then in one Writer_Task transaction update files, symbols, refs, ledgers (remap), and mark the entry `committed`; then append logbook entries (M2). On a rename failure, restore renamed files from originals and abort the transaction. On daemon start, entries still `applying` are rolled back path by path (Requirement 22.8), and committed entries with missing logbook entries are completed.
-8. `Verify` (M1), after apply.
-9. `Annotate` (M3): impact and review.
+6. `PreApply` (M1): run declared pre-apply checks with the resolved paths (ADR-0034; see the Verifier).
+7. `Approval` (M1).
+8. **Apply** (ADR-0026): write the apply journal entry (`.hexward/journal/<id>/`, originals plus intended hashes, state `applying`) and `fsync` it; write each file to a temp file in the same directory and `fsync` it; rename into place; then in one Writer_Task transaction update files, symbols, refs, ledgers (remap), and mark the entry `committed`; then append logbook entries (M2). On a rename failure, restore renamed files from originals and abort the transaction. On daemon start, entries still `applying` are rolled back path by path (Requirement 22.8), and committed entries with missing logbook entries are completed.
+9. `Verify` (M1), after apply.
+10. `Annotate` (M3): impact and review.
 
-Gates 1 to 6 are pure with respect to the working tree.
+Hexward writes nothing to the working tree in gates 1 to 7.
+A pre-apply check is a trusted project command running with the developer's privileges, so Hexward cannot stop it from writing; it receives paths but no content (ADR-0034).
 
 ### Config_Loader (`hexward-config`, Requirement 15)
 
@@ -349,16 +352,27 @@ pub enum Severity { Block, Approve, Warn }
 
 ### Verifier (`hexward-rules`, Requirements 23, 31.4, 33.3)
 
+```rust
+pub struct PreApplyInput { pub schema: u32, pub session: String, pub source: ChangeSource, pub paths: Vec<PathChange> }
+pub enum ChangeSource { Edit, Undo, Codemod }
+pub struct PathChange { pub path: String, pub change: ChangeKind, pub from: Option<String> }  // `from` only for moves
+pub enum ChangeKind { Modify, Create, Delete, Move }
+```
+
 - Each command runs via the platform shell in its own process group, with the configured timeout; output is captured, trimmed, and passed to the Diagnostics_Mapper from M3.
 - Commands with `wait = false` run on a background task; the edit result carries `verification: Pending { id }`, and the outcome is attached as a notice to the session's next tool result and returned by `verify` (Requirement 23.11).
 - Selection template example: `cargo test {tests}` where `{tests}` expands to affected test names; without a template, the full command runs.
+- **Pre-apply checks (ADR-0034, Requirements 23.12–23.15):** the Verifier registers the `PreApply` gate. It builds one `PreApplyInput` from the resolved change set, then runs each `[[pre_apply]]` entry in declaration order the same way as a verification command, with the input on standard input.
+- Pre-apply paths are repository-relative with `/` separators, sorted, and listed once; symbol edits contribute the paths `Resolve` found, undos the paths in their undo point, and codemods (M3) the paths in their preview.
+- A pre-apply check's non-zero exit, signal, timeout, spawn failure, or untrusted declaration yields `GateResult::Reject` with error code `pre_apply_check_failed`, the check name, and the trimmed output; from M2, that output passes through tokenization like any model-facing text.
+- The JSON Schema for `PreApplyInput` is generated with `schemars` and published under `docs/schemas/pre-apply-v<N>.json` when M1 ships.
 
 ### Journal (`hexward-edit`, Requirement 24)
 
 - One directory per undo point under `.hexward/journal/<id>/` with original bytes per path (or an absence marker) and a manifest of resulting hashes, resulting git blob ids (for the logbook and the evidence export), and inverse non-derived records.
 - Journal entries are the apply journal entries written from M0 (ADR-0026); from M1 they are kept as undo points.
 - Undo computes current hashes; any mismatch triggers an approval-style prompt (keep, undo anyway, cancel) on the developer decision channel (Requirement 24.7, ADR-0020); unattended requests cancel.
-- Undo itself is applied as a change set through the Pipeline: its conflict check replaces the stale check, then the lease, privacy, rules, and approval gates run as for any change set, and the apply step produces a new undo point (Requirement 24.8).
+- Undo itself is applied as a change set through the Pipeline: its conflict check replaces the stale check, then the lease, privacy, rules, pre-apply check, and approval gates run as for any change set, and the apply step produces a new undo point (Requirement 24.8).
 
 ### Hook_Adapter (`hexward-hooks`, Requirement 25)
 
@@ -538,6 +552,10 @@ mode = "blocking"
 scope = "change"
 on_blocking_failure = "keep"
 
+[[pre_apply]]
+name = "edit-check"
+run = "scripts/check-edit"  # reads the change set's paths as JSON on standard input
+
 [[rule]]
 id = "no-unsafe-in-network"
 kind = "pattern"
@@ -614,6 +632,7 @@ Principles:
 | Change set touches a protected path | Require approval, or reject for `.hexward/` and `.git/` | 21.8, 21.9 |
 | Apply journal entry left `applying` at start | Roll back; report paths changed since | 22.8 |
 | Untrusted declared command | Skip it; report with a `hexward trust` hint | 23.9, 23.10 |
+| Pre-apply check fails, times out, cannot start, or is untrusted | Reject before approval and apply; name the check and return its trimmed output | 23.14 |
 | Decision without a developer channel or code | Reject and log | 26.8, 26.9 |
 | Token with unknown tag or number | Reject | 27.10 |
 | Logbook shorter than a recorded head | Report tampering | 29.4 |
@@ -941,6 +960,12 @@ _For any_ session label, schedule of disconnects, and external changes within th
 _For any_ session facts, the card table yields exactly one card, the same facts always yield the same card, and the card agrees with the first matching row of the experience guide's table.
 
 **Validates:** Requirements 39.6
+
+### Property 53: Pre-apply checks see every path and refuse before apply
+
+_For any_ change set of line edits, symbol edits, file operations, or an undo, and any outcome of each declared pre-apply check, every check that runs receives exactly the paths the apply step would touch, each with its kind of change, and a check that does not pass leaves files, index, ledgers, and pending approvals unchanged and stops the remaining checks.
+
+**Validates:** Requirements 22.3, 23.13, 23.14
 
 ## Requirement Coverage
 

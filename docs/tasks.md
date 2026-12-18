@@ -202,6 +202,10 @@ Each group lists what it depends on; no task depends on a component from a later
     - _Requirements: 16.6, 23.9, 23.10_
   - [ ] 11.5 Property test: **Property 48: Untrusted configuration neither runs commands nor loosens safety**
     - _Validates: Requirements 15.6, 23.9, 23.10_
+  - [ ] 11.6 Implement pre-apply checks: `[[pre_apply]]` declarations, the `PreApply` gate between rules and approval, the input with resolved paths on standard input, fail-closed rejection with trimmed output, and the published input schema
+    - _Requirements: 22.1, 23.12, 23.13, 23.14, 23.15_
+  - [ ] 11.7 Property test: **Property 53: Pre-apply checks see every path and refuse before apply**
+    - _Validates: Requirements 22.3, 23.13, 23.14_
 
 - [ ] 12. Undo (M1)
   - Depends on: 6
