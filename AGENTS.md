@@ -135,8 +135,7 @@ CI runs the same commands on Linux on every pull request and every push to `main
 
 ## Do it right the first time
 
-Quality is not traded for speed or effort in this repository.
-The correct solution is the only acceptable solution, however much work it takes.
+The correct solution is the only acceptable one, whatever it costs in effort, time, or diff size.
 
 - **No hacks, workarounds, or shortcuts.** Fix the root cause, not the symptom.
 - **No deferred correctness.** Do not leave `TODO`, `FIXME`, or "temporary" code that papers over a known problem. If something is out of scope, it gets its own issue, and the current change stays correct without it.
@@ -144,8 +143,7 @@ The correct solution is the only acceptable solution, however much work it takes
 - **Never swallow errors.** No ignored `Result`s, empty catch-alls, or fallbacks that hide a failure.
 - **No special cases to pass a test.** Tests verify behavior; code never detects or bends around them.
 - **Fix the design when the design is wrong.** If the right solution conflicts with a spec or decision record, stop, change the document first (a new ADR where needed), then implement.
-- **If the right fix is bigger than the task, say so.** Stop, explain what the correct solution requires, and get agreement to widen the scope. Do not ship a smaller workaround in its place.
-- Effort, time, and the size of a diff are never reasons to choose a lesser solution. When in doubt, ask rather than compromise.
+- **If the right fix is bigger than the task, say so.** Stop, explain what the correct solution requires, and get agreement to widen the scope. Do not ship a smaller workaround in its place. When in doubt, ask rather than compromise.
 
 ## Version control
 

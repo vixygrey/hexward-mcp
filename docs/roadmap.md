@@ -4,7 +4,7 @@
 
 Hexward is built in six milestones.
 The first three make up the **Minimum Viable Product (MVP)**: the smallest release that delivers the core promise of grounded reads, safe edits, rules, and privacy.
-The next three complete the **Minimum Lovable Product (MLP)**: the release that makes Hexward the layer developers actively choose and enjoy.
+The next three complete the **Minimum Lovable Product (MLP)**: the full v1.0 feature set, adding codemods, impact analysis, multi-agent coordination, the live view, policy packs, and polish.
 Both releases are planned, and work beyond M0 waits for the sequencing gate below.
 Beyond the MLP, features are added only when the benchmark shows a need.
 

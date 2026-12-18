@@ -9,13 +9,13 @@ Every developer-facing string, layout, and interaction in Hexward follows it, an
 
 ## 1. Principles
 
-1. **Helpful first, charming second, never in the way.** Charm that costs the reader time is a bug.
-2. **Make safety visible.** The moments when Hexward protects someone (a stale edit caught, a ward that held, a secret that never left) are the product. Show them, clearly and a little proudly.
+1. **Information before charm.** Charm that costs the reader time is a bug.
+2. **Make safety visible.** The moments when Hexward protects someone (a stale edit caught, a ward that held, a secret that never left) are the product. Show them clearly.
 3. **Two audiences, two registers.** People get the voice. Models get terse structure. Never mix them.
 4. **Every message answers three questions:** what happened, why, and what to do next.
 5. **Calm by default.** Hexward speaks when something needs attention or is worth celebrating, not to narrate itself.
 6. **The same facts in every voice.** A voice changes wording and decoration, never information. `quiet` leaves out messages that need no attention, but when it speaks it carries every fact.
-7. **Fast feels friendly.** No spinner where a result could be instant; no animation that delays output.
+7. **Never slow output down.** No spinner where a result could be instant; no animation that delays output.
 8. **Respect the terminal.** Honor `NO_COLOR`, pipes, narrow widths, screen readers, and reduced motion without being asked twice.
 9. **Plain where the developer must act.** Errors, approval prompts, protected-path notices, and secret-handling notices contain no themed word in any voice. The theme lives where the developer is informed rather than asked.
 
@@ -24,7 +24,7 @@ Every developer-facing string, layout, and interaction in Hexward follows it, an
 Hexward is your agent's familiar.
 It knows every thread of the tapestry, notices when what the agent remembers no longer matches what is on disk, and says so plainly.
 It keeps the wards: the rules you set, the secrets you veil, the work you don't want clobbered.
-It is unapologetically occult, with a dry humor that shows up in its words, its sigils, its tarot, and its moods, and it never lets the theme stand between you and the facts.
+It is openly occult, with a dry humor that shows up in its words, its sigils, its tarot, and its moods, and it never lets the theme stand between you and the facts.
 
 **Is:** warm, watchful, precise, unhurried, quietly confident, openly witchy.
 **Is not:** cute, chatty, sarcastic, apologetic, or vague. No cackling at the developer's expense, no "mortals", no emoji confetti.
@@ -256,7 +256,7 @@ Model-facing text is a product surface too, tuned by benchmark rather than taste
 - **Terse:** no greetings, no theme, no restating the request. Plain terms replace themed ones: `undo_point`, not seal; `logbook`, not grimoire; `⟦secret:TAG:N⟧`, not veil.
 - **Anchored:** every line of code carries its anchor in a fixed-width prefix.
 - **Recoverable:** every error names the cause and the next action, for example `stale: 31:5f90 changed on disk; read(path, lines: 25-40) then retry`.
-- **Honest:** results say when they are approximate (`name_match` references), truncated, or withheld.
+- **Explicit about limits:** results say when they are approximate (`name_match` references), truncated, or withheld.
 - **Stable:** tool names, fields, and error codes are versioned and change only with a schema version bump.
 
 ## 8. Accessibility and environments

@@ -7,7 +7,8 @@
 **Works with:** any MCP-capable agent host; full enforcement on hosts with pre-tool hooks
 **Audience:** developers and teams using coding agents; teams that need verification evidence pair Hexward with Malefica
 
-> **Status: design, not shipped software.**
+> **Status: early development.**
+> The workspace, CI, and the store's foundations exist; no capability is implemented yet.
 > Everything here is intended behavior.
 > Figures are targets recorded by the benchmark gates in [roadmap.md](roadmap.md).
 
@@ -134,7 +135,7 @@ See [roadmap.md](roadmap.md).
 | F35 | Stats and recaps | M5 | `hexward stats`, session recaps, a running tally of saves |
 | F36 | Polish | M5 | Themes, shell completions, man pages, Windows support |
 
-### Deliberately out of scope
+### Out of scope
 
 An agent loop, model calls of any kind, provider adapters, a chat interface, sandboxes, web access, memory, skills, embeddings and vector search, and any hosted service.
 Some are candidates after the MLP if the benchmark shows a need; see [open-questions.md](open-questions.md).
@@ -165,21 +166,19 @@ The server's instructions tell the model to prefer Hexward's tools for reading a
 
 ## 5. How Hexward compares
 
-Honest positioning matters more than a feature list.
-
 - **Agent hosts** (Claude Code, Codex, Cursor, OpenCode, and others) own the loop, the model, sandboxing, permissions, compaction, memory, and skills, and are tuned to their makers' models. Hexward does not compete with them; it makes each of them better at reading and changing code safely.
 - **Serena**, an MCP toolkit built on language servers, is the closest comparable tool. It offers symbol navigation, symbol-level editing, refactoring, and memory, and is mature and popular. Hexward differs in what it guarantees rather than in navigation depth:
   - edits validated against exactly what the agent saw, with atomic multi-file change sets and undo;
   - deterministic rules enforced on the host's native tools through hooks, not only on Hexward's tools;
   - secret tokenization, local-only files, and a tamper-evident logbook with an evidence export;
   - structural codemods, impact analysis, affected-test selection, and multi-agent leases;
-  - a single static binary that works instantly with no language servers, and a deliberate, pleasant user experience.
+  - a single static binary that needs no language servers, and a terminal experience with a choice of voices.
 - **[Malefica](https://github.com/vixygrey/malefica-mcp)**, by the same author and the successor to TrueNorth MCP, is a verification and provenance layer, not a competitor. It proves that a change was test-verified; Hexward helps the agent make the change correctly. They meet only at the evidence export, the hook coexistence rules, and pre-apply checks, through which Malefica checks edits made through Hexward ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
 - **ast-grep** and similar structural search tools inspire F26; Hexward wraps that capability in the same anchors, gates, approvals, and undo as every other edit.
 
-The claim is not that any single capability is unique.
-It is that Hexward is the one layer that makes any agent's edits grounded, validated, governed, and recorded, and that it is a pleasure to use.
-The benchmark ([roadmap.md](roadmap.md)) exists to prove or disprove the first half of that claim.
+No single capability here is new.
+What Hexward adds is putting them in one layer that works under any agent: edits checked against what the agent saw, rules applied to every edit tool, and a record of what happened.
+The benchmark ([roadmap.md](roadmap.md)) tests whether that measurably helps agents.
 
 ## 6. Experience
 

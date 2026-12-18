@@ -79,7 +79,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 
 **Capabilities:** F01
 
-**User Story:** As a Developer, I want Hexward's state stored safely while many clients use it at once, so that it never corrupts or deadlocks.
+**User Story:** As a Developer, I want Hexward's state to stay consistent while many clients use it at once, so that no client sees or writes a half-finished change.
 
 #### Acceptance Criteria
 
@@ -185,7 +185,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 
 **Capabilities:** F09
 
-**User Story:** As a Developer, I want the agent to see who calls what, with honest precision, so that it understands the reach of a change.
+**User Story:** As a Developer, I want the agent to see who calls what, with each reference labelled by how it was resolved, so that it understands the reach of a change.
 
 #### Acceptance Criteria
 
@@ -212,7 +212,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 
 **Capabilities:** F11
 
-**User Story:** As a Developer, I want every edit checked against exactly what the agent saw, so that my work is never overwritten.
+**User Story:** As a Developer, I want every edit checked against exactly what the agent saw, so that an edit made from an outdated view is rejected instead of overwriting my work.
 
 #### Acceptance Criteria
 
@@ -275,7 +275,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 
 **Capabilities:** F15
 
-**User Story:** As a Developer, I want setup to end with something working and problems explained with fixes, so that I'm never stuck.
+**User Story:** As a Developer, I want setup to end with something working and problems explained with fixes, so that I can fix a problem without searching for its cause.
 
 #### Acceptance Criteria
 
@@ -290,7 +290,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 
 **Capabilities:** F16
 
-**User Story:** As a Developer, I want Hexward to be pleasant to read and easy to script, so that it's both enjoyable and practical.
+**User Story:** As a Developer, I want Hexward's output easy to read in a terminal and easy to script, so that I can use it by hand and from other tools.
 
 #### Acceptance Criteria
 
@@ -323,7 +323,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 
 **Capabilities:** F17
 
-**User Story:** As a maintainer, I want every guarantee tested and every claim measured, so that Hexward earns trust with evidence.
+**User Story:** As a maintainer, I want every guarantee tested and every claim measured, so that each claim about Hexward is backed by a test or a measurement.
 
 #### Acceptance Criteria
 
@@ -430,7 +430,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 
 **Capabilities:** F21
 
-**User Story:** As a Developer, I want my agent's built-in tools held to the same rules, so that Hexward can't be bypassed.
+**User Story:** As a Developer, I want my agent's built-in tools held to the same rules, so that switching to a native edit tool doesn't get around them.
 
 #### Acceptance Criteria
 
@@ -606,7 +606,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 
 **Capabilities:** F32
 
-**User Story:** As a Developer, I want a live view of what my agents are doing that's genuinely nice to keep open.
+**User Story:** As a Developer, I want a live view of what my agents are doing that I can keep open beside them.
 
 #### Acceptance Criteria
 
@@ -655,7 +655,7 @@ This number is not reused.
 
 **Capabilities:** F36
 
-**User Story:** As a Developer, I want Hexward to feel finished on every platform.
+**User Story:** As a Developer, I want themes, shell completions, manual pages, and Windows support, so that Hexward fits the way I already work.
 
 #### Acceptance Criteria
 
