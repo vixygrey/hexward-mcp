@@ -9,7 +9,7 @@
 ## Context
 
 ADR-0012 made the logbook a tamper-evident compliance record, anchored in git through commit trailers from M5 (capability F33).
-On 2026-12-11, TrueNorth MCP refocused as a verification and provenance layer for agent-written code ([TrueNorth ADR-0023](https://github.com/vixygrey/truenorth-mcp/blob/main/specs/adr/0023-verification-and-provenance-focus.md)).
+On 2026-12-11, TrueNorth MCP refocused as a verification and provenance layer for agent-written code ([TrueNorth ADR-0023](https://github.com/vixygrey/truenorth-mcp/blob/24e28f74e06cd3ca7f8536f1f5155ae77469c52e/specs/adr/0023-verification-and-provenance-focus.md)).
 Its plan includes signed receipts bound to commits and a pull-request evidence check, aimed at the same regulated teams.
 Two provenance systems from one author would confuse those buyers and duplicate work.
 Hexward still holds facts no other tool has: which edits were made against a fresh view, which anchors were relocated, which rules ran, and who approved what.

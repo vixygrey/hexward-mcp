@@ -10,7 +10,7 @@
 ## Context
 
 ADR-0015 described TrueNorth MCP as a development tool and not a dependency, at a time when TrueNorth was a general workflow runtime.
-TrueNorth has since refocused as a verification and provenance layer for agent-written code ([TrueNorth ADR-0023](https://github.com/vixygrey/truenorth-mcp/blob/main/specs/adr/0023-verification-and-provenance-focus.md)).
+TrueNorth has since refocused as a verification and provenance layer for agent-written code ([TrueNorth ADR-0023](https://github.com/vixygrey/truenorth-mcp/blob/24e28f74e06cd3ca7f8536f1f5155ae77469c52e/specs/adr/0023-verification-and-provenance-focus.md)).
 It runs test commands itself and records the results, checks edits and commits through hooks on the same agent hosts Hexward targets, and plans signed receipts bound to commits.
 Both projects have the same author and are often installed in the same repository, so their responsibilities and their meeting points need to be explicit.
 
