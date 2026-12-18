@@ -95,14 +95,14 @@ See [docs/roadmap.md](docs/roadmap.md) for exit criteria and benchmark gates.
 
 [Malefica](https://github.com/vixygrey/malefica-mcp), from the same author, is a verification and provenance layer: it proves that agent-written code was test-verified.
 It succeeds TrueNorth MCP, which was archived on 2026-12-15, so decision records written before then still call it TrueNorth.
-The two have separate jobs ([ADR-0017](docs/decisions/0017-compass-and-truenorth-boundary.md)):
+The two have separate jobs ([ADR-0034](docs/decisions/0034-malefica-boundary-and-pre-apply-checks.md)):
 
 - **Hexward** helps the agent read and change code correctly.
 - **Malefica** proves what happened.
 
 Each works on its own, and neither depends on the other.
 Used together, each installs its own host hooks without disturbing the other's, and Hexward's evidence export lets Malefica include edits made through Hexward in its evidence.
-How Malefica's edit check also covers edits applied through Hexward's `edit` tool is still being decided ([#176](https://github.com/vixygrey/hexward-mcp/issues/176)).
+Malefica also checks edits made through Hexward: a project declares Malefica's edit check as a pre-apply check, and Hexward runs it with every path a change set touches before the change is applied, so it can refuse the change.
 
 ## Documents
 

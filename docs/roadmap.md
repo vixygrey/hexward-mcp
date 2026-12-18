@@ -8,13 +8,13 @@ The next three complete the **Minimum Lovable Product (MLP)**: the release that 
 Both releases are planned, and work beyond M0 waits for the sequencing gate below.
 Beyond the MLP, features are added only when the benchmark shows a need.
 
-## Sequencing with TrueNorth
+## Sequencing with Malefica
 
-Hexward and [TrueNorth MCP](https://github.com/vixygrey/truenorth-mcp) share an author, and TrueNorth goes first ([ADR-0017](decisions/0017-compass-and-truenorth-boundary.md) defines their separate jobs).
+Hexward and [Malefica](https://github.com/vixygrey/malefica-mcp), the successor to TrueNorth MCP, share an author, and Malefica goes first ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md) defines their separate jobs).
 
-- **Now:** TrueNorth proceeds through its Phase 3 ("Prove"), whose gate is a benchmark showing a clear drop in faked or skipped verification.
+- **Now:** Malefica proceeds through its Port and Prove phases; the Prove gate is a benchmark showing a clear drop in faked or skipped verification.
 - **Meanwhile:** Hexward work is limited to M0 Salt, run as a benchmark experiment: the grounded editor and the task suite, with and without Hexward.
-- **Sequencing gate:** when both TrueNorth's Phase 3 gate and Hexward's M0 benchmark gate have run, their results decide what happens next:
+- **Sequencing gate:** when both Malefica's Prove gate and Hexward's M0 benchmark gate have run, their results decide what happens next:
   - if M0 shows a measurable gain, Hexward continues to M1;
   - if it does not, Hexward stops after M0, and the results and the reasons are recorded in [open-questions.md](open-questions.md).
 
@@ -52,7 +52,7 @@ Also: outline token reduction versus full reads, initial indexing time, verify-o
 
 ## M1 Ward: rules that hold
 
-**Delivers:** the rules engine (path rules, structural pattern rules, dependency rules, rewrite limits), verification commands, Undo points, `hexward hook` and `hexward init --host` for the first full-support host, and approvals.
+**Delivers:** the rules engine (path rules, structural pattern rules, dependency rules, rewrite limits), verification commands and pre-apply checks, Undo points, `hexward hook` and `hexward init --host` for the first full-support host, and approvals.
 
 **Depends on:** M0.
 
@@ -60,10 +60,11 @@ Also: outline token reduction versus full reads, initial indexing time, verify-o
 
 - a blocking rule rejects a change before anything is written through Hexward's `edit` tool, and the host's native write tools are denied or held to the same path rules;
 - verification results are attached to every edit response;
+- a failing pre-apply check rejects a change set, with every path it touches, before approval and apply;
 - undo restores files exactly and asks before overwriting a developer's later edits;
 - an approval-required change waits for the developer in the host prompt, in `hexward approve`, or is denied when unattended.
 
-**Benchmark gate:** rule evaluation latency per change set, hook decision latency, and a task-suite re-run.
+**Benchmark gate:** rule evaluation latency per change set, pre-apply check overhead per change set, hook decision latency, and a task-suite re-run.
 
 ## M2 Veil: privacy and the record. MVP release
 

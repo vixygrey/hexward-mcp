@@ -5,7 +5,7 @@
 **Category:** grounding and safety layer for AI coding agents
 **Form:** Rust library, MCP server, CLI, and host hook adapters, shipped as one static binary
 **Works with:** any MCP-capable agent host; full enforcement on hosts with pre-tool hooks
-**Audience:** developers and teams using coding agents; teams that need verification evidence pair Hexward with TrueNorth MCP
+**Audience:** developers and teams using coding agents; teams that need verification evidence pair Hexward with Malefica
 
 > **Status: design, not shipped software.**
 > Everything here is intended behavior.
@@ -109,7 +109,7 @@ See [roadmap.md](roadmap.md).
 | F16 | Voice and output | M0 | Message catalogue, four voices, plain commands with themed aliases, plain text wherever a person must act, model register, `--json` everywhere |
 | F17 | Benchmark and test harness | M0 | Task suite with and without Hexward, property tests, fixtures |
 | F18 | Rules engine | M1 | Path rules, structural pattern rules, dependency rules, rewrite limits |
-| F19 | Verification commands | M1 | Project commands, blocking or advisory, after each change or on request; feedback for the agent |
+| F19 | Verification commands | M1 | Project commands, blocking or advisory, after each change or on request, and pre-apply checks that can refuse a change set before it lands; feedback for the agent |
 | F20 | Undo points | M1 | Journal-based undo that never clobbers the developer's edits |
 | F21 | Host hooks and host setup | M1 | `hexward hook`, `hexward init --host`, coexisting with other tools' hooks |
 | F22 | Approvals | M1 | MCP elicitation, hook ask, `hexward approve`, unattended policy |
@@ -174,7 +174,7 @@ Honest positioning matters more than a feature list.
   - secret tokenization, local-only files, and a tamper-evident logbook with an evidence export;
   - structural codemods, impact analysis, affected-test selection, and multi-agent leases;
   - a single static binary that works instantly with no language servers, and a deliberate, pleasant user experience.
-- **TrueNorth MCP**, by the same author, is a verification and provenance layer, not a competitor. It proves that a change was test-verified; Hexward helps the agent make the change correctly. They meet only at the evidence export and the hook coexistence rules ([ADR-0017](decisions/0017-compass-and-truenorth-boundary.md)).
+- **[Malefica](https://github.com/vixygrey/malefica-mcp)**, by the same author and the successor to TrueNorth MCP, is a verification and provenance layer, not a competitor. It proves that a change was test-verified; Hexward helps the agent make the change correctly. They meet only at the evidence export, the hook coexistence rules, and pre-apply checks, through which Malefica checks edits made through Hexward ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
 - **ast-grep** and similar structural search tools inspire F26; Hexward wraps that capability in the same anchors, gates, approvals, and undo as every other edit.
 
 The claim is not that any single capability is unique.

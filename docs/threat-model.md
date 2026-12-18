@@ -21,7 +21,7 @@ It is reviewed at every milestone exit.
 - **Agent (the host's model):** partially trusted. It can be wrong, confused, or steered by malicious content in its context.
 - **Repository content:** untrusted as instructions. Code, comments, and docs may contain prompt-injection text.
 - **Host agent process:** trusted to call Hexward's hooks when configured, and responsible for its own sandbox and network.
-- **Other hook tools** (for example TrueNorth MCP): trusted peers on the same host. Hexward never edits their hook entries, and they are expected not to edit Hexward's.
+- **Other hook tools and pre-apply checks** (for example Malefica): trusted peers on the same host. Hexward never edits their hook entries, and they are expected not to edit Hexward's. A pre-apply check can refuse any change set, so a broken check blocks Hexward's edits until it is fixed or removed ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
 - **Other local processes:** outside Hexward's control.
 
 ## Creatures and wards
@@ -53,6 +53,6 @@ It is reviewed at every milestone exit.
 - What the host sends to its model by means other than Hexward and its hooks.
 - A compromised developer account or machine.
 - Secrets that detection does not recognize; use `privacy.local` for anything that must never be served.
-- Proving that verification ran or binding results to commits: that is the job of a provenance tool such as TrueNorth MCP ([ADR-0017](decisions/0017-compass-and-truenorth-boundary.md)).
-- Verification commands the developer has trusted ([ADR-0022](decisions/0022-project-trust.md)): they run with the developer's privileges, exactly as if the developer ran them.
+- Proving that verification ran or binding results to commits: that is the job of a provenance tool such as Malefica ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
+- Verification commands and pre-apply checks the developer has trusted ([ADR-0022](decisions/0022-project-trust.md), [ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)): they run with the developer's privileges, exactly as if the developer ran them. A pre-apply check runs before Hexward's commit point, and Hexward cannot stop it from writing files.
 - An agent with an unsandboxed shell: it can read and write anything the developer can, including Hexward's configuration and key. Hexward announces configuration changes it did not make, but only the host's sandbox can prevent them.

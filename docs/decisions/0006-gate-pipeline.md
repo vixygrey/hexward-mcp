@@ -2,7 +2,7 @@
 
 # ADR-0006: One gate pipeline with a single commit point
 
-**Status:** Accepted
+**Status:** Accepted; amended by [ADR-0034](0034-malefica-boundary-and-pre-apply-checks.md)
 
 ## Context
 

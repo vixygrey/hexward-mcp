@@ -347,7 +347,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 3. THE Hexward binary SHALL require a C toolchain only at build time.
 4. THE Hexward binary SHALL NOT contain a model client, inference code, or network client ([ADR-0011](decisions/0011-no-model-calls.md)).
 5. THE Hexward binary SHALL build for Linux from M0 and for Windows from M5.
-6. THE Hexward binary SHALL NOT link TrueNorth MCP ([ADR-0017](decisions/0017-compass-and-truenorth-boundary.md)).
+6. THE Hexward binary SHALL NOT link Malefica ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
 
 ### Requirement 21: Rules engine (M1)
 
@@ -375,7 +375,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 
 #### Acceptance Criteria
 
-1. THE Pipeline SHALL process every change set in the order resolve, stale check, lease check, privacy check, rules, approval, apply, verify, annotate ([ADR-0006](decisions/0006-gate-pipeline.md)); in M0 only resolve, stale check, and apply are active, and each other step becomes active in the milestone of the component that registers it.
+1. THE Pipeline SHALL process every change set in the order resolve, stale check, lease check, privacy check, rules, pre-apply check, approval, apply, verify, annotate ([ADR-0006](decisions/0006-gate-pipeline.md), [ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)); in M0 only resolve, stale check, and apply are active, and each other step becomes active in the milestone of the component that registers it.
 2. THE Pipeline SHALL NOT modify the working tree before the apply step.
 3. IF any step before apply fails, THEN THE Pipeline SHALL return a typed error and leave files, index, and ledgers unchanged.
 4. THE Pipeline SHALL perform the apply step as one Writer_Task transaction covering the index, ledger remapping, and the apply journal entry's commit mark, and SHALL append the change set's logbook entries after that transaction commits (M2).
@@ -389,7 +389,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 
 **Capabilities:** F19
 
-**User Story:** As a Developer, I want my project's own build, lint, and test commands run after the agent's changes, so that broken changes come straight back to it.
+**User Story:** As a Developer, I want my project's own build, lint, and test commands run after the agent's changes, and my own checks run before them, so that broken changes come straight back to it and refused changes never land.
 
 #### Acceptance Criteria
 
@@ -401,9 +401,13 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 6. WHEN a command exceeds its timeout, THE Verifier SHALL terminate its process group and report a timeout.
 7. WHEN `verify` is called with scope `full`, THE Verifier SHALL run every declared command, including commands whose scope is `full`.
 8. THE Verifier SHALL run commands in the repository root with the Developer's environment, and THE documentation SHALL state that they run with the Developer's privileges.
-9. THE Verifier SHALL NOT run a command declared in project configuration or a policy pack until the Developer has trusted that exact declaration with `hexward trust`, and SHALL report each untrusted command as skipped with a hint ([ADR-0022](decisions/0022-project-trust.md)).
+9. THE Verifier SHALL NOT run a command declared in project configuration or a policy pack until the Developer has trusted that exact declaration with `hexward trust`, and SHALL report each untrusted verification command as skipped with a hint ([ADR-0022](decisions/0022-project-trust.md)).
 10. WHEN a declared command changes, THE Verifier SHALL treat it as untrusted until the Developer trusts it again.
 11. WHERE a change-scoped command sets `wait = false`, THE Verifier SHALL run it in the background, return the edit result with a pending verification id, and deliver the outcome in the session's next tool result and through `verify`.
+12. WHERE `hexward.toml` declares pre-apply checks, each with a name, command, and timeout (default 10 seconds), THE Verifier SHALL run each one, in declaration order, in the Pipeline's pre-apply check step of every change set, whatever its source, in the repository root with the Developer's environment ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
+13. THE Verifier SHALL give each pre-apply check, on standard input, one JSON document matching a published, versioned schema, containing the session label, the source of the change set (`edit`, `undo`, or, from M3, `codemod`), and every repository-relative path the change set touches after the resolve step, each with its kind of change (`modify`, `create`, `delete`, or `move` with its source path), and no file content.
+14. IF a pre-apply check exits with a status other than zero, is terminated by a signal, exceeds its timeout, cannot be started, or is not trusted under 23.9, THEN THE Pipeline SHALL reject the change set before the approval step, with the check's name and its output trimmed to the configured size, and SHALL NOT run the remaining checks.
+15. THE Verifier SHALL change the pre-apply check input schema only with a schema version change documented in the repository.
 
 ### Requirement 24: Undo points (M1)
 
@@ -420,7 +424,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 5. THE Journal SHALL keep undo points within the configured window (default 50 undo points or 7 days) and report when a requested undo point has expired.
 6. THE Journal SHALL record each undo as its own undo point, so that an undo can be undone.
 7. THE Journal SHALL accept the keep, undo anyway, or cancel decision only through the channels in Requirement 26.8.
-8. THE Journal SHALL apply an undo through the Pipeline, with its conflict check in place of the stale check, so that the lease, privacy, rules, and approval gates apply to it as to any change set.
+8. THE Journal SHALL apply an undo through the Pipeline, with its conflict check in place of the stale check, so that the lease, privacy, rules, pre-apply check, and approval gates apply to it as to any change set.
 
 ### Requirement 25: Host hooks and host setup (M1)
 
@@ -437,7 +441,7 @@ Components named in criteria, besides the `CLI`, the Hexward binary, and the Hex
 5. WHEN the Developer runs `hexward init --host <name>`, THE Onboarding SHALL write that host's hook and permission configuration and show a diff of any file it changes.
 6. THE Hexward documentation and `hexward doctor` SHALL report each supported host's tier: full, partial, or advisory.
 7. THE Hook_Adapter SHALL support Claude Code at full tier in M1.
-8. WHEN `hexward init --host <name>` writes hook configuration that already contains other tools' hook entries, THE Onboarding SHALL keep those entries byte-for-byte, add Hexward's entries ahead of them for the same events, and show the resulting order ([ADR-0017](decisions/0017-compass-and-truenorth-boundary.md)).
+8. WHEN `hexward init --host <name>` writes hook configuration that already contains other tools' hook entries, THE Onboarding SHALL keep those entries byte-for-byte, add Hexward's entries ahead of them for the same events, and show the resulting order ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
 9. THE Hook_Adapter SHALL return only its own decision and SHALL NOT read or override other tools' hook decisions.
 10. WHEN `hexward doctor` runs, THE Doctor SHALL list other tools' hook entries for each configured host and report whether Hexward's entries come first.
 11. WHEN a native tool would write a protected path (Requirement 21.8 and 21.9), THE Hook_Adapter SHALL deny it.

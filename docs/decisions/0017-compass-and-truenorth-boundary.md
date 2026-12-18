@@ -2,7 +2,7 @@
 
 # ADR-0017: Hexward and TrueNorth have separate jobs and a documented contract
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0034](0034-malefica-boundary-and-pre-apply-checks.md)
 **Supersedes:** [ADR-0015](0015-truenorth-separation.md)
 **Related:** [ADR-0007](0007-enforcement-through-host-hooks.md), [ADR-0016](0016-operational-logbook-and-evidence-export.md)
 **Refs:** [issue #1](https://github.com/vixygrey/hexward-mcp/issues/1)
