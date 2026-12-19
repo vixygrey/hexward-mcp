@@ -1,0 +1,34 @@
+---
+area: polish
+paths: [crates/hexward-voice/**, crates/hexward-cli/**]
+anchored: false
+---
+
+# Polish
+
+## Purpose
+
+As a Developer, I want Hexward to feel finished on every platform.
+
+**Capabilities:** F36
+
+**Milestone:** M5
+
+## Requirements
+
+- **POLISH-1:** THE CLI MUST ship the `yozakura`, `higanbana`, `carmilla`, `belladonna`, `bloodmoon`, `nosferatu`, `bone`, and `mono` themes in light and dark variants, selectable in user config.
+  Check: review of task 32.1.
+- **POLISH-2:** THE CLI MUST generate shell completions for bash, zsh, fish, and PowerShell, and man pages for every command, each led by the command's plain name and listing its themed alias.
+  Check: review of task 32.2.
+- **POLISH-3:** THE Hexward binary MUST run on Windows, with the Daemon reachable over a named pipe restricted to the current user.
+  Check: review of task 32.3.
+- **POLISH-4:** THE Benchmark_Harness MUST run integration tests on Windows in continuous integration.
+  Check: review of task 32.3.
+
+## Non-goals
+
+- Themes that change a fact or any model-facing text.
+
+## Related decisions
+
+- [identity](../decisions/identity.md)

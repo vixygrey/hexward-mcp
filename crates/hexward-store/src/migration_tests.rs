@@ -1,4 +1,4 @@
-//! Behavior of embedded migrations and schema version checks (Requirements 3.5–3.7).
+//! Behavior of embedded migrations and schema version checks (STORE-5 to STORE-7).
 
 use std::collections::BTreeSet;
 

@@ -1,0 +1,35 @@
+---
+area: library
+paths: [crates/hexward/**]
+anchored: false
+---
+
+# Library API
+
+## Purpose
+
+As a Rust developer building my own agent, I want the same guarantees as a library, so that I don't need MCP.
+
+**Capabilities:** F01, F02
+
+**Milestone:** M0
+
+## Requirements
+
+- **LIB-1:** THE Library MUST expose every tool operation as a typed async Rust API.
+  Check: the test for Property 25.
+- **LIB-2:** THE Library MUST offer client mode, which connects to the Daemon, and embedded mode, which runs the engine in-process and takes the repository lock.
+  Check: review of task 7.3.
+- **LIB-3:** IF embedded mode starts while a Daemon holds the lock, THEN THE Library MUST fail with a typed error suggesting client mode.
+  Check: review of task 7.3.
+- **LIB-4:** THE Library MUST return the same results in both modes.
+  Check: the test for Property 25.
+
+## Non-goals
+
+- Bindings for languages other than Rust; other agents use the MCP server.
+
+## Related decisions
+
+- [library-and-mcp-server](../decisions/library-and-mcp-server.md)
+- [daemon](../decisions/daemon.md)

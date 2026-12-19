@@ -1,0 +1,47 @@
+---
+area: secret-tokens
+paths: [crates/hexward-privacy/src/tokenizer.rs, crates/hexward-privacy/src/tokenizer/**]
+anchored: true
+---
+
+# Secret tokenization
+
+## Purpose
+
+As a Developer, I want secrets kept out of my agent's view without breaking its edits.
+
+**Capabilities:** F23
+
+**Milestone:** M2
+
+## Requirements
+
+- **SECRET-1:** WHEN any tool result is about to leave the Daemon, THE Tokenizer MUST replace each detected secret with a token of the form `⟦secret:TAG:N⟧`, where `TAG` identifies the session's vault ([secret-tokens](../decisions/secret-tokens.md)).
+  Check: the test for Property 31.
+- **SECRET-2:** THE Tokenizer MUST map the same secret to the same token within a session.
+  Check: the test for Property 31.
+- **SECRET-3:** THE Tokenizer MUST keep the token vault only in Daemon memory and MUST NOT write it to disk, the logbook, or the event stream.
+  Check: review of task 16.1.
+- **SECRET-4:** WHEN a change set or codemod contains tokens from the session's vault, THE Pipeline MUST replace them with the original values before the rules step.
+  Check: the test for Property 31.
+- **SECRET-5:** IF inbound content contains a token-shaped string not in the session's vault, THEN THE Pipeline MUST reject the change set.
+  Check: the test for Property 32.
+- **SECRET-6:** THE Tokenizer MUST detect common key and token formats, private keys, connection strings with credentials, and high-entropy values in assignment context, and MUST skip values matching the project allowlist.
+  Check: review of task 16.1.
+- **SECRET-7:** WHEN a served line contains a token, THE Ledger MUST record the hash of the original line, not the tokenized line.
+  Check: the test for Property 31.
+- **SECRET-8:** THE Tokenizer MUST escape literal token-shaped text in served content by doubling its opening bracket, and THE Pipeline MUST unescape it inbound, so that such text round-trips byte-exactly.
+  Check: the test for Property 31.
+- **SECRET-9:** THE Tokenizer MUST tokenize a secret that spans several lines line by line, so that served line numbers equal disk line numbers.
+  Check: the test for Property 31.
+- **SECRET-10:** WHEN a session ends, THE Tokenizer MUST keep its vault in Daemon memory only for the ledger resume window, give a session resumed by the same label that vault, and otherwise reject tokens whose tag or number is unknown.
+  Check: the test for Property 32.
+
+## Non-goals
+
+- Detecting every secret; detection is best-effort, and only local-only files are guaranteed never to be served.
+- Controlling what the host sends its model.
+
+## Related decisions
+
+- [secret-tokens](../decisions/secret-tokens.md)

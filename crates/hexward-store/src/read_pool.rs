@@ -1,5 +1,5 @@
 //! The Read_Pool: read-only connections that serve reads on blocking threads, alongside the
-//! Writer_Task (Requirements 3.3 and 3.4).
+//! Writer_Task (STORE-3 and STORE-4).
 
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
