@@ -10,7 +10,7 @@ Beyond the MLP, features are added only when the benchmark shows a need.
 
 ## Sequencing with Malefica
 
-Hexward and [Malefica](https://github.com/vixygrey/malefica-mcp), the successor to TrueNorth MCP, share an author, and Malefica goes first ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md) defines their separate jobs).
+Hexward and [Malefica](https://github.com/vixygrey/malefica-mcp), the successor to TrueNorth MCP, share an author, and Malefica goes first ([malefica-boundary](decisions/malefica-boundary.md) defines their separate jobs).
 
 - **Now:** Malefica proceeds through its Port and Prove phases; the Prove gate is a benchmark showing a clear drop in faked or skipped verification.
 - **Meanwhile:** Hexward work is limited to M0 Salt, run as a benchmark experiment: the grounded editor and the task suite, with and without Hexward.
@@ -29,7 +29,7 @@ The milestone plan below is unchanged; this gate decides when, and whether, work
 | M4 | Coven | v0.5 *Beltane* | F31–F32 |
 | M5 | Bloom | v1.0 *Litha*, **MLP** | F34–F36 |
 
-Releases are named for the sabbats of the wheel of the year ([ADR-0030](decisions/0030-full-occult-identity.md)); the names are labels only, and versions follow semantic versioning.
+Releases are named for the sabbats of the wheel of the year ([identity](decisions/identity.md)); the names are labels only, and versions follow semantic versioning.
 
 Capability numbers refer to [overview.md](overview.md).
 Platforms: Linux from M0; Windows from M5.

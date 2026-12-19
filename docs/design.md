@@ -14,27 +14,27 @@ Property tests use `proptest`; benchmarks use `criterion`.
 
 ### Key decisions
 
-1. Library and MCP server, not a harness (ADR-0001).
-2. `LINE:HASH` anchors with ledger remapping (ADR-0023).
-3. Stable symbol keys, re-index by diff (ADR-0003).
-4. One daemon per repository; one writer, pooled readers (ADR-0004).
-5. Verify on read, hashing racy files (ADR-0028).
-6. One gate pipeline with a single commit point (ADR-0006), with a pre-apply check step for declared commands (ADR-0034).
-7. Enforcement on native tools through host hooks (ADR-0025).
-8. Reversible per-session secret tokenization (ADR-0024).
-9. Journal-based undo; the index is re-derived (ADR-0009).
-10. Tree-sitter first, references labelled by resolution (ADR-0010).
-11. No model calls, no network client (ADR-0011).
-12. Hash-chained operational logbook with an evidence export for provenance tools (ADR-0027).
-13. A full occult identity for people, a plain register and plain identifiers for models and tools (ADR-0030), with plain command names first and plain text wherever a person must act (ADR-0031).
-14. TOML-only configuration (ADR-0014).
-15. Separate jobs from Malefica, meeting only at the evidence export, hook coexistence, and pre-apply checks (ADR-0034).
-16. Developer decisions on a channel the agent cannot drive (ADR-0020).
-17. Protected paths for Hexward's and the host's configuration (ADR-0021).
-18. Project trust before declared commands run, and a safety floor (ADR-0022).
-19. Crash recovery from the apply journal (ADR-0026).
-20. Symbols named by served text references (ADR-0029).
-21. The project is named Hexward (ADR-0018).
+1. Library and MCP server, not a harness ([library-and-mcp-server](decisions/library-and-mcp-server.md)).
+2. `LINE:HASH` anchors with ledger remapping ([line-anchors](decisions/line-anchors.md)).
+3. Stable symbol keys, re-index by diff ([symbol-keys](decisions/symbol-keys.md)).
+4. One daemon per repository; one writer, pooled readers ([daemon](decisions/daemon.md)).
+5. Verify on read, hashing racy files ([freshness](decisions/freshness.md)).
+6. One gate pipeline with a single commit point ([gate-pipeline](decisions/gate-pipeline.md)), with a pre-apply check step for declared commands ([malefica-boundary](decisions/malefica-boundary.md)).
+7. Enforcement on native tools through host hooks ([native-writes](decisions/native-writes.md)).
+8. Reversible per-session secret tokenization ([secret-tokens](decisions/secret-tokens.md)).
+9. Journal-based undo; the index is re-derived ([undo](decisions/undo.md)).
+10. Tree-sitter first, references labelled by resolution ([tree-sitter-first](decisions/tree-sitter-first.md)).
+11. No model calls, no network client ([no-model-calls](decisions/no-model-calls.md)).
+12. Hash-chained operational logbook with an evidence export for provenance tools ([logbook](decisions/logbook.md)).
+13. A full occult identity for people, a plain register and plain identifiers for models and tools ([identity](decisions/identity.md)), with plain command names first and plain text wherever a person must act ([identity](decisions/identity.md)).
+14. TOML-only configuration ([config](decisions/config.md)).
+15. Separate jobs from Malefica, meeting only at the evidence export, hook coexistence, and pre-apply checks ([malefica-boundary](decisions/malefica-boundary.md)).
+16. Developer decisions on a channel the agent cannot drive ([decision-channel](decisions/decision-channel.md)).
+17. Protected paths for Hexward's and the host's configuration ([protected-paths](decisions/protected-paths.md)).
+18. Project trust before declared commands run, and a safety floor ([project-trust](decisions/project-trust.md)).
+19. Crash recovery from the apply journal ([undo](decisions/undo.md)).
+20. Symbols named by served text references ([symbol-references](decisions/symbol-references.md)).
+21. The project is named Hexward ([name](decisions/name.md)).
 
 ## Architecture
 
@@ -70,7 +70,7 @@ Crates depend downward.
 
 Later features plug in through traits defined in earlier crates, so no feature crate needs a later one:
 
-- `hexward-edit` defines `Gate` (checks before apply) and `ApplyObserver` (work after the apply transaction commits, such as logbook appends). The Pipeline runs whatever gates and observers it is given, in the fixed order of ADR-0006.
+- `hexward-edit` defines `Gate` (checks before apply) and `ApplyObserver` (work after the apply transaction commits, such as logbook appends). The Pipeline runs whatever gates and observers it is given, in the fixed order of [gate-pipeline](decisions/gate-pipeline.md).
 - `hexward-daemon` defines `SessionState`, a per-session extension slot with a session-end callback (Requirement 1.6 and 1.8), and `ResponseFilter`, which the Tokenizer uses to rewrite outgoing text.
 - `Engine` in `hexward-daemon` composes the crates: it registers each crate's gates, observers, session state, and filters.
 
@@ -179,7 +179,7 @@ pub struct Session { id: SessionId, label: Option<String>, client: ClientKind, l
 - One writer thread owns the only read-write `rusqlite::Connection` and drains a bounded `tokio::sync::mpsc` queue in FIFO order; each request is one `IMMEDIATE` transaction, and batch requests (a change set apply, an indexing unit, a migration) run as one transaction.
 - `Store::write(f)` commits when `f` returns `Ok` and rolls back when it returns `Err` or panics; a panic is caught, reported as `StoreError::WritePanicked`, and the writer keeps running. Callers use their own error type through `From<StoreError>`.
 - The Read_Pool holds a fixed number of read-only connections (default 4) behind a semaphore; `Store::read(f)` runs on a blocking thread, and a connection returns to the pool even if `f` panics.
-- Connection settings: WAL journal mode (verified after setting), `synchronous = FULL` so commits are durable before they return (ADR-0026), `foreign_keys = ON`, and a busy timeout (default 5 seconds).
+- Connection settings: WAL journal mode (verified after setting), `synchronous = FULL` so commits are durable before they return ([undo](decisions/undo.md)), `foreign_keys = ON`, and a busy timeout (default 5 seconds).
 - The API is async only, and every SQLite call runs on the writer thread or a blocking thread, never on the async runtime (Requirement 3.4).
 - `rusqlite` uses its bundled SQLite, so the binary has no runtime SQLite dependency (Requirement 20.2).
 - Migrations are numbered SQL files (`crates/hexward-store/migrations/NNNN_name.sql`) embedded in the binary; `SCHEMA_VERSION` is the last one's number.
@@ -223,7 +223,7 @@ impl IndexValidator {
 ### Outliner, Grounding_Service, Ref_Graph (`hexward-index`, Requirements 7–10)
 
 - `outline(file)` returns `ServedLine { line, hash, text }` for every line outside callable bodies and `Placeholder { reference, lines }` for each callable body, plus `file_token` (Requirement 7.2); replacing placeholders with bodies reconstructs the file (Property 14).
-- References (ADR-0029) are rendered from `SymbolKey` plus the file path by a per-language scope mapping kept beside each grammar's queries. `SymbolRef::parse` accepts full and short forms; resolution of a short form succeeds only on a unique match (Requirement 9.5).
+- References ([symbol-references](decisions/symbol-references.md)) are rendered from `SymbolKey` plus the file path by a per-language scope mapping kept beside each grammar's queries. `SymbolRef::parse` accepts full and short forms; resolution of a short form succeeds only on a unique match (Requirement 9.5).
 - `find_symbol(name)`: exact, case-insensitive, then Damerau–Levenshtein ranking over the `symbols_name` index; a miss returns `NotInIndex { suggestions, grep_hint }`.
 - `refs(symbol, dir, depth)`: recursive CTE over `refs` bounded by depth and `limit`; returns edges with resolution.
 
@@ -248,7 +248,7 @@ impl Ledger {
 
 - Ledgers live in daemon memory per session and are persisted to `served_lines` on session end and checkpoints, so that a session that reconnects with the same label within `sessions.resume_window` (default 1 hour) resumes them; on resume, entries for files whose current file token differs from the persisted one are dropped (Requirement 12.10).
 - Display prefix length defaults to 4 hex characters.
-- Every served hash is `blake3::keyed_hash(repo_key, bytes)` (Requirement 12.8, ADR-0023). `repo_key` is 32 random bytes created on first start at `<state dir>/hexward/keys/<repo-hash>` with mode `0600`; the daemon loads it once and never serves it. Internal change detection may use plain hashes that never leave the daemon.
+- Every served hash is `blake3::keyed_hash(repo_key, bytes)` (Requirement 12.8, [line-anchors](decisions/line-anchors.md)). `repo_key` is 32 random bytes created on first start at `<state dir>/hexward/keys/<repo-hash>` with mode `0600`; the daemon loads it once and never serves it. Internal change detection may use plain hashes that never leave the daemon.
 - Relocation groups target lines into contiguous runs and searches offsets in `-window..=window`; a run relocates only when exactly one offset matches every line (Requirement 12.9).
 - `LineMap` is built from `similar` diff operations: unchanged runs shift, deleted and replaced lines drop, inserted lines are recorded from the edit result.
 
@@ -267,21 +267,21 @@ pub struct ChangeSet { pub edits: Vec<(PathBuf, LineEdit)>, pub symbols: Vec<Sym
 pub trait Gate: Send + Sync { fn name(&self) -> &'static str; async fn check(&self, cx: &mut GateCx) -> GateResult; }
 ```
 
-The Pipeline is a fixed list of gates around one apply step (ADR-0006):
+The Pipeline is a fixed list of gates around one apply step ([gate-pipeline](decisions/gate-pipeline.md)):
 
 1. `Resolve`: anchors and symbol keys to concrete lines; file tokens for deletes.
 2. `Stale`: re-hash targets on disk; relocate within the window or fail.
 3. `Lease` (M4).
 4. `Privacy` (M2): reject unknown tokens, detokenize known ones, reject edits to local-only files.
 5. `Rules` (M1): compute proposed contents in memory and evaluate rules.
-6. `PreApply` (M1): run declared pre-apply checks with the resolved paths (ADR-0034; see the Verifier).
+6. `PreApply` (M1): run declared pre-apply checks with the resolved paths ([malefica-boundary](decisions/malefica-boundary.md); see the Verifier).
 7. `Approval` (M1).
-8. **Apply** (ADR-0026): write the apply journal entry (`.hexward/journal/<id>/`, originals plus intended hashes, state `applying`) and `fsync` it; write each file to a temp file in the same directory and `fsync` it; rename into place; then in one Writer_Task transaction update files, symbols, refs, ledgers (remap), and mark the entry `committed`; then append logbook entries (M2). On a rename failure, restore renamed files from originals and abort the transaction. On daemon start, entries still `applying` are rolled back path by path (Requirement 22.8), and committed entries with missing logbook entries are completed.
+8. **Apply** ([undo](decisions/undo.md)): write the apply journal entry (`.hexward/journal/<id>/`, originals plus intended hashes, state `applying`) and `fsync` it; write each file to a temp file in the same directory and `fsync` it; rename into place; then in one Writer_Task transaction update files, symbols, refs, ledgers (remap), and mark the entry `committed`; then append logbook entries (M2). On a rename failure, restore renamed files from originals and abort the transaction. On daemon start, entries still `applying` are rolled back path by path (Requirement 22.8), and committed entries with missing logbook entries are completed.
 9. `Verify` (M1), after apply.
 10. `Annotate` (M3): impact and review.
 
 Hexward writes nothing to the working tree in gates 1 to 7.
-A pre-apply check is a trusted project command running with the developer's privileges, so Hexward cannot stop it from writing; it receives paths but no content (ADR-0034).
+A pre-apply check is a trusted project command running with the developer's privileges, so Hexward cannot stop it from writing; it receives paths but no content ([malefica-boundary](decisions/malefica-boundary.md)).
 
 ### Config_Loader (`hexward-config`, Requirement 15)
 
@@ -293,7 +293,7 @@ pub enum Source { Default, User(PathBuf), Project(PathBuf), Pack { name: String,
 - Parse and validate every file against its `schemars` schema before merging; any failure returns `ConfigError { file, key, reason }` and nothing is applied.
 - Packs merge between defaults-plus-user and project config (Requirement 38).
 - A file watcher reloads configuration; an invalid reload keeps the previous configuration and emits a message.
-- Schema fields carry a `safety` marker. When merging, a value from the project or a pack layer that is looser than the defaults-plus-user value for a safety key is dropped and recorded as `Ignored { key, layer, reason: Loosening }`, which `config explain` and `doctor` show (Requirement 15.6, ADR-0022). Each safety key defines its order (for example `deny` > `ask` > `allow`).
+- Schema fields carry a `safety` marker. When merging, a value from the project or a pack layer that is looser than the defaults-plus-user value for a safety key is dropped and recorded as `Ignored { key, layer, reason: Loosening }`, which `config explain` and `doctor` show (Requirement 15.6, [project-trust](decisions/project-trust.md)). Each safety key defines its order (for example `deny` > `ask` > `allow`).
 - A reload that changes a safety key, when no approved change set caused it, emits a `SafetyKeyChanged` event and, from M2, a logbook entry (Requirement 15.7).
 - Trust: `hexward trust` stores `BLAKE3(canonical declared commands)` per repository in `<state dir>/hexward/trust.toml`; the Verifier compares it before running any project or pack command (Requirement 23.9).
 
@@ -313,11 +313,11 @@ pub enum Voice { Familiar, Ritual, Plain, Quiet }
 ```
 
 - Messages are defined in a catalogue file (TOML) compiled into the binary: per code, the fact fields and a template per voice. A build-time check ensures each voice template references every fact field, except that a `quiet` template may be marked suppressed for messages whose severity needs no attention (Property 23).
-- Every message declares its class. Errors, approval and other decision prompts, protected-path notices, and secret-handling notices are `Acting`; everything else is `Informing`. The build-time check rejects any `Acting` template, in any voice, that contains a word from the experience guide's themed vocabulary or a themed command alias, except the `true name` label on an approval's confirmation code (Requirement 17.11, ADR-0031). The vocabulary and the alias list come from one table that the CLI's command definitions also use, so the check and the commands cannot drift apart.
+- Every message declares its class. Errors, approval and other decision prompts, protected-path notices, and secret-handling notices are `Acting`; everything else is `Informing`. The build-time check rejects any `Acting` template, in any voice, that contains a word from the experience guide's themed vocabulary or a themed command alias, except the `true name` label on an approval's confirmation code (Requirement 17.11, [identity](decisions/identity.md)). The vocabulary and the alias list come from one table that the CLI's command definitions also use, so the check and the commands cannot drift apart.
 - Errors carry `what`, `why`, and `next`.
 - `TermCaps` covers color depth, width, interactivity, `NO_COLOR`, reduced motion, and screen-reader mode.
 - The model register is a separate renderer in `hexward-protocol` with no access to voices or themes.
-- Glyphs come from one table with ASCII fallbacks (ADR-0030); the renderer chooses the fallback when `TermCaps` reports no Unicode or screen-reader mode is on.
+- Glyphs come from one table with ASCII fallbacks ([identity](decisions/identity.md)); the renderer chooses the fallback when `TermCaps` reports no Unicode or screen-reader mode is on.
 - Seasonal touches (Requirement 17.10) come from a pure function of the local date (full moon by a fixed synodic-month calculation, and Samhain on 31 October), applied by the renderer only for the `familiar` and `ritual` voices with color allowed and screen-reader mode off.
 
 ### Library (`hexward`, Requirement 18)
@@ -348,7 +348,7 @@ pub enum Severity { Block, Approve, Warn }
 
 - Pattern rules use `ast-grep-core` patterns over tree-sitter trees of the proposed content; matches are reported with anchors in the proposed file.
 - Dependency rules diff recognized manifests (`Cargo.toml`, `package.json`, `pyproject.toml`, `go.mod`, and others) between current and proposed content.
-- Command patterns tokenize shell commands with a POSIX-style lexer and match program names and arguments; the documentation states this is best-effort (ADR-0025).
+- Command patterns tokenize shell commands with a POSIX-style lexer and match program names and arguments; the documentation states this is best-effort ([native-writes](decisions/native-writes.md)).
 
 ### Verifier (`hexward-rules`, Requirements 23, 31.4, 33.3)
 
@@ -362,7 +362,7 @@ pub enum ChangeKind { Modify, Create, Delete, Move }
 - Each command runs via the platform shell in its own process group, with the configured timeout; output is captured, trimmed, and passed to the Diagnostics_Mapper from M3.
 - Commands with `wait = false` run on a background task; the edit result carries `verification: Pending { id }`, and the outcome is attached as a notice to the session's next tool result and returned by `verify` (Requirement 23.11).
 - Selection template example: `cargo test {tests}` where `{tests}` expands to affected test names; without a template, the full command runs.
-- **Pre-apply checks (ADR-0034, Requirements 23.12–23.15):** the Verifier registers the `PreApply` gate. It builds one `PreApplyInput` from the resolved change set, then runs each `[[pre_apply]]` entry in declaration order the same way as a verification command, with the input on standard input.
+- **Pre-apply checks ([malefica-boundary](decisions/malefica-boundary.md), Requirements 23.12–23.15):** the Verifier registers the `PreApply` gate. It builds one `PreApplyInput` from the resolved change set, then runs each `[[pre_apply]]` entry in declaration order the same way as a verification command, with the input on standard input. A project without checks pays nothing; the per-change-set cost of starting checks is a target the M1 benchmark gate measures, not a measured figure.
 - Pre-apply paths are repository-relative with `/` separators, sorted, and listed once; symbol edits contribute the paths `Resolve` found, undos the paths in their undo point, and codemods (M3) the paths in their preview.
 - A pre-apply check's non-zero exit, signal, timeout, spawn failure, or untrusted declaration yields `GateResult::Reject` with error code `pre_apply_check_failed`, the check name, and the trimmed output; from M2, that output passes through tokenization like any model-facing text.
 - The JSON Schema for `PreApplyInput` is generated with `schemars` and published under `docs/schemas/pre-apply-v<N>.json` when M1 ships.
@@ -370,8 +370,8 @@ pub enum ChangeKind { Modify, Create, Delete, Move }
 ### Journal (`hexward-edit`, Requirement 24)
 
 - One directory per undo point under `.hexward/journal/<id>/` with original bytes per path (or an absence marker) and a manifest of resulting hashes, resulting git blob ids (for the logbook and the evidence export), and inverse non-derived records.
-- Journal entries are the apply journal entries written from M0 (ADR-0026); from M1 they are kept as undo points.
-- Undo computes current hashes; any mismatch triggers an approval-style prompt (keep, undo anyway, cancel) on the developer decision channel (Requirement 24.7, ADR-0020); unattended requests cancel.
+- Journal entries are the apply journal entries written from M0 ([undo](decisions/undo.md)); from M1 they are kept as undo points.
+- Undo computes current hashes; any mismatch triggers an approval-style prompt (keep, undo anyway, cancel) on the developer decision channel (Requirement 24.7, [decision-channel](decisions/decision-channel.md)); unattended requests cancel.
 - Undo itself is applied as a change set through the Pipeline: its conflict check replaces the stale check, then the lease, privacy, rules, pre-apply check, and approval gates run as for any change set, and the apply step produces a new undo point (Requirement 24.8).
 
 ### Hook_Adapter (`hexward-hooks`, Requirement 25)
@@ -384,21 +384,23 @@ pub trait HostAdapter { fn id(&self) -> HostId; fn tier(&self) -> SupportTier;
 pub enum NativeCall { Read { path: PathBuf }, Edit { path: PathBuf }, Shell { command: String }, Other }
 ```
 
-- Claude Code is the first full-tier adapter (pre-tool hooks with allow, deny, and ask decisions).
+- Claude Code is the first full-tier adapter (pre-tool hooks with allow, deny, and ask decisions); its configuration files, `.claude/settings.json` and `.claude/settings.local.json`, are protected paths.
+- On a partial-tier host, `install` writes permission configuration that disables the native write tools where the host allows it; on an advisory host, Hexward's tools work but nothing is enforced.
+- Each host adapter is a small module with its own tests.
 - Hook policy never depends on Hexward sessions; the host's session id from the payload, when present, is recorded with the decision (Requirement 25.14).
 - `install` returns a plan (files and diffs) that `init --host` shows before writing.
 - Hook calls carry a short timeout (default 2 seconds) and the configured fallback.
 - Writes: any path inside the repository root is in scope (Requirement 25.2), except opaque files, which are checked only against path rules and protected paths (25.12).
-- Fallback without a daemon: the adapter loads configuration files directly (no index needed) and evaluates protected paths and `privacy.local` globs itself (25.4, 28.6, ADR-0025).
+- Fallback without a daemon: the adapter loads configuration files directly (no index needed) and evaluates protected paths and `privacy.local` globs itself (25.4, 28.6, [native-writes](decisions/native-writes.md)).
 - The daemon serves `Hook` requests as soon as configuration is loaded, before the startup scan completes (25.13).
-- **Coexistence (ADR-0017):** `install` parses the host's existing configuration, treats every entry Hexward did not write as foreign, keeps foreign entries byte-for-byte, inserts Hexward's entries before them for the same events, and writes the file only after the developer confirms the shown plan. Hexward's entries carry a marker so later installs and `doctor` recognize them.
+- **Coexistence ([malefica-boundary](decisions/malefica-boundary.md)):** `install` parses the host's existing configuration, treats every entry Hexward did not write as foreign, keeps foreign entries byte-for-byte, inserts Hexward's entries before them for the same events, and writes the file only after the developer confirms the shown plan. Hexward's entries carry a marker so later installs and `doctor` recognize them. Where a host combines several decisions, deny beats ask and ask beats allow; a host that runs matching hooks concurrently ignores the order, and only that precedence applies. Changing these coexistence rules is a contract change, coordinated with Malefica like the export and pre-apply schemas.
 - `doctor` reads each configured host's hook configuration, lists foreign entries per event, and reports whether Hexward's entries come first.
 
 ### Approval_Gate (`hexward-approvals`, Requirement 26)
 
 - Approval requests have an id, the session, the change set digest, reasons, a rendering (diff, review from M3), and `expires_at` (default 15 minutes after the request, Requirement 26.10). The wait before a pending result defaults to 30 seconds so that hosts with 60-second tool timeouts get a result.
 - Delivery order: MCP elicitation if the client advertised support; otherwise notify watch subscribers, raise a desktop notification where available, and return `Pending { id }` after the wait.
-- Each request has a 6-character confirmation code from a CSPRNG (ADR-0020). It is rendered only by developer-facing renderers (elicitation, scry, notification, CLI prompt); the model register, the logbook, the evidence export, and event streams for non-interactive clients carry only the id.
+- Each request has a 6-character confirmation code from a CSPRNG ([decision-channel](decisions/decision-channel.md)). It is rendered only by developer-facing renderers (elicitation, scry, notification, CLI prompt); the model register, the logbook, the evidence export, and event streams for non-interactive clients carry only the id.
 - `hexward approve|deny <id>` (and the undo conflict prompt) open the controlling terminal (`/dev/tty`, `CONIN$` on Windows), refuse to run without one, read the code there, and send it to the daemon, which compares it in constant time. Elicitation and watch view decisions are accepted on their own channel without a code.
 - A resubmitted change set with `approval_id` must match the stored digest exactly.
 
@@ -409,13 +411,13 @@ pub enum NativeCall { Read { path: PathBuf }, Edit { path: PathBuf }, Shell { co
 - Tokenization runs in the response path after all tools; detokenization runs in the Pipeline's privacy gate and codemod rewrites.
 - The ledger hashes original lines (Requirement 27.7).
 - `privacy.local` globs are checked in every serving path and in the hook adapter.
-- Tokens are `⟦secret:TAG:N⟧` (ADR-0024). The vault is keyed by session label and holds a random 2-character base32 `TAG`; it outlives its session for the resume window, then is dropped. Inbound tokens with an unknown `TAG` or `N` reject the change set.
+- Tokens are `⟦secret:TAG:N⟧` ([secret-tokens](decisions/secret-tokens.md)). The vault is keyed by session label and holds a random 2-character base32 `TAG`; it outlives its session for the resume window, then is dropped. Inbound tokens with an unknown `TAG` or `N` reject the change set.
 - Literal `⟦secret:` in source is served as `⟦⟦secret:`; inbound `⟦⟦` decodes to `⟦` before tokens are resolved.
 - Multi-line detections (for example PEM blocks) are replaced one token per line.
 
 ### Logbook (`hexward-logbook`, Requirement 29)
 
-- The logbook is its own database, `.hexward/logbook.db`, opened by the Writer_Task alongside `state.db` (ADR-0027). Appends follow the apply transaction (ADR-0026), because SQLite does not commit atomically across two WAL databases.
+- The logbook is its own database, `.hexward/logbook.db`, opened by the Writer_Task alongside `state.db` ([logbook](decisions/logbook.md)). Appends follow the apply transaction ([undo](decisions/undo.md)), because SQLite does not commit atomically across two WAL databases.
 - After each append, the head `(seq, hash)` is written atomically to `<state dir>/hexward/heads/<repo-hash>`; `hexward logbook anchor` prints it.
 - `verify` also accepts `--head <seq>:<hash>`; a chain shorter than, or disagreeing with, any head is reported as tampered.
 - Change set entries store keyed hashes plus the git blob id of each path before and after; the evidence export carries the blob ids (Requirement 29.8, 41.3).
@@ -505,7 +507,7 @@ CREATE TABLE served_lines (session_label TEXT NOT NULL, file_id INTEGER NOT NULL
 CREATE TABLE undo points (id INTEGER PRIMARY KEY, session TEXT NOT NULL, at INTEGER NOT NULL, kind TEXT NOT NULL,
   manifest TEXT NOT NULL, undone_by INTEGER);
 
--- logbook.db (ADR-0027)
+-- logbook.db ([logbook](decisions/logbook.md))
 CREATE TABLE logbook (seq INTEGER PRIMARY KEY, at INTEGER NOT NULL, session TEXT, kind TEXT NOT NULL,
   details TEXT NOT NULL, prev_hash BLOB NOT NULL, hash BLOB NOT NULL);
 
@@ -899,7 +901,7 @@ _For any_ event sequence and any split of it into render ticks, the display stat
 
 ### Property 42: Retired
 
-Retired with Requirement 37 by [ADR-0016](decisions/0016-operational-logbook-and-evidence-export.md). This number is not reused.
+Retired with Requirement 37 by [logbook](decisions/logbook.md). This number is not reused.
 
 ### Property 45: Host installs preserve other tools' hooks
 

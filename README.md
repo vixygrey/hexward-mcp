@@ -95,7 +95,7 @@ See [docs/roadmap.md](docs/roadmap.md) for exit criteria and benchmark gates.
 
 [Malefica](https://github.com/vixygrey/malefica-mcp), from the same author, is a verification and provenance layer: it proves that agent-written code was test-verified.
 It succeeds TrueNorth MCP, which was archived on 2026-12-15, so decision records written before then still call it TrueNorth.
-The two have separate jobs ([ADR-0034](docs/decisions/0034-malefica-boundary-and-pre-apply-checks.md)):
+The two have separate jobs ([malefica-boundary](docs/decisions/malefica-boundary.md)):
 
 - **Hexward** helps the agent read and change code correctly.
 - **Malefica** proves what happened.

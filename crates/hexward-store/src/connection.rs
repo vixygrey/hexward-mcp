@@ -32,7 +32,7 @@ pub(crate) fn open_writer(path: &Path, busy_timeout: Duration) -> Result<Connect
         });
     }
     // FULL makes every commit durable before it returns; the apply journal's commit mark
-    // relies on that (ADR-0026).
+    // relies on that (the undo decision).
     connection
         .pragma_update(None, "synchronous", "FULL")
         .map_err(|source| configure_error(path, "synchronous", source))?;

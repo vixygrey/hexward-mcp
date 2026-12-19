@@ -373,7 +373,7 @@ Each group lists what it depends on; no task depends on a component from a later
 
 ### M5 Bloom (MLP)
 
-- ~~29. Commit provenance (M5)~~ Retired: commit provenance was retired by [ADR-0016](decisions/0016-operational-logbook-and-evidence-export.md). This number is not reused.
+- ~~29. Commit provenance (M5)~~ Retired: commit provenance was retired by [logbook](decisions/logbook.md). This number is not reused.
 
 - [ ] 30. Policy packs (M5)
   - Depends on: 8, 10

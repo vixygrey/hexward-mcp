@@ -23,7 +23,7 @@ Hexward gives that agent:
 - **privacy controls:** secrets are tokenized before Hexward serves text, and local-only files are never served;
 - **a record:** a hash-chained logbook of what changed, which checks ran, and who approved what.
 
-Hexward never calls a model ([ADR-0011](decisions/0011-no-model-calls.md)).
+Hexward never calls a model ([no-model-calls](decisions/no-model-calls.md)).
 Where judgment is needed, it supplies facts and leaves the judgment to the agent or the developer.
 
 ## 2. Architecture
@@ -58,11 +58,11 @@ flowchart TB
     BUS --> WATCH
 ```
 
-- **The daemon** ([ADR-0004](decisions/0004-per-repo-daemon.md)) owns all state for one repository: the SQLite store (WAL mode, one writer task, a read pool), every session's ledger, approvals, leases, and the event bus. It starts on demand and exits when idle.
+- **The daemon** ([daemon](decisions/daemon.md)) owns all state for one repository: the SQLite store (WAL mode, one writer task, a read pool), every session's ledger, approvals, leases, and the event bus. It starts on demand and exits when idle.
 - **`hexward mcp`** is a thin stdio adapter built on the official Rust MCP SDK (`rmcp`). Each MCP connection is a session.
-- **`hexward hook`** answers the host's pre-tool hook with allow, deny, or ask ([ADR-0025](decisions/0025-native-write-policy.md)).
+- **`hexward hook`** answers the host's pre-tool hook with allow, deny, or ask ([native-writes](decisions/native-writes.md)).
 - **The library** exposes the same operations to Rust programs, either as a daemon client or in embedded mode.
-- **The gate pipeline** ([ADR-0006](decisions/0006-gate-pipeline.md)) is the only path by which a file changes.
+- **The gate pipeline** ([gate-pipeline](decisions/gate-pipeline.md)) is the only path by which a file changes.
 
 ### State on disk
 
@@ -70,8 +70,8 @@ flowchart TB
 | :--- | :--- | :--- |
 | `hexward.toml` | Project configuration and rules | yes |
 | `.hexward/state.db` | Index, ledgers, leases, approvals | no |
-| `.hexward/logbook.db` | The logbook, kept apart so rebuilding the index never touches it ([ADR-0027](decisions/0027-logbook-store-and-anchors.md)) | no |
-| `.hexward/journal/` | Apply journal entries, kept as undo points from M1 ([ADR-0026](decisions/0026-apply-journal-recovery.md)) | no |
+| `.hexward/logbook.db` | The logbook, kept apart so rebuilding the index never touches it ([logbook](decisions/logbook.md)) | no |
+| `.hexward/journal/` | Apply journal entries, kept as undo points from M1 ([undo](decisions/undo.md)) | no |
 | `.hexward/local.toml` | Personal overrides | no |
 | `.hexward/daemon.lock` | Daemon lock | no |
 | `<config dir>/hexward/config.toml` | User defaults, voice, theme | no |
@@ -129,7 +129,7 @@ See [roadmap.md](roadmap.md).
 | F30 | Budgeted context | M3 | `context`: the smallest useful bundle around a target, ranked, within a token budget |
 | F31 | Leases | M4 | Leases on files and symbols across sessions; conflicts caught before they land |
 | F32 | Watch | M4 | `hexward watch`: a live, themed view of agent activity with one-key approvals |
-| F33 | *Retired* | n/a | Commit provenance, retired by [ADR-0016](decisions/0016-operational-logbook-and-evidence-export.md); replaced by F37 |
+| F33 | *Retired* | n/a | Commit provenance, retired by [logbook](decisions/logbook.md); replaced by F37 |
 | F34 | Policy packs | M5 | Shareable rule sets with versioning and `extends` |
 | F35 | Stats and recaps | M5 | `hexward stats`, session recaps, a running tally of saves |
 | F36 | Polish | M5 | Themes, shell completions, man pages, Windows support |
@@ -174,7 +174,7 @@ Honest positioning matters more than a feature list.
   - secret tokenization, local-only files, and a tamper-evident logbook with an evidence export;
   - structural codemods, impact analysis, affected-test selection, and multi-agent leases;
   - a single static binary that works instantly with no language servers, and a deliberate, pleasant user experience.
-- **[Malefica](https://github.com/vixygrey/malefica-mcp)**, by the same author and the successor to TrueNorth MCP, is a verification and provenance layer, not a competitor. It proves that a change was test-verified; Hexward helps the agent make the change correctly. They meet only at the evidence export, the hook coexistence rules, and pre-apply checks, through which Malefica checks edits made through Hexward ([ADR-0034](decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
+- **[Malefica](https://github.com/vixygrey/malefica-mcp)**, by the same author and the successor to TrueNorth MCP, is a verification and provenance layer, not a competitor. It proves that a change was test-verified; Hexward helps the agent make the change correctly. They meet only at the evidence export, the hook coexistence rules, and pre-apply checks, through which Malefica checks edits made through Hexward ([malefica-boundary](decisions/malefica-boundary.md)). Malefica may also read the export to record Hexward edits where no check was declared.
 - **ast-grep** and similar structural search tools inspire F26; Hexward wraps that capability in the same anchors, gates, approvals, and undo as every other edit.
 
 The claim is not that any single capability is unique.
@@ -183,5 +183,5 @@ The benchmark ([roadmap.md](roadmap.md)) exists to prove or disprove the first h
 
 ## 6. Experience
 
-Hexward has an occult voice and visual identity, specified in [The Book of Shadows](experience.md) ([ADR-0030](decisions/0030-full-occult-identity.md)).
+Hexward has an occult voice and visual identity, specified in [The Book of Shadows](experience.md) ([identity](decisions/identity.md)).
 The short version: warm, watchful, and a little witchy for people, terse and structured for models, and never in the way.
