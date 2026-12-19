@@ -1,0 +1,57 @@
+---
+area: hooks
+paths: [crates/hexward-hooks/**]
+anchored: true
+---
+
+# Host hooks and host setup
+
+## Purpose
+
+As a Developer, I want my agent's built-in tools held to the same rules, so that Hexward can't be bypassed.
+
+**Capabilities:** F21
+
+**Milestone:** M1
+
+## Requirements
+
+- **HOOK-1:** WHEN the host calls `hexward hook --host <name>`, THE Hook_Adapter MUST parse the host's event, obtain a decision from the Daemon, and reply in the host's format with allow, deny with a message, or ask ([native-writes](../decisions/native-writes.md)).
+  Check: the test for Property 29.
+- **HOOK-2:** WHEN a native tool would write (edit, create, delete, or move) any path inside the repository other than an opaque file and `hooks.native_edits` is `deny` (the default), THE Hook_Adapter MUST deny it with a message pointing to the Hexward `edit` tool.
+  Check: the test for Property 29.
+- **HOOK-3:** WHEN a native tool would run a shell command, THE Hook_Adapter MUST evaluate command rules and return their decision.
+  Check: the test for Property 29.
+- **HOOK-4:** IF the Daemon cannot be reached within the hook timeout, THEN THE Hook_Adapter MUST decide from configuration files alone: deny writes to protected paths, apply the configured fallback to other writes (`deny` by default), allow other reads, and log the event.
+  Check: the test for Property 29.
+- **HOOK-5:** WHEN the Developer runs `hexward init --host <name>`, THE Onboarding MUST write that host's hook and permission configuration and show a diff of any file it changes.
+  Check: review of task 14.2.
+- **HOOK-6:** THE Hexward documentation and `hexward doctor` MUST report each supported host's tier: full, partial, or advisory.
+  Check: review of task 14.2.
+- **HOOK-7:** THE Hook_Adapter MUST support Claude Code at full tier in M1.
+  Check: review of task 14.1.
+- **HOOK-8:** WHEN `hexward init --host <name>` writes hook configuration that already contains other tools' hook entries, THE Onboarding MUST keep those entries byte-for-byte, add Hexward's entries ahead of them for the same events, and show the resulting order ([malefica-boundary](../decisions/malefica-boundary.md)).
+  Check: the test for Property 45.
+- **HOOK-9:** THE Hook_Adapter MUST return only its own decision and MUST NOT read or override other tools' hook decisions.
+  Check: review of task 14.2.
+- **HOOK-10:** WHEN `hexward doctor` runs, THE Doctor MUST list other tools' hook entries for each configured host and report whether Hexward's entries come first.
+  Check: review of task 14.2.
+- **HOOK-11:** WHEN a native tool would write a protected path (RULES-8 and RULES-9), THE Hook_Adapter MUST deny it.
+  Check: the test for Property 47.
+- **HOOK-12:** WHEN a native tool would write an opaque file, THE Hook_Adapter MUST allow it unless a path rule or protected path forbids it.
+  Check: the test for Property 29.
+- **HOOK-13:** WHEN a hook call starts the Daemon, THE Daemon MUST answer hook decisions once configuration is loaded, without waiting for the startup scan.
+  Check: review of task 14.1.
+- **HOOK-14:** THE Hook_Adapter MUST make decisions that do not depend on which Hexward session, if any, the host's session belongs to, and MUST record the host's session identifier with each decision when the payload carries one.
+  Check: review of task 14.1.
+
+## Non-goals
+
+- Enforcement on advisory hosts, where Hexward's tools work but nothing is enforced.
+- Making shell command rules a security boundary; the host's sandbox is the boundary.
+
+## Related decisions
+
+- [native-writes](../decisions/native-writes.md)
+- [malefica-boundary](../decisions/malefica-boundary.md)
+- [protected-paths](../decisions/protected-paths.md)

@@ -1,4 +1,4 @@
-//! Behavior of the Writer_Task and Read_Pool (Requirements 3.1–3.4).
+//! Behavior of the Writer_Task and Read_Pool (STORE-1 to STORE-4).
 
 use std::num::NonZeroUsize;
 use std::sync::mpsc as std_mpsc;

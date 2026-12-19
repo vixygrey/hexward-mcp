@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Requirement 20.5: Linux from M0; Windows joins in M5.
+        # PKG-5: Linux from M0; Windows joins in M5.
         os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:

@@ -11,7 +11,7 @@ A change to behavior starts as a change to the documents, and code follows.
 2. [docs/decisions/](docs/decisions/) records each design decision, one file per topic. A changed decision is rewritten in place, with a dated History line, after the maintainer approves it in the issue.
 3. [docs/overview.md](docs/overview.md), [docs/roadmap.md](docs/roadmap.md), and [docs/threat-model.md](docs/threat-model.md) describe what Hexward is, when each capability ships, and what it protects.
 4. [docs/experience.md](docs/experience.md) governs every user-facing string and interaction.
-5. [docs/requirements.md](docs/requirements.md), [docs/design.md](docs/design.md), and [docs/tasks.md](docs/tasks.md) are the build spec, derived from the above.
+5. [docs/requirements/](docs/requirements/README.md), [docs/design.md](docs/design.md), and [docs/tasks.md](docs/tasks.md) are the build spec, derived from the above.
 
 When a change touches a decision or a capability, update the source document and every derived document in the same pull request, so they never drift apart.
 
@@ -46,8 +46,9 @@ Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's co
 
 Continuous integration runs `cargo fmt`, `cargo clippy`, and `cargo test` on Linux, and `cargo xtask check`, which verifies that:
 
-- every capability F01–F37 that is not retired appears in at least one requirement;
-- every requirement criterion is covered by at least one task;
+- every capability F01–F37 that is not retired appears in at least one requirement area;
+- every requirement is covered by at least one task, and its `Check:` names the properties that validate it, or the tasks that cite it;
+- each area's IDs share one prefix and ascend without repeats;
 - every correctness property has exactly one property-test task, with the same title and Validates list as the design;
 - no task group or crate depends on one from a later milestone, and the crates match the design's workspace table;
 - every requirement and property reference, and every relative link and heading anchor, points to something that exists;

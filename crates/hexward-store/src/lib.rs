@@ -1,7 +1,7 @@
 //! SQLite store, Writer_Task, Read_Pool, and migrations.
 //!
 //! First delivered in M0. Responsibilities and interfaces are specified in
-//! `docs/design.md` ("Store") and Requirement 3.
+//! `docs/design.md` ("Store") and `docs/requirements/store.md`.
 //!
 //! The [`Store`] keeps structured per-repository state in `.hexward/state.db`, an SQLite
 //! database in write-ahead-logging mode. Every write goes through one writer thread, in the

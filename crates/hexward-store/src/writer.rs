@@ -1,5 +1,5 @@
 //! The Writer_Task: one thread that owns the only read-write connection and applies every
-//! write in the order it was submitted (Requirement 3.2).
+//! write in the order it was submitted (STORE-2).
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;

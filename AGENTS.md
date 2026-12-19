@@ -22,7 +22,7 @@ Work proceeds through [docs/tasks.md](docs/tasks.md) in order.
 | Scope or milestones | [docs/roadmap.md](docs/roadmap.md) |
 | Any user-facing text, CLI output, or tool result wording | [docs/experience.md](docs/experience.md) (normative), the [Identity rules](#identity-rules) below with the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules), and the [brand guide](.assets/BRAND.md) |
 | Security or privacy behavior | [docs/threat-model.md](docs/threat-model.md) |
-| Requirements, design, or tasks | All three, together: [requirements](docs/requirements.md), [design](docs/design.md), and [tasks](docs/tasks.md) |
+| Requirements, design, or tasks | All three, together: [requirements](docs/requirements/README.md), [design](docs/design.md), and [tasks](docs/tasks.md), and Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) |
 | Terminology | [docs/glossary.md](docs/glossary.md) |
 
 ## Document hierarchy and the spec-first rule
@@ -33,7 +33,7 @@ Documents are layered; derived documents must never contradict their sources.
 2. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, recorded only above the threshold in Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md).
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
 3. `docs/overview.md`, `docs/roadmap.md`, `docs/experience.md`, `docs/threat-model.md`: what and when.
-4. `docs/requirements.md` → `docs/design.md` → `docs/tasks.md`: the build spec.
+4. `docs/requirements/<area>.md` → `docs/design.md` → `docs/tasks.md`: the build spec.
 
 Behavior changes start in the documents. Code follows.
 When you change a source document, update every derived document **in the same change**.
@@ -42,27 +42,29 @@ When you change a source document, update every derived document **in the same c
 
 These identifiers link the documents. Keep them consistent.
 
-- **Capabilities:** `F01`–`F37` in the overview. Every capability that is not retired appears in at least one requirement's `**Capabilities:**` line.
-- **Retired identifiers:** a retired capability, requirement, or property keeps its number with a *Retired* note, and the number is never reused.
+- **Capabilities:** `F01`–`F37` in the overview. Every capability that is not retired appears in at least one requirement area's `**Capabilities:**` line.
+- **Retired identifiers:** a retired capability or property keeps its number with a *Retired* note. A removed requirement leaves a gap in its area's IDs. No number or ID is ever reused.
 - **Milestones:** `M0` Salt, `M1` Ward, `M2` Veil (MVP), `M3` Augury, `M4` Coven, `M5` Bloom (MLP).
-- **Requirements:** `### Requirement N: Title (Mx)` with numbered EARS criteria (`WHEN … THE <Component> SHALL …`). Cite a criterion as `N.M`.
-- **Components:** names such as `Edit_Engine` and `Ledger` are defined in the requirements glossary; use them exactly.
-- **Properties:** `### Property N: Title` in the design, each with `**Validates:** Requirements …`. Tasks reference them as `**Property N: Title**` with a matching `_Validates: Requirements …_` line.
+- **Requirements:** one file per area in `docs/requirements/`, each requirement an EARS criterion (`WHEN … THE <Component> MUST …`) with an ID in the area's prefix, such as `ANCHOR-4`, and a `Check:` or `Test:` line. Cite a requirement by its ID. A `Check:` names every property that validates the requirement, or, when none does, the tasks that cite it. The Former IDs table in [docs/requirements/](docs/requirements/README.md#former-ids) maps the old `N.M` numbers.
+- **Components:** names such as `Edit_Engine` and `Ledger` are defined in [docs/glossary.md](docs/glossary.md); use them exactly.
+- **Properties:** `### Property N: Title` in the design, each with `**Validates:** ANCHOR-1, …`. Tasks reference them as `**Property N: Title**` with a matching `_Validates: …_` line.
 - **Tasks:** each leaf task ends with `_Requirements: …_`.
 - **Decisions:** cite a record by its topic, with a relative link, such as [gate-pipeline](docs/decisions/gate-pipeline.md). The former `ADR-NNNN` numbers resolve through the Former numbers table in [docs/decisions/](docs/decisions/README.md#former-numbers).
 
 Invariants to preserve on every change:
 
-- every requirement criterion is covered by at least one task;
+- every requirement is covered by at least one task;
+- every requirement's `Check:` names the properties that validate it, or the tasks that cite it;
 - every property that is not retired exists in both the design and the tasks, with identical titles and `Validates` lists;
 - every requirement or property reference points to something that exists;
 - no requirement or task depends on a component from a later milestone;
-- renumbering is a last resort; if you must, update every reference in the same change.
+- an anchored area changes in the same pull request as its `paths`;
+- requirement IDs are never renumbered or reused; append new ones.
 
 ## Writing style
 
 - **One sentence per line** in prose, so diffs stay readable.
-- Start every Markdown file with `<!-- markdownlint-disable MD013 -->`.
+- Start every Markdown file with `<!-- markdownlint-disable MD013 -->`, except decision records and requirement areas, which start with the frontmatter Hedgewitch reads.
 - State targets as targets and measurements as measurements. Never present an unmeasured figure as a result.
 - Put costs and limitations next to the feature they belong to. Be candid about weak defenses.
 - Plain, direct language. Avoid "magic", "seamless", "simply", "just", and "AI-powered".
@@ -202,7 +204,7 @@ Never skip them with `--no-verify`.
 
 Every change, including documentation, starts with a GitHub issue.
 
-1. **Open or find the issue first.** It states the problem, why it matters, the acceptance criteria, and the spec items it touches (capability, requirement, task, property, or ADR).
+1. **Open or find the issue first.** It states the problem, why it matters, the acceptance criteria, and the spec items it touches (capability, requirement, task, property, or decision record).
 2. **Agree on the approach** in the issue when the change involves a design choice, before writing code.
 3. **Branch from `main`** using the issue number in the branch name.
 4. **Link everything back:** commits reference the issue in a `Refs: #N` footer, and the pull request closes it with `Closes #N`.

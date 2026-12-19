@@ -114,7 +114,7 @@ Malefica also checks edits made through Hexward: a project declares Malefica's e
 - [The Bestiary](docs/threat-model.md): the threats Hexward wards against, and what it does not.
 - [docs/open-questions.md](docs/open-questions.md): what is still undecided and how each question gets answered.
 - [docs/glossary.md](docs/glossary.md): every term, with its plain-language meaning.
-- [docs/requirements.md](docs/requirements.md), [docs/design.md](docs/design.md), [docs/tasks.md](docs/tasks.md): the build spec.
+- [docs/requirements/](docs/requirements/README.md), [docs/design.md](docs/design.md), [docs/tasks.md](docs/tasks.md): the build spec.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to take part.
 - [SECURITY.md](SECURITY.md): how to report a vulnerability.
 - [The Rede](CODE_OF_CONDUCT.md): how contributors treat each other.

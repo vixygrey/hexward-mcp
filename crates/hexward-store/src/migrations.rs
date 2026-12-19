@@ -1,5 +1,5 @@
 //! Versioned schema migrations, embedded in the binary and applied through the Writer_Task,
-//! each in one transaction (Requirements 3.5–3.7).
+//! each in one transaction (STORE-5 to STORE-7).
 //!
 //! Migration files live in `crates/hexward-store/migrations/` as `NNNN_name.sql`. Each task
 //! that introduces tables adds the next file and the matching entry in [`MIGRATIONS`].
