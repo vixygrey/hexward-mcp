@@ -8,7 +8,7 @@ A change to behavior starts as a change to the documents, and code follows.
 ## How the documents fit together
 
 1. [docs/vision.md](docs/vision.md) says why. It changes rarely.
-2. [docs/decisions/](docs/decisions/) records each design decision. A decision changes only through a new record that supersedes it.
+2. [docs/decisions/](docs/decisions/) records each design decision, one file per topic. A changed decision is rewritten in place, with a dated History line, after the maintainer approves it in the issue.
 3. [docs/overview.md](docs/overview.md), [docs/roadmap.md](docs/roadmap.md), and [docs/threat-model.md](docs/threat-model.md) describe what Hexward is, when each capability ships, and what it protects.
 4. [docs/experience.md](docs/experience.md) governs every user-facing string and interaction.
 5. [docs/requirements.md](docs/requirements.md), [docs/design.md](docs/design.md), and [docs/tasks.md](docs/tasks.md) are the build spec, derived from the above.
@@ -20,7 +20,7 @@ When a change touches a decision or a capability, update the source document and
 Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's code of conduct.
 
 - Report bugs with the **Grievance** (bug report) issue form, request features with the **Petition** (feature request) form, and file planned work with the **Writ** (planned work) form; report security problems privately, as [SECURITY.md](SECURITY.md) describes.
-- Labels are plain, so anyone can filter on them ([ADR-0031](docs/decisions/0031-plain-where-it-matters.md)): `bug`, `enhancement`, `documentation`, `build`, `ci`, `accessibility`, `adr`, `spec`, `question`, `duplicate`, `invalid`, `wontfix`, `good first issue`, and `help wanted`.
+- Labels are plain, so anyone can filter on them ([identity](docs/decisions/identity.md)): `bug`, `enhancement`, `documentation`, `build`, `ci`, `accessibility`, `adr`, `spec`, `question`, `duplicate`, `invalid`, `wontfix`, `good first issue`, and `help wanted`.
 
 ## Workflow
 

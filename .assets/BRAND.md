@@ -4,7 +4,7 @@
 
 Hexward is a room in **the estate**, the shared visual theme across [vixygrey](https://github.com/vixygrey)'s repositories.
 Each project has its own glyph, room, and motif.
-All of them share one palette, one type system, and one voice, set in the estate's [master guide](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md).
+All of them share one palette, one type system, and one voice, set in the estate's [master guide](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md).
 
 ## Identity
 
@@ -15,7 +15,7 @@ All of them share one palette, one type system, and one voice, set in the estate
 | **Glyph** | 🔮 |
 | **Hook** | Every line warded. |
 
-**Motif.** The Hexward mark from [ADR-0030](../docs/decisions/0030-full-occult-identity.md), a unicursal hexagram sigil inside a hexagon with a crescent at its heart, glowing crimson on the estate night.
+**Motif.** The Hexward mark from [identity](../docs/decisions/identity.md), a unicursal hexagram sigil inside a hexagon with a crescent at its heart, glowing crimson on the estate night.
 
 **Why.** Hexward's wards are its project rules, which keep an agent's edits inside their bounds.
 
@@ -43,6 +43,6 @@ Use the PNGs, not the SVGs, in READMEs, because SVG text depends on the viewer's
 
 ## Palette, typography, and layout
 
-The artwork's palette, typography, layout, and what not to do live only in the estate's [master guide](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md).
+The artwork's palette, typography, layout, and what not to do live only in the estate's [master guide](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md).
 Don't copy them here, so they can't drift.
 The full terminal palette, with syntax and status colors, is Estate in [Hallow's `theme/palette.json`](https://github.com/vixygrey/hallow/blob/main/theme/palette.json).

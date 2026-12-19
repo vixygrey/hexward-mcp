@@ -8,7 +8,7 @@ People should start with the [README](README.md), [CONTRIBUTING.md](CONTRIBUTING
 ## What this project is
 
 Hexward is a Rust library, MCP server, CLI, and host hook adapters that give AI coding agents grounded reads, hash-validated edits, deterministic rules, and privacy controls.
-It plugs into existing agent hosts; it is **not** an agent harness ([ADR-0001](docs/decisions/0001-library-and-mcp-server.md)).
+It plugs into existing agent hosts; it is **not** an agent harness ([library-and-mcp-server](docs/decisions/library-and-mcp-server.md)).
 
 **Current status: early implementation.** The Cargo workspace, its crates (stubs until their tasks land), and CI exist (task 1.1), and so does the store's writer, read pool, and migrations (tasks 1.2 and 1.3); no capability is implemented yet.
 Work proceeds through [docs/tasks.md](docs/tasks.md) in order.
@@ -20,7 +20,7 @@ Work proceeds through [docs/tasks.md](docs/tasks.md) in order.
 | Anything | [docs/vision.md](docs/vision.md), [docs/overview.md](docs/overview.md) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/) |
 | Scope or milestones | [docs/roadmap.md](docs/roadmap.md) |
-| Any user-facing text, CLI output, or tool result wording | [docs/experience.md](docs/experience.md) (normative), the [Identity rules](#identity-rules) below with the estate's [Theme rules](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md#theme-rules), and the [brand guide](.assets/BRAND.md) |
+| Any user-facing text, CLI output, or tool result wording | [docs/experience.md](docs/experience.md) (normative), the [Identity rules](#identity-rules) below with the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules), and the [brand guide](.assets/BRAND.md) |
 | Security or privacy behavior | [docs/threat-model.md](docs/threat-model.md) |
 | Requirements, design, or tasks | All three, together: [requirements](docs/requirements.md), [design](docs/design.md), and [tasks](docs/tasks.md) |
 | Terminology | [docs/glossary.md](docs/glossary.md) |
@@ -30,7 +30,8 @@ Work proceeds through [docs/tasks.md](docs/tasks.md) in order.
 Documents are layered; derived documents must never contradict their sources.
 
 1. `docs/vision.md`: why. Changes rarely.
-2. `docs/decisions/NNNN-*.md`: design decisions. **Never edit an accepted decision's substance.** Write a new record that supersedes it, and mark the old one `Superseded by ADR-NNNN`.
+2. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, recorded only above the threshold in Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md).
+   **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
 3. `docs/overview.md`, `docs/roadmap.md`, `docs/experience.md`, `docs/threat-model.md`: what and when.
 4. `docs/requirements.md` → `docs/design.md` → `docs/tasks.md`: the build spec.
 
@@ -48,7 +49,7 @@ These identifiers link the documents. Keep them consistent.
 - **Components:** names such as `Edit_Engine` and `Ledger` are defined in the requirements glossary; use them exactly.
 - **Properties:** `### Property N: Title` in the design, each with `**Validates:** Requirements …`. Tasks reference them as `**Property N: Title**` with a matching `_Validates: Requirements …_` line.
 - **Tasks:** each leaf task ends with `_Requirements: …_`.
-- **Decisions:** cite as `ADR-NNNN` with a relative link.
+- **Decisions:** cite a record by its topic, with a relative link, such as [gate-pipeline](docs/decisions/gate-pipeline.md). The former `ADR-NNNN` numbers resolve through the Former numbers table in [docs/decisions/](docs/decisions/README.md#former-numbers).
 
 Invariants to preserve on every change:
 
@@ -69,7 +70,7 @@ Invariants to preserve on every change:
 
 ## Identity rules
 
-Where the theme may appear in every room is set by the estate's [Theme rules](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md#theme-rules); Hexward follows them, and the rules below add to them, stricter ([ADR-0031](docs/decisions/0031-plain-where-it-matters.md)).
+Where the theme may appear in every room is set by the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules), kept in Muniment's master guide; Hexward follows them, and the rules below add to them, stricter ([identity](docs/decisions/identity.md)).
 Hexward shares these rules with Malefica.
 Malefica's `AGENTS.md` carries the same rule text.
 Change them in both repositories together.
@@ -102,15 +103,15 @@ CI runs `cargo xtask check` on every pull request.
 
 These are design commitments, not preferences. Do not work around them.
 
-- **Hexward never calls a model** and contains no network client or inference code ([ADR-0011](docs/decisions/0011-no-model-calls.md)).
-- **All file changes go through the gate pipeline**, which has a single commit point; nothing touches the working tree before it ([ADR-0006](docs/decisions/0006-gate-pipeline.md)).
-- **Lines are addressed by `LINE:HASH` anchors**; only served lines are editable ([ADR-0023](docs/decisions/0023-keyed-line-anchors.md)).
-- **Symbols keep stable keys**; re-indexing is a diff, never a replace ([ADR-0003](docs/decisions/0003-stable-symbol-keys.md)).
-- **One daemon per repository owns all state**, with one writer task ([ADR-0004](docs/decisions/0004-per-repo-daemon.md)).
-- **Secrets are tokenized** before any text leaves the daemon; the vault is never persisted ([ADR-0024](docs/decisions/0024-session-tagged-secret-tokens.md)).
-- **Configuration is TOML only** ([ADR-0014](docs/decisions/0014-toml-only-config.md)).
-- **Two registers:** developer-facing text comes from the message catalogue in the `familiar`, `ritual`, `plain`, and `quiet` voices; model-facing text is terse, structured, and never decorated. Errors, approval prompts, and safety notices contain no themed word in any voice ([ADR-0030](docs/decisions/0030-full-occult-identity.md), [ADR-0031](docs/decisions/0031-plain-where-it-matters.md)).
-- **Hexward and Malefica have separate jobs:** no code dependency either way; they meet only at the evidence export, the hook coexistence rules, and pre-apply checks. Hexward makes no provenance or compliance claims ([ADR-0034](docs/decisions/0034-malefica-boundary-and-pre-apply-checks.md)).
+- **Hexward never calls a model** and contains no network client or inference code ([no-model-calls](docs/decisions/no-model-calls.md)).
+- **All file changes go through the gate pipeline**, which has a single commit point; nothing touches the working tree before it ([gate-pipeline](docs/decisions/gate-pipeline.md)).
+- **Lines are addressed by `LINE:HASH` anchors**; only served lines are editable ([line-anchors](docs/decisions/line-anchors.md)).
+- **Symbols keep stable keys**; re-indexing is a diff, never a replace ([symbol-keys](docs/decisions/symbol-keys.md)).
+- **One daemon per repository owns all state**, with one writer task ([daemon](docs/decisions/daemon.md)).
+- **Secrets are tokenized** before any text leaves the daemon; the vault is never persisted ([secret-tokens](docs/decisions/secret-tokens.md)).
+- **Configuration is TOML only** ([config](docs/decisions/config.md)).
+- **Two registers:** developer-facing text comes from the message catalogue in the `familiar`, `ritual`, `plain`, and `quiet` voices; model-facing text is terse, structured, and never decorated. Errors, approval prompts, and safety notices contain no themed word in any voice ([identity](docs/decisions/identity.md), [identity](docs/decisions/identity.md)).
+- **Hexward and Malefica have separate jobs:** no code dependency either way; they meet only at the evidence export, the hook coexistence rules, and pre-apply checks. Hexward makes no provenance or compliance claims ([malefica-boundary](docs/decisions/malefica-boundary.md)).
 
 ## Rust checks
 

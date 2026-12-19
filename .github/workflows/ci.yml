@@ -60,7 +60,7 @@ jobs:
         run: cargo xtask check
 
   # Pull requests land as merge commits, so main's ruleset can't refuse merge commits,
-  # and this refuses them inside a pull request instead (ADR-0022 in Quickening). Its steps
+  # and this refuses them inside a pull request instead (Muniment's landing.md). Its steps
   # have nothing to do on a push, but the job still runs, because Checks needs it to pass.
   commits:
     name: Commits

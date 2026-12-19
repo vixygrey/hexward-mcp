@@ -5,7 +5,7 @@
 *The Hexward experience guide.*
 
 This guide is normative.
-Every developer-facing string, layout, and interaction in Hexward follows it, and the requirements cite it ([ADR-0030](decisions/0030-full-occult-identity.md), as amended by [ADR-0031](decisions/0031-plain-where-it-matters.md)).
+Every developer-facing string, layout, and interaction in Hexward follows it, and the requirements cite it ([identity](decisions/identity.md), as amended by [identity](decisions/identity.md)).
 
 ## 1. Principles
 
@@ -29,9 +29,11 @@ It is unapologetically occult, with a dry humor that shows up in its words, its 
 **Is:** warm, watchful, precise, unhurried, quietly confident, openly witchy.
 **Is not:** cute, chatty, sarcastic, apologetic, or vague. No cackling at the developer's expense, no "mortals", no emoji confetti.
 
-The occult identity is who Hexward is ([ADR-0030](decisions/0030-full-occult-identity.md)).
+The occult identity is who Hexward is ([identity](decisions/identity.md)).
 It lives in the voices, the themed command aliases, the mark, the glyphs, the palettes, the recaps, the release names, and the documents' titles.
-Some things stay plain because tools, models, and people acting under pressure depend on them ([ADR-0031](decisions/0031-plain-where-it-matters.md)):
+The decision records are *Pacts*, this guide is *The Book of Shadows*, and the threat model is *The Bestiary*; their paths and ids stay plain.
+The Code of Conduct is framed as *The Rede*, with the substance of the Contributor Covenant, and the project's contributors are the coven.
+Some things stay plain because tools, models, and people acting under pressure depend on them ([identity](decisions/identity.md)):
 
 - **model-facing text**, including secret tokens ([section 7](#7-the-model-register));
 - **identifiers**: configuration keys, file and directory names, JSON fields, error codes, component names, ids, and the protocol commands `mcp`, `hook`, `daemon`, and `evidence export`;
