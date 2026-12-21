@@ -29,6 +29,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The history back to the base, for hedgewitch tend's --base.
+          fetch-depth: 0
       - name: Install the pinned toolchain
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -38,6 +40,18 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test
         run: cargo test --workspace --all-targets --locked
+      # Hedgewitch's releases run on Linux only, and the result is the same on every OS.
+      - name: List the tests, for the anchored requirement areas
+        if: runner.os == 'Linux'
+        run: cargo test --workspace --all-targets --locked -- --list > "$RUNNER_TEMP/tests.txt"
+      # Decision records and requirement areas, checked against Muniment's formats by a
+      # pinned Hedgewitch release (Muniment's ci.md). The base is checked on pull requests.
+      - name: Check decision records and requirement areas with hedgewitch tend
+        if: runner.os == 'Linux'
+        uses: vixygrey/hedgewitch@f6351a0302d96efb407145d917e72889d17c8140 # v0.3.0
+        with:
+          tests: ${{ runner.temp }}/tests.txt
+          base: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
 
   docs:
     name: Specs and docs

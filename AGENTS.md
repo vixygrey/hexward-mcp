@@ -94,6 +94,8 @@ Change them in both repositories together.
 ```sh
 # Traceability invariants, crate milestone order, internal links, and Markdown lint (must pass)
 cargo xtask check
+# Decision records and requirement areas against Muniment's formats, with the Hedgewitch release CI pins
+cargo test --workspace --all-targets --locked -- --list | hedgewitch tend --tests - --base origin/main
 ```
 
 `cargo xtask check` enforces the invariants above except one: whether a requirement's wording relies on a later milestone's component is checked in review.
