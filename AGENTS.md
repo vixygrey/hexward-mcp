@@ -22,7 +22,7 @@ Work proceeds through [docs/tasks.md](docs/tasks.md) in order.
 | Scope or milestones | [docs/roadmap.md](docs/roadmap.md) |
 | Any user-facing text, CLI output, or tool result wording | [docs/experience.md](docs/experience.md) (normative), the [Identity rules](#identity-rules) below with the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules), and the [brand guide](.assets/BRAND.md) |
 | Security or privacy behavior | [docs/threat-model.md](docs/threat-model.md) |
-| Requirements, design, or tasks | All three, together: [requirements](docs/requirements/README.md), [design](docs/design.md), and [tasks](docs/tasks.md), and Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) |
+| Requirements, design, or tasks | All three, together: [requirements](docs/requirements/README.md), [design](docs/design/README.md), and [tasks](docs/tasks.md), and Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) |
 | Terminology | [docs/glossary.md](docs/glossary.md) |
 
 ## Document hierarchy and the spec-first rule
@@ -33,7 +33,7 @@ Documents are layered; derived documents must never contradict their sources.
 2. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, recorded only above the threshold in Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md).
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
 3. `docs/overview.md`, `docs/roadmap.md`, `docs/experience.md`, `docs/threat-model.md`: what and when.
-4. `docs/requirements/<area>.md` → `docs/design.md` → `docs/tasks.md`: the build spec.
+4. `docs/requirements/<area>.md` → `docs/design/` → `docs/tasks.md`: the build spec.
 
 Behavior changes start in the documents. Code follows.
 When you change a source document, update every derived document **in the same change**.
@@ -119,7 +119,7 @@ These are design commitments, not preferences. Do not work around them.
 
 ## Rust checks
 
-The workspace layout and crate responsibilities are in [docs/design.md](docs/design.md).
+The workspace layout and crate responsibilities are in [docs/design/](docs/design/README.md).
 
 ```sh
 cargo fmt --all --check
@@ -130,7 +130,7 @@ cargo test --workspace --all-targets --locked
 CI runs the same commands on Linux on every pull request and every push to `main`.
 
 - Rust 2024 edition. `rust-toolchain.toml` pins the Rust release Hexward builds with, and Dependabot moves it to each new stable release. `Cargo.toml`'s `rust-version` is the oldest Rust Hexward supports; raise it only when the code needs a newer release.
-- Crates depend downward only; a feature crate must not depend on one first delivered in a later milestone. Only the composition crates named in the design may, and later features plug in through traits (see the workspace layout in `docs/design.md`).
+- Crates depend downward only; a feature crate must not depend on one first delivered in a later milestone. Only the composition crates named in the design may, and later features plug in through traits (see the workspace layout in `docs/design/`).
 - Each correctness property is one `proptest` test named after its number (for example `property_02_served_positions_stay_true`), with at least 256 cases. Property tests are mandatory.
 - Run blocking SQLite calls off the async runtime.
 - Every error is typed and carries what happened, why, and what to do next.

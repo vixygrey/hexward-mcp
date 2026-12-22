@@ -4,7 +4,7 @@
 
 ## Overview
 
-This plan implements the [requirements](requirements/README.md) following [design.md](design.md), milestone by milestone.
+This plan implements the [requirements](requirements/README.md) following [design/](design/README.md), milestone by milestone.
 Groups 1–9 are M0 Salt, 10–15 are M1 Ward, and 16–19 are M2 Veil; together they are the MVP.
 Groups 20–25 are M3 Augury, 26–28 are M4 Coven, and 29–33 are M5 Bloom; together they complete the MLP.
 

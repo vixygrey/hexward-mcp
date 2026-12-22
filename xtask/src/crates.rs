@@ -1,6 +1,6 @@
 //! Crate layering: every crate declares its milestone, matches the design's workspace table,
 //! and depends only on crates from the same or an earlier milestone unless it is a
-//! composition crate (`docs/design.md`, "Workspace layout").
+//! composition crate (`docs/design/architecture.md`, "Workspace layout").
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -10,7 +10,7 @@ use cargo_metadata::{Metadata, MetadataCommand};
 use crate::error::{XtaskError, pattern, read};
 use crate::finding::{Check, Finding};
 
-const DESIGN: &str = "docs/design.md";
+const DESIGN: &str = "docs/design/architecture.md";
 
 /// How a workspace crate is classified in its `[package.metadata.hexward]` table.
 #[derive(Debug, Clone, PartialEq, Eq)]

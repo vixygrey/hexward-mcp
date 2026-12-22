@@ -13,7 +13,10 @@ use crate::error::{XtaskError, pattern, read};
 use crate::finding::{Check, Finding};
 
 const REQUIREMENTS: &str = "docs/requirements";
-const DESIGN: &str = "docs/design.md";
+/// The design file that defines the correctness properties.
+const DESIGN: &str = "docs/design/correctness-properties.md";
+/// The design files; each is checked for references.
+const DESIGN_DIR: &str = "docs/design";
 const TASKS: &str = "docs/tasks.md";
 const OVERVIEW: &str = "docs/overview.md";
 /// Files in the requirements folder that aren't areas.
@@ -35,9 +38,25 @@ pub fn check(root: &Path) -> Result<Vec<Finding>, XtaskError> {
         }
     }
     areas.sort();
+    let design_folder = root.join(DESIGN_DIR);
+    let unreadable_design = |source| XtaskError::Read {
+        path: design_folder.clone(),
+        source,
+    };
+    let mut designs = Vec::new();
+    for entry in std::fs::read_dir(&design_folder).map_err(unreadable_design)? {
+        let entry = entry.map_err(unreadable_design)?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let path = format!("{DESIGN_DIR}/{name}");
+        if name.ends_with(".md") && name != "README.md" && path != DESIGN {
+            designs.push((path, read(&entry.path())?));
+        }
+    }
+    designs.sort();
     let docs = Documents {
         areas,
         design: read(&root.join(DESIGN))?,
+        designs,
         tasks: read(&root.join(TASKS))?,
         overview: read(&root.join(OVERVIEW))?,
     };
@@ -48,7 +67,10 @@ pub fn check(root: &Path) -> Result<Vec<Finding>, XtaskError> {
 pub struct Documents {
     /// Each requirement area's path, from the repository root, and its text.
     pub areas: Vec<(String, String)>,
+    /// The design file that defines the correctness properties.
     pub design: String,
+    /// Every other design file's path, from the repository root, and its text.
+    pub designs: Vec<(String, String)>,
     pub tasks: String,
     pub overview: String,
 }
@@ -133,6 +155,11 @@ pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
         .map(|(path, text)| (path.as_str(), text.as_str()))
         .collect();
     documents.push((DESIGN, &docs.design));
+    documents.extend(
+        docs.designs
+            .iter()
+            .map(|(path, text)| (path.as_str(), text.as_str())),
+    );
     documents.push((TASKS, &docs.tasks));
     for (path, text) in documents {
         check_prose_references(
@@ -209,7 +236,7 @@ fn ids_in(text: &str) -> Result<Vec<String>, XtaskError> {
 }
 
 fn parse_design_properties(text: &str) -> Result<BTreeMap<u32, Property>, XtaskError> {
-    let heading = pattern(r"^### Property (\d+): (.*)$")?;
+    let heading = pattern(r"^#{2,3} Property (\d+): (.*)$")?;
     let validates = pattern(r"^\*\*Validates:\*\* (.*)$")?;
     let mut properties = BTreeMap::new();
     let mut current: Option<(u32, Property)> = None;
@@ -821,6 +848,7 @@ Retired.
         Documents {
             areas: vec![("docs/requirements/daemon.md".to_string(), area.to_string())],
             design: design.to_string(),
+            designs: Vec::new(),
             tasks: tasks.to_string(),
             overview: overview.to_string(),
         }
@@ -882,6 +910,13 @@ Retired.
         );
         let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
         assert_found(&found, "Property 1 differs from the design");
+    }
+
+    #[test]
+    fn properties_under_a_level_two_heading_are_read() {
+        let design = DESIGN_OK.replace("### Property", "## Property");
+        let found = problems(&docs(AREA_OK, &design, TASKS_OK, OVERVIEW_OK));
+        assert!(found.is_empty(), "{found:?}");
     }
 
     #[test]
