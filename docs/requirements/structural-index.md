@@ -43,3 +43,7 @@ As a Developer, I want the agent to see my code as symbols and references, so th
 - [symbol-keys](../decisions/symbol-keys.md)
 - [symbol-references](../decisions/symbol-references.md)
 - [tree-sitter-first](../decisions/tree-sitter-first.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

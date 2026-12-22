@@ -55,3 +55,7 @@ As a Developer, I want my agent's built-in tools held to the same rules, so that
 - [native-writes](../decisions/native-writes.md)
 - [malefica-boundary](../decisions/malefica-boundary.md)
 - [protected-paths](../decisions/protected-paths.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

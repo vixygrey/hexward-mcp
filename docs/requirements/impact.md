@@ -34,3 +34,7 @@ As a Developer, I want to know what a change touches and to run only the tests t
 ## Related decisions
 
 - [tree-sitter-first](../decisions/tree-sitter-first.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

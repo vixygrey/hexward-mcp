@@ -42,3 +42,7 @@ As a Developer, I want to undo the agent's last change in one step, without losi
 
 - [undo](../decisions/undo.md)
 - [decision-channel](../decisions/decision-channel.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

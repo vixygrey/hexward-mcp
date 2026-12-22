@@ -33,3 +33,7 @@ As a Developer, I want the agent to see who calls what, with honest precision, s
 ## Related decisions
 
 - [tree-sitter-first](../decisions/tree-sitter-first.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

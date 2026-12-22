@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: scope
 scope: repo
 ---
@@ -27,5 +26,5 @@ The cost is that features needing judgment become structured facts, such as impa
 
 ## History
 
-- 2026-12-10: decided as ADR-0011; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0011-no-model-calls.md).
+- 2026-12-10: first recorded, from [ADR-0011](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0011-no-model-calls.md) (#214).
 - 2026-12-19: moved from ADR-0011 to this topic file (#214).

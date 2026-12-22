@@ -35,3 +35,7 @@ As a Developer, I want fast literal and regex search, so that the agent finds ex
 ## Related decisions
 
 - [line-anchors](../decisions/line-anchors.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

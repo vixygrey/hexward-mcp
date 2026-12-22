@@ -41,3 +41,7 @@ As a Developer, I want a trustworthy record of what the agent did.
 ## Related decisions
 
 - [logbook](../decisions/logbook.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

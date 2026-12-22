@@ -45,3 +45,7 @@ As a Developer, I want every edit checked against exactly what the agent saw, so
 ## Related decisions
 
 - [line-anchors](../decisions/line-anchors.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

@@ -35,3 +35,7 @@ As a Developer, I want the agent to get the most useful context for a task in on
 ## Related decisions
 
 - [no-model-calls](../decisions/no-model-calls.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

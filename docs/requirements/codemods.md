@@ -34,3 +34,7 @@ As a Developer, I want the agent to make the same structural change in many plac
 ## Related decisions
 
 - [gate-pipeline](../decisions/gate-pipeline.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

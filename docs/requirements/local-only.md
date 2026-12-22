@@ -38,3 +38,7 @@ As a Developer, I want some files never to be shown to the agent at all.
 
 - [secret-tokens](../decisions/secret-tokens.md)
 - [native-writes](../decisions/native-writes.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

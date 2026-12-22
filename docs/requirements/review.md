@@ -32,3 +32,7 @@ As a Developer, I want a clear, consistent summary of every change, for me, the 
 ## Related decisions
 
 - [no-model-calls](../decisions/no-model-calls.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

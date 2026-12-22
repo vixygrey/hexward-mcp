@@ -38,3 +38,7 @@ As a Developer, I want to see what Hexward has done for me.
 
 - [logbook](../decisions/logbook.md)
 - [identity](../decisions/identity.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

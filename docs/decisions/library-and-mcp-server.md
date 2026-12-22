@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: scope
 scope: repo
 ---
@@ -30,5 +29,5 @@ The cost is depending on each host to route its native tools through Hexward.
 
 ## History
 
-- 2026-12-10: decided as ADR-0001; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0001-library-and-mcp-server.md).
+- 2026-12-10: first recorded, from [ADR-0001](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0001-library-and-mcp-server.md) (#214).
 - 2026-12-19: moved from ADR-0001 to this topic file (#214).

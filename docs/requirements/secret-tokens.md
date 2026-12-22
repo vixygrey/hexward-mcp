@@ -45,3 +45,7 @@ As a Developer, I want secrets kept out of my agent's view without breaking its 
 ## Related decisions
 
 - [secret-tokens](../decisions/secret-tokens.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

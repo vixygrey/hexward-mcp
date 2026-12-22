@@ -44,3 +44,7 @@ As a Developer, I want every change to pass the same checks in the same order, s
 - [gate-pipeline](../decisions/gate-pipeline.md)
 - [undo](../decisions/undo.md)
 - [malefica-boundary](../decisions/malefica-boundary.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

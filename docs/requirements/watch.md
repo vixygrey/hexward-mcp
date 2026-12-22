@@ -35,3 +35,7 @@ As a Developer, I want a live view of what my agents are doing that's genuinely 
 
 - [identity](../decisions/identity.md)
 - [decision-channel](../decisions/decision-channel.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

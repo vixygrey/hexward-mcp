@@ -40,3 +40,7 @@ As a Developer, I want Hexward's state stored safely while many clients use it a
 
 - [daemon](../decisions/daemon.md)
 - [logbook](../decisions/logbook.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

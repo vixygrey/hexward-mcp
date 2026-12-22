@@ -35,3 +35,7 @@ As a Developer, I want invented names caught, so that the agent stops referring 
 ## Related decisions
 
 - [symbol-references](../decisions/symbol-references.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

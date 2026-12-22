@@ -31,3 +31,7 @@ As a Developer, I want the agent to replace or add whole functions by name, so t
 
 - [symbol-keys](../decisions/symbol-keys.md)
 - [symbol-references](../decisions/symbol-references.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

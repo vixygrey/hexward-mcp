@@ -47,3 +47,7 @@ As a Developer, I want one Hexward process per repository shared by every agent 
 ## Related decisions
 
 - [daemon](../decisions/daemon.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

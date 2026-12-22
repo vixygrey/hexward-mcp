@@ -44,3 +44,7 @@ As a Developer, I want sensitive changes to wait for me wherever I am, and never
 ## Related decisions
 
 - [decision-channel](../decisions/decision-channel.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: editing
 scope: repo
 ---
@@ -30,5 +29,5 @@ The cost is that verification runs after the change reaches disk, since Hexward 
 
 ## History
 
-- 2026-12-10: decided as ADR-0006, amended by ADR-0034; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0006-gate-pipeline.md).
+- 2026-12-10: first recorded, from [ADR-0006](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0006-gate-pipeline.md), amended by ADR-0034 (#214).
 - 2026-12-19: moved from ADR-0006 to this topic file (#214).

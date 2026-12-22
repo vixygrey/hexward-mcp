@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: runtime
 scope: repo
 ---
@@ -30,5 +29,5 @@ The cost is a little IPC latency per call, which the M0 benchmark measures.
 
 ## History
 
-- 2026-12-10: decided as ADR-0004; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0004-per-repo-daemon.md).
+- 2026-12-10: first recorded, from [ADR-0004](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0004-per-repo-daemon.md) (#214).
 - 2026-12-19: moved from ADR-0004 to this topic file (#214).

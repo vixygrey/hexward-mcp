@@ -36,3 +36,7 @@ As a Developer, I want the agent to survey the repository and files cheaply, so 
 
 - [symbol-references](../decisions/symbol-references.md)
 - [no-model-calls](../decisions/no-model-calls.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).
