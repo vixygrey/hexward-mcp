@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-11
 area: safety
 scope: repo
 ---
@@ -29,5 +28,5 @@ The cost is a notice whenever developers edit their own configuration.
 
 ## History
 
-- 2026-12-11: decided as ADR-0021; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0021-protected-paths.md).
+- 2026-12-11: first recorded, from [ADR-0021](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0021-protected-paths.md) (#4).
 - 2026-12-19: moved from ADR-0021 to this topic file (#214).

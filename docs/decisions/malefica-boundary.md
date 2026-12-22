@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: integration
 scope: repo
 ---
@@ -32,7 +31,7 @@ The cost is starting each declared check before every change set.
 
 ## History
 
-- 2026-12-10: decided as ADR-0015, superseded by ADR-0017; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0015-truenorth-separation.md).
+- 2026-12-10: first recorded, from [ADR-0015](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0015-truenorth-separation.md), superseded by ADR-0017 (#214).
 - 2026-12-11: decided as ADR-0017, superseded by ADR-0034; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0017-compass-and-truenorth-boundary.md).
 - 2026-12-18: decided as ADR-0034; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0034-malefica-boundary-and-pre-apply-checks.md).
 - 2026-12-19: moved from ADR-0015, ADR-0017 and ADR-0034 to this topic file (#214).

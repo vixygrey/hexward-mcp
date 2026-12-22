@@ -38,3 +38,7 @@ As a Developer, I want setup to end with something working and problems explaine
 
 - [config](../decisions/config.md)
 - [project-trust](../decisions/project-trust.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

@@ -38,3 +38,7 @@ As a Developer using a provenance tool, I want Hexward's record of what happened
 
 - [logbook](../decisions/logbook.md)
 - [malefica-boundary](../decisions/malefica-boundary.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

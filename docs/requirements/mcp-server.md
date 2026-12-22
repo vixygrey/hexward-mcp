@@ -40,3 +40,7 @@ As a Developer, I want Hexward to appear in my agent as a set of clear tools, so
 
 - [library-and-mcp-server](../decisions/library-and-mcp-server.md)
 - [identity](../decisions/identity.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

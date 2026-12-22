@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: enforcement
 scope: repo
 ---
@@ -32,6 +31,6 @@ The cost is that shell commands stay best-effort, and the host's sandbox is the 
 
 ## History
 
-- 2026-12-10: decided as ADR-0007, superseded by ADR-0025; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0007-enforcement-through-host-hooks.md).
+- 2026-12-10: first recorded, from [ADR-0007](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0007-enforcement-through-host-hooks.md), superseded by ADR-0025 (#214).
 - 2026-12-11: decided as ADR-0025; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0025-native-write-policy.md).
 - 2026-12-19: moved from ADR-0007 and ADR-0025 to this topic file (#214).

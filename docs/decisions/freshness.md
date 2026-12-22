@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: index
 scope: repo
 ---
@@ -31,6 +30,6 @@ The cost is a `stat` per file in a result, and a hash per check while a recent c
 
 ## History
 
-- 2026-12-10: decided as ADR-0005, superseded by ADR-0028; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0005-verify-on-read.md).
+- 2026-12-10: first recorded, from [ADR-0005](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0005-verify-on-read.md), superseded by ADR-0028 (#214).
 - 2026-12-11: decided as ADR-0028; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0028-racy-freshness.md).
 - 2026-12-19: moved from ADR-0005 and ADR-0028 to this topic file (#214).

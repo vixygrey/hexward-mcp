@@ -57,3 +57,7 @@ As a Developer, I want my project's own build, lint, and test commands run after
 - [project-trust](../decisions/project-trust.md)
 - [malefica-boundary](../decisions/malefica-boundary.md)
 - [gate-pipeline](../decisions/gate-pipeline.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: privacy
 scope: repo
 ---
@@ -32,6 +31,6 @@ The cost is that detection is best-effort; only local-only files are guaranteed 
 
 ## History
 
-- 2026-12-10: decided as ADR-0008, superseded by ADR-0024; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0008-reversible-secret-tokenization.md).
+- 2026-12-10: first recorded, from [ADR-0008](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0008-reversible-secret-tokenization.md), superseded by ADR-0024 (#214).
 - 2026-12-11: decided as ADR-0024; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0024-session-tagged-secret-tokens.md).
 - 2026-12-19: moved from ADR-0008 and ADR-0024 to this topic file (#214).

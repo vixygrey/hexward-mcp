@@ -41,3 +41,7 @@ As a Developer, I want one predictable configuration system, so that I always kn
 - [config](../decisions/config.md)
 - [project-trust](../decisions/project-trust.md)
 - [protected-paths](../decisions/protected-paths.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

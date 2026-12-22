@@ -34,3 +34,7 @@ As a Developer, I want the agent to read exactly what it needs, so that it spend
 
 - [line-anchors](../decisions/line-anchors.md)
 - [symbol-references](../decisions/symbol-references.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

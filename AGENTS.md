@@ -10,7 +10,7 @@ People should start with the [README](README.md), [CONTRIBUTING.md](CONTRIBUTING
 Hexward is a Rust library, MCP server, CLI, and host hook adapters that give AI coding agents grounded reads, hash-validated edits, deterministic rules, and privacy controls.
 It plugs into existing agent hosts; it is **not** an agent harness ([library-and-mcp-server](docs/decisions/library-and-mcp-server.md)).
 
-**Current status: early implementation.** The Cargo workspace, its crates (stubs until their tasks land), and CI exist (task 1.1), and so does the store's writer, read pool, and migrations (tasks 1.2 and 1.3); no capability is implemented yet.
+**Current status: early development.** The Cargo workspace, its crates (stubs until their work lands), and CI exist, and so does the store's writer, read pool, and migrations; no capability is implemented yet.
 Work proceeds through [docs/tasks.md](docs/tasks.md) in order.
 
 ## Read before you change anything

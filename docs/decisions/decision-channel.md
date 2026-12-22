@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-11
 area: safety
 scope: repo
 ---
@@ -30,5 +29,5 @@ The cost is no scripted approvals; unattended runs use pre-authorized operation 
 
 ## History
 
-- 2026-12-11: decided as ADR-0020; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0020-developer-decision-channel.md).
+- 2026-12-11: first recorded, from [ADR-0020](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0020-developer-decision-channel.md) (#4).
 - 2026-12-19: moved from ADR-0020 to this topic file (#214).

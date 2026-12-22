@@ -46,3 +46,7 @@ As a Developer, I want Hexward to be pleasant to read and easy to script, so tha
 ## Related decisions
 
 - [identity](../decisions/identity.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

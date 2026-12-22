@@ -32,3 +32,7 @@ As a Developer, I want build and test failures handed to the agent in a form it 
 ## Related decisions
 
 - [line-anchors](../decisions/line-anchors.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

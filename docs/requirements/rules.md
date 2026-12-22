@@ -45,3 +45,7 @@ As a Developer, I want project rules enforced in code, so that no prompt can tal
 - [protected-paths](../decisions/protected-paths.md)
 - [native-writes](../decisions/native-writes.md)
 - [no-model-calls](../decisions/no-model-calls.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

@@ -38,3 +38,7 @@ As a Developer, I want every file in my repository accounted for, so that the ag
 
 - [tree-sitter-first](../decisions/tree-sitter-first.md)
 - [freshness](../decisions/freshness.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

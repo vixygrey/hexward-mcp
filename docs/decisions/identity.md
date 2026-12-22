@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: identity
 scope: repo
 ---
@@ -32,7 +31,7 @@ The cost is that some people will pass on the theme.
 
 ## History
 
-- 2026-12-10: decided as ADR-0013, superseded by ADR-0019; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0013-voice-and-personality.md).
+- 2026-12-10: first recorded, from [ADR-0013](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0013-voice-and-personality.md), superseded by ADR-0019 (#214).
 - 2026-12-11: decided as ADR-0019, superseded by ADR-0030; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0019-witchy-voice.md).
 - 2026-12-11: decided as ADR-0030, amended by ADR-0031; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0030-full-occult-identity.md).
 - 2026-12-11: decided as ADR-0031, amended by ADR-0032 and ADR-0034; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0031-plain-where-it-matters.md).

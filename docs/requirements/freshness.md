@@ -40,3 +40,7 @@ As a Developer, I want every answer to match my files right now, even after bran
 ## Related decisions
 
 - [freshness](../decisions/freshness.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

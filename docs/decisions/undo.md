@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: editing
 scope: repo
 ---
@@ -30,6 +29,6 @@ The cost is a few extra flushes to disk per change set.
 
 ## History
 
-- 2026-12-10: decided as ADR-0009; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0009-undo-journal.md).
+- 2026-12-10: first recorded, from [ADR-0009](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0009-undo-journal.md) (#214).
 - 2026-12-11: decided as ADR-0026; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0026-apply-journal-recovery.md).
 - 2026-12-19: moved from ADR-0009 and ADR-0026 to this topic file (#214).

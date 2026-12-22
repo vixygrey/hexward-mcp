@@ -33,3 +33,7 @@ As a Rust developer building my own agent, I want the same guarantees as a libra
 
 - [library-and-mcp-server](../decisions/library-and-mcp-server.md)
 - [daemon](../decisions/daemon.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

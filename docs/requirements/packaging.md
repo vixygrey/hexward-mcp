@@ -39,3 +39,7 @@ As a Developer in any language, I want one binary with nothing else to install, 
 - [tree-sitter-first](../decisions/tree-sitter-first.md)
 - [malefica-boundary](../decisions/malefica-boundary.md)
 - [name](../decisions/name.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

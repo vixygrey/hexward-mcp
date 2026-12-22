@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: editing
 scope: repo
 ---
@@ -31,6 +30,6 @@ The cost is hashes no other tool can compare.
 
 ## History
 
-- 2026-12-10: decided as ADR-0002, superseded by ADR-0023; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0002-line-hash-anchors.md).
+- 2026-12-10: first recorded, from [ADR-0002](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0002-line-hash-anchors.md), superseded by ADR-0023 (#214).
 - 2026-12-11: decided as ADR-0023; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0023-keyed-line-anchors.md).
 - 2026-12-19: moved from ADR-0002 and ADR-0023 to this topic file (#214).

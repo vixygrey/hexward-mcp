@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: logbook
 scope: repo
 ---
@@ -31,7 +30,7 @@ The cost is that it is tamper-evident, not tamper-proof.
 
 ## History
 
-- 2026-12-10: decided as ADR-0012, superseded by ADR-0016; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0012-hash-chained-logbook.md).
+- 2026-12-10: first recorded, from [ADR-0012](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0012-hash-chained-logbook.md), superseded by ADR-0016 (#214).
 - 2026-12-11: decided as ADR-0016, superseded by ADR-0027; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0016-operational-logbook-and-evidence-export.md).
 - 2026-12-11: decided as ADR-0027; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0027-logbook-store-and-anchors.md).
 - 2026-12-19: moved from ADR-0012, ADR-0016 and ADR-0027 to this topic file (#214).

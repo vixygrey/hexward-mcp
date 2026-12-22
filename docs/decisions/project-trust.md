@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-11
 area: safety
 scope: repo
 ---
@@ -31,5 +30,5 @@ The cost is one `hexward trust` per clone and per changed command.
 
 ## History
 
-- 2026-12-11: decided as ADR-0022; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0022-project-trust.md).
+- 2026-12-11: first recorded, from [ADR-0022](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0022-project-trust.md) (#4).
 - 2026-12-19: moved from ADR-0022 to this topic file (#214).

@@ -36,3 +36,7 @@ As a team lead, I want to share a standard set of rules across projects.
 
 - [config](../decisions/config.md)
 - [project-trust](../decisions/project-trust.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

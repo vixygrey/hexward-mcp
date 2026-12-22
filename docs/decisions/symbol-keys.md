@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: index
 scope: repo
 ---
@@ -30,5 +29,5 @@ The cost is that the index equals a fresh index only up to row ids.
 
 ## History
 
-- 2026-12-10: decided as ADR-0003; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0003-stable-symbol-keys.md).
+- 2026-12-10: first recorded, from [ADR-0003](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0003-stable-symbol-keys.md) (#214).
 - 2026-12-19: moved from ADR-0003 to this topic file (#214).

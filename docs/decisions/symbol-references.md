@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-11
 area: index
 scope: repo
 ---
@@ -31,5 +30,5 @@ The cost is references that go stale when code moves, so the error names the clo
 
 ## History
 
-- 2026-12-11: decided as ADR-0029; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0029-symbol-references.md).
+- 2026-12-11: first recorded, from [ADR-0029](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0029-symbol-references.md) (#7).
 - 2026-12-19: moved from ADR-0029 to this topic file (#214).

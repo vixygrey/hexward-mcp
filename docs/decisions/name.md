@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-11
 area: identity
 scope: repo
 ---
@@ -29,5 +28,5 @@ The cost was a rename before release, far cheaper than one after.
 
 ## History
 
-- 2026-12-11: decided as ADR-0018; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0018-hexward-name.md).
+- 2026-12-11: first recorded, from [ADR-0018](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0018-hexward-name.md) (#3).
 - 2026-12-19: moved from ADR-0018 to this topic file (#214).

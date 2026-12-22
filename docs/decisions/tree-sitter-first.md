@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: index
 scope: repo
 ---
@@ -29,5 +28,5 @@ The cost is approximate references, and a C toolchain to build Hexward.
 
 ## History
 
-- 2026-12-10: decided as ADR-0010; [its last text](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0010-tree-sitter-first.md).
+- 2026-12-10: first recorded, from [ADR-0010](https://github.com/vixygrey/hexward-mcp/blob/cdb5ac99c1679fce4f161aa5e3397aee3c42ac4c/docs/decisions/0010-tree-sitter-first.md) (#214).
 - 2026-12-19: moved from ADR-0010 to this topic file (#214).

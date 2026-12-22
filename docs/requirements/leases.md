@@ -36,3 +36,7 @@ As a Developer running several agents, I want them to avoid trampling each other
 ## Related decisions
 
 - [daemon](../decisions/daemon.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).

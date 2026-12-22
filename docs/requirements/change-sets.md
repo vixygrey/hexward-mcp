@@ -39,3 +39,7 @@ As a Developer, I want multi-file changes applied all or nothing, so that a fail
 
 - [gate-pipeline](../decisions/gate-pipeline.md)
 - [undo](../decisions/undo.md)
+
+## History
+
+- 2026-12-19: first recorded (#214).
