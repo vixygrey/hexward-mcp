@@ -4,7 +4,7 @@
 
 Hexward's requirements, one file per area, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
 They define Hexward as a Rust library, MCP server, CLI, and host hook adapters, as described in [docs/vision.md](../vision.md), [docs/overview.md](../overview.md), and the decision records in [docs/decisions/](../decisions/).
-How each requirement is met is in [docs/design.md](../design.md), and the work that builds it is in [docs/tasks.md](../tasks.md).
+How each requirement is met is in [docs/design/](../design/README.md), and the work that builds it is in [docs/tasks.md](../tasks.md).
 
 Each area names the capabilities it implements (F01 to F37 in the overview) and the milestone that delivers it.
 Milestones M0 to M2 form the Minimum Viable Product (MVP); M3 to M5 complete the Minimum Lovable Product (MLP).

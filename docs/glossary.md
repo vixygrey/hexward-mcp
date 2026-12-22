@@ -101,7 +101,7 @@ Themed words follow the vocabulary rules in [The Book of Shadows](experience.md)
 
 ## Components
 
-The component names used in the requirements, each with what it does and the crate that holds it ([docs/design.md](design.md)).
+The component names used in the requirements, each with what it does and the crate that holds it ([docs/design/](design/README.md)).
 
 - **`Daemon`**: the per-repository process that owns all state (`hexward-daemon`).
 - **`Session_Manager`**: opens, labels, resumes, and closes sessions (`hexward-daemon`).
