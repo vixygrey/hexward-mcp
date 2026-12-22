@@ -16,25 +16,25 @@ As a Developer, I want every edit checked against exactly what the agent saw, so
 
 ## Requirements
 
-- **ANCHOR-1:** WHEN any tool returns file lines, THE Ledger MUST record each line's number and full keyed hash (ANCHOR-8) for the session and THE tool MUST show each line with an anchor `LINE:PREFIX` ([line-anchors](../decisions/line-anchors.md)).
+- **ANCHOR-1:** When any tool returns file lines, the Ledger MUST record each line's number and full keyed hash (ANCHOR-8) for the session and the tool MUST show each line with an anchor `LINE:PREFIX` ([line-anchors](../decisions/line-anchors.md)).
   Check: the test for Property 1.
-- **ANCHOR-2:** THE Ledger MUST resolve an anchor only against lines served to that session, by line number and prefix together.
+- **ANCHOR-2:** The Ledger MUST resolve an anchor only against lines served to that session, by line number and prefix together.
   Check: the test for Property 1.
-- **ANCHOR-3:** IF an anchor names a line not served to the session, or its prefix does not match the served hash at that line, THEN THE Ledger MUST reject it with a typed error.
+- **ANCHOR-3:** If an anchor names a line not served to the session, or its prefix does not match the served hash at that line, the Ledger MUST reject it with a typed error.
   Check: the test for Property 1.
-- **ANCHOR-4:** WHEN an edit is validated, THE Edit_Engine MUST re-hash each target and anchor line on disk and compare it with the served full hash.
+- **ANCHOR-4:** When an edit is validated, the Edit_Engine MUST re-hash each target and anchor line on disk and compare it with the served full hash.
   Check: the test for Property 3.
-- **ANCHOR-5:** IF a re-hashed line does not match, THEN THE Edit_Engine MUST search within the configured window for exactly one line with the served hash, use it and report the relocation if found, and otherwise reject the edit as stale.
+- **ANCHOR-5:** If a re-hashed line does not match, the Edit_Engine MUST search within the configured window for exactly one line with the served hash, use it and report the relocation if found, and otherwise reject the edit as stale.
   Check: the test for Property 3.
-- **ANCHOR-6:** WHEN Hexward applies a change set, THE Ledger MUST remap every session's served lines in each changed file using the applied diff, dropping entries for removed or replaced lines.
+- **ANCHOR-6:** When Hexward applies a change set, the Ledger MUST remap every session's served lines in each changed file using the applied diff, dropping entries for removed or replaced lines.
   Check: the test for Property 2.
-- **ANCHOR-7:** THE Ledger MUST decide line identity by line position and full hash together, never by prefix alone.
+- **ANCHOR-7:** The Ledger MUST decide line identity by line position and full hash together, never by prefix alone.
   Check: the test for Property 1.
-- **ANCHOR-8:** THE Ledger MUST compute every hash that leaves the Daemon (anchor prefixes and file tokens) as a keyed BLAKE3 hash, with a per-repository key stored outside the repository, readable only by the current user, and never served.
+- **ANCHOR-8:** The Ledger MUST compute every hash that leaves the Daemon (anchor prefixes and file tokens) as a keyed BLAKE3 hash, with a per-repository key stored outside the repository, readable only by the current user, and never served.
   Check: the test for Property 49.
-- **ANCHOR-9:** WHEN a contiguous range of target lines does not match at its served position, THE Edit_Engine MUST relocate the whole range by one offset, only if exactly one offset within the window matches every line in the range, and otherwise reject the edit as stale.
+- **ANCHOR-9:** When a contiguous range of target lines does not match at its served position, the Edit_Engine MUST relocate the whole range by one offset, only if exactly one offset within the window matches every line in the range, and otherwise reject the edit as stale.
   Check: the test for Property 3.
-- **ANCHOR-10:** WHEN a session ends, THE Ledger MUST persist its served lines under the session's label for the configured resume window (default 1 hour), and WHEN a session with that label opens within the window, THE Ledger MUST restore them, dropping every entry for a file whose current file token differs from the persisted one.
+- **ANCHOR-10:** When a session ends, the Ledger MUST persist its served lines under the session's label for the configured resume window (default 1 hour), and when a session with that label opens within the window, the Ledger MUST restore them, dropping every entry for a file whose current file token differs from the persisted one.
   Check: the test for Property 51.
 
 ## Non-goals
@@ -49,3 +49,4 @@ As a Developer, I want every edit checked against exactly what the agent saw, so
 ## History
 
 - 2026-12-19: first recorded (#214).
+- 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/anchors.md).

@@ -16,21 +16,21 @@ As a Developer, I want a trustworthy record of what the agent did.
 
 ## Requirements
 
-- **LOG-1:** THE Logbook MUST append an entry for every applied change set, undo, rule violation, approval request and decision, verification run, hook decision, and session start and end ([logbook](../decisions/logbook.md)).
+- **LOG-1:** The Logbook MUST append an entry for every applied change set, undo, rule violation, approval request and decision, verification run, hook decision, and session start and end ([logbook](../decisions/logbook.md)).
   Check: the test for Property 34.
-- **LOG-2:** EACH entry MUST include a timestamp, session, kind, structured details, and the hash of the previous entry.
+- **LOG-2:** The logbook entries MUST each include a timestamp, session, kind, structured details, and the hash of the previous entry.
   Check: the test for Property 34.
-- **LOG-3:** THE Logbook MUST record served-content summaries per session (paths, byte counts, tokens issued, withheld files) and MUST NOT record source text or secret values.
+- **LOG-3:** The Logbook MUST record served-content summaries per session (paths, byte counts, tokens issued, withheld files) and MUST NOT record source text or secret values.
   Check: the test for Property 34.
-- **LOG-4:** WHEN the Developer runs `hexward logbook verify`, THE Logbook MUST recompute the chain, report the first entry where it breaks, and report a chain that is shorter than or disagrees with any recorded head (LOG-7).
+- **LOG-4:** When the Developer runs `hexward logbook verify`, the Logbook MUST recompute the chain, report the first entry where it breaks, and report a chain that is shorter than or disagrees with any recorded head (LOG-7).
   Check: the test for Property 34.
-- **LOG-5:** WHEN the Developer runs `hexward logbook` (aliases `grimoire` and `audit`) with filters, THE Logbook MUST list matching entries, and with `--export` write them as JSON Lines.
+- **LOG-5:** When the Developer runs `hexward logbook` (aliases `grimoire` and `audit`) with filters, the Logbook MUST list matching entries, and with `--export` write them as JSON Lines.
   Check: review of task 18.2.
-- **LOG-6:** THE Logbook MUST be stored in its own database, `.hexward/logbook.db`, which index rebuilds, store migrations, and `hexward doctor --fix` never delete ([logbook](../decisions/logbook.md)).
+- **LOG-6:** The Logbook MUST be stored in its own database, `.hexward/logbook.db`, which index rebuilds, store migrations, and `hexward doctor --fix` never delete ([logbook](../decisions/logbook.md)).
   Check: review of task 18.6.
-- **LOG-7:** WHEN the Logbook appends an entry, THE Logbook MUST record the chain head (sequence and hash) in the user state directory, and `hexward logbook anchor` MUST print it.
+- **LOG-7:** When the Logbook appends an entry, the Logbook MUST record the chain head (sequence and hash) in the user state directory, and `hexward logbook anchor` MUST print it.
   Check: the test for Property 34.
-- **LOG-8:** THE Logbook MUST store keyed hashes (ANCHOR-8), plus the git blob ids of changed paths that the evidence export carries, and never plain content hashes.
+- **LOG-8:** The Logbook MUST store keyed hashes (ANCHOR-8), plus the git blob ids of changed paths that the evidence export carries, and never plain content hashes.
   Check: the test for Property 34.
 
 ## Non-goals
@@ -45,3 +45,4 @@ As a Developer, I want a trustworthy record of what the agent did.
 ## History
 
 - 2026-12-19: first recorded (#214).
+- 2026-12-22: the requirements move to sentence case, and LOG-2 opens in the EARS form, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/logbook.md).

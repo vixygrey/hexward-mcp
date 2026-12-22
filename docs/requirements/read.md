@@ -16,13 +16,13 @@ As a Developer, I want the agent to read exactly what it needs, so that it spend
 
 ## Requirements
 
-- **READ-1:** WHEN the agent calls `read` with a path and line range, THE Grounding_Service MUST return those lines with anchors and the file token.
+- **READ-1:** When the agent calls `read` with a path and line range, the Grounding_Service MUST return those lines with anchors and the file token.
   Check: review of task 5.3.
-- **READ-2:** WHEN the agent calls `read` with a symbol reference (SYMBOL-8), THE Grounding_Service MUST return that symbol's full source span with anchors and the file token.
+- **READ-2:** When the agent calls `read` with a symbol reference (SYMBOL-8), the Grounding_Service MUST return that symbol's full source span with anchors and the file token.
   Check: review of task 5.3.
-- **READ-3:** WHEN a requested range exceeds the configured maximum, THE Grounding_Service MUST return the maximum and a notice with a hint to continue.
+- **READ-3:** When a requested range exceeds the configured maximum, the Grounding_Service MUST return the maximum and a notice with a hint to continue.
   Check: review of task 5.3.
-- **READ-4:** IF the requested path or symbol does not exist, THEN THE Grounding_Service MUST return a typed error with the closest existing matches.
+- **READ-4:** If the requested path or symbol does not exist, the Grounding_Service MUST return a typed error with the closest existing matches.
   Check: review of task 5.3.
 
 ## Non-goals
@@ -38,3 +38,4 @@ As a Developer, I want the agent to read exactly what it needs, so that it spend
 ## History
 
 - 2026-12-19: first recorded (#214).
+- 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/read.md).

@@ -16,15 +16,15 @@ As a Developer, I want fast literal and regex search, so that the agent finds ex
 
 ## Requirements
 
-- **GREP-1:** WHEN the agent calls `grep`, THE Grep_Engine MUST search live with `grep-searcher` and `grep-regex`, respecting ignore rules and an optional path glob.
+- **GREP-1:** When the agent calls `grep`, the Grep_Engine MUST search live with `grep-searcher` and `grep-regex`, respecting ignore rules and an optional path glob.
   Check: the test for Property 17.
-- **GREP-2:** THE Grep_Engine MUST return each matching line with its anchor and the file token.
+- **GREP-2:** The Grep_Engine MUST return each matching line with its anchor and the file token.
   Check: the test for Property 17.
-- **GREP-3:** THE Grep_Engine MUST search full and content files and skip opaque files.
+- **GREP-3:** The Grep_Engine MUST search full and content files and skip opaque files.
   Check: the test for Property 17.
-- **GREP-4:** IF a pattern fails to compile, THEN THE Grep_Engine MUST return a typed error naming the pattern and the reason.
+- **GREP-4:** If a pattern fails to compile, the Grep_Engine MUST return a typed error naming the pattern and the reason.
   Check: review of task 5.6.
-- **GREP-5:** WHEN matches exceed the configured limit, THE Grep_Engine MUST return the limit, the total count, and a hint to narrow the search.
+- **GREP-5:** When matches exceed the configured limit, the Grep_Engine MUST return the limit, the total count, and a hint to narrow the search.
   Check: review of task 5.6.
 
 ## Non-goals
@@ -39,3 +39,4 @@ As a Developer, I want fast literal and regex search, so that the agent finds ex
 ## History
 
 - 2026-12-19: first recorded (#214).
+- 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/grep.md).

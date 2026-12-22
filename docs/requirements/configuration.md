@@ -16,19 +16,19 @@ As a Developer, I want one predictable configuration system, so that I always kn
 
 ## Requirements
 
-- **CONFIG-1:** THE Config_Loader MUST read only TOML, in the layers built-in defaults, user config, `hexward.toml`, `.hexward/local.toml`, and `HEXWARD_*` environment variables, lowest to highest ([config](../decisions/config.md)).
+- **CONFIG-1:** The Config_Loader MUST read only TOML, in the layers built-in defaults, user config, `hexward.toml`, `.hexward/local.toml`, and `HEXWARD_*` environment variables, lowest to highest ([config](../decisions/config.md)).
   Check: the test for Property 20.
-- **CONFIG-2:** THE Config_Loader MUST apply precedence per key.
+- **CONFIG-2:** The Config_Loader MUST apply precedence per key.
   Check: the test for Property 20.
-- **CONFIG-3:** WHEN the Developer runs `hexward config explain <key>`, THE Config_Loader MUST report the value and the layer and file that supplied it.
+- **CONFIG-3:** When the Developer runs `hexward config explain <key>`, the Config_Loader MUST report the value and the layer and file that supplied it.
   Check: the test for Property 20.
-- **CONFIG-4:** IF any configuration file fails to parse or validate against its schema, THEN THE Config_Loader MUST report the file, the key, and the reason, and MUST NOT apply any part of the configuration.
+- **CONFIG-4:** If any configuration file fails to parse or validate against its schema, the Config_Loader MUST report the file, the key, and the reason, and MUST NOT apply any part of the configuration.
   Check: the test for Property 20.
-- **CONFIG-5:** WHEN configuration files change while the Daemon runs, THE Daemon MUST reload them and apply the result only if it is valid.
+- **CONFIG-5:** When configuration files change while the Daemon runs, the Daemon MUST reload them and apply the result only if it is valid.
   Check: review of task 8.1.
-- **CONFIG-6:** THE Config_Loader MUST let committed project configuration and policy packs tighten but never loosen a safety key (hook policy and fallbacks, approval settings, unattended pre-authorizations, and privacy settings) below the value from defaults and user configuration, and MUST report each ignored loosening value in `hexward config explain` and `hexward doctor` ([project-trust](../decisions/project-trust.md)).
+- **CONFIG-6:** The Config_Loader MUST let committed project configuration and policy packs tighten but never loosen a safety key (hook policy and fallbacks, approval settings, unattended pre-authorizations, and privacy settings) below the value from defaults and user configuration, and MUST report each ignored loosening value in `hexward config explain` and `hexward doctor` ([project-trust](../decisions/project-trust.md)).
   Check: the test for Property 48.
-- **CONFIG-7:** WHEN a safety key changes other than through an approved change set, THE Daemon MUST announce the change to the Developer through the event stream and, from M2, record it in the logbook ([protected-paths](../decisions/protected-paths.md)).
+- **CONFIG-7:** When a safety key changes other than through an approved change set, the Daemon MUST announce the change to the Developer through the event stream and, from M2, record it in the logbook ([protected-paths](../decisions/protected-paths.md)).
   Check: review of tasks 8.1 and 18.1.
 
 ## Non-goals
@@ -45,3 +45,4 @@ As a Developer, I want one predictable configuration system, so that I always kn
 ## History
 
 - 2026-12-19: first recorded (#214).
+- 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/configuration.md).
