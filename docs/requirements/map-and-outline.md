@@ -16,15 +16,15 @@ As a Developer, I want the agent to survey the repository and files cheaply, so 
 
 ## Requirements
 
-- **MAP-1:** WHEN the agent calls `map`, THE Grounding_Service MUST return languages, file counts per tier, top-level modules or packages, and likely entry points, within a configured size limit.
+- **MAP-1:** When the agent calls `map`, the Grounding_Service MUST return languages, file counts per tier, top-level modules or packages, and likely entry points, within a configured size limit.
   Check: review of task 5.2.
-- **MAP-2:** WHEN the agent calls `outline` for a full-tier file, THE Outliner MUST return every line outside the bodies of functions, methods, and other callable symbols with its anchor (signatures, types and their fields, imports, comments, attributes, and top-level statements), and MUST replace each such body with a placeholder naming the symbol's reference and its line count.
+- **MAP-2:** When the agent calls `outline` for a full-tier file, the Outliner MUST return every line outside the bodies of functions, methods, and other callable symbols with its anchor (signatures, types and their fields, imports, comments, attributes, and top-level statements), and MUST replace each such body with a placeholder naming the symbol's reference and its line count.
   Check: the test for Property 14.
-- **MAP-3:** WHEN the agent calls `outline` for a content-tier file, THE Outliner MUST return the first lines up to a configured limit with anchors and a notice that no outline is available.
+- **MAP-3:** When the agent calls `outline` for a content-tier file, the Outliner MUST return the first lines up to a configured limit with anchors and a notice that no outline is available.
   Check: review of task 5.2.
-- **MAP-4:** THE Outliner MUST include the file token in every outline.
+- **MAP-4:** The Outliner MUST include the file token in every outline.
   Check: the test for Property 14.
-- **MAP-5:** WHEN the agent calls `outline` for an opaque file, THE Outliner MUST return its path, size, the reason it is opaque, and a hint that the host's native tools can read and write it.
+- **MAP-5:** When the agent calls `outline` for an opaque file, the Outliner MUST return its path, size, the reason it is opaque, and a hint that the host's native tools can read and write it.
   Check: review of task 5.2.
 
 ## Non-goals
@@ -40,3 +40,4 @@ As a Developer, I want the agent to survey the repository and files cheaply, so 
 ## History
 
 - 2026-12-19: first recorded (#214).
+- 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/map-and-outline.md).

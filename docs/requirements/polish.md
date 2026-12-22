@@ -16,13 +16,13 @@ As a Developer, I want Hexward to feel finished on every platform.
 
 ## Requirements
 
-- **POLISH-1:** THE CLI MUST ship the `yozakura`, `higanbana`, `carmilla`, `belladonna`, `bloodmoon`, `nosferatu`, `bone`, and `mono` themes in light and dark variants, selectable in user config.
+- **POLISH-1:** The CLI MUST ship the `yozakura`, `higanbana`, `carmilla`, `belladonna`, `bloodmoon`, `nosferatu`, `bone`, and `mono` themes in light and dark variants, selectable in user config.
   Check: review of task 32.1.
-- **POLISH-2:** THE CLI MUST generate shell completions for bash, zsh, fish, and PowerShell, and man pages for every command, each led by the command's plain name and listing its themed alias.
+- **POLISH-2:** The CLI MUST generate shell completions for bash, zsh, fish, and PowerShell, and man pages for every command, each led by the command's plain name and listing its themed alias.
   Check: review of task 32.2.
-- **POLISH-3:** THE Hexward binary MUST run on Windows, with the Daemon reachable over a named pipe restricted to the current user.
+- **POLISH-3:** The Hexward binary MUST run on Windows, with the Daemon reachable over a named pipe restricted to the current user.
   Check: review of task 32.3.
-- **POLISH-4:** THE Benchmark_Harness MUST run integration tests on Windows in continuous integration.
+- **POLISH-4:** The Benchmark_Harness MUST run integration tests on Windows in continuous integration.
   Check: review of task 32.3.
 
 ## Non-goals
@@ -36,3 +36,4 @@ As a Developer, I want Hexward to feel finished on every platform.
 ## History
 
 - 2026-12-19: first recorded (#214).
+- 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/polish.md).

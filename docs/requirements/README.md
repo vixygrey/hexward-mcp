@@ -10,7 +10,7 @@ Each area names the capabilities it implements (F01 to F37 in the overview) and 
 Milestones M0 to M2 form the Minimum Viable Product (MVP); M3 to M5 complete the Minimum Lovable Product (MLP).
 Where an area spans milestones, individual requirements carry their own milestone tag.
 
-Each requirement is an EARS criterion (`WHEN … THE <Component> MUST …`) with an ID such as `ANCHOR-4`.
+Each requirement is an EARS criterion in sentence case (`When, While, or If …, the <subject> MUST, SHOULD, or MAY …`, or `The <subject> MUST …`) with an ID such as `ANCHOR-4`.
 Its `Check:` names the design property whose test validates it, or, where no property does, the tasks whose review covers it.
 All behavior is intended behavior.
 Latency and size figures are targets recorded by benchmark gates, not acceptance thresholds, unless a requirement says otherwise.
