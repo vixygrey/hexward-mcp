@@ -11,7 +11,7 @@ Milestones M0 to M2 form the Minimum Viable Product (MVP); M3 to M5 complete the
 Where an area spans milestones, individual requirements carry their own milestone tag.
 
 Each requirement is an EARS criterion in sentence case (`When, While, or If …, the <subject> MUST, SHOULD, or MAY …`, or `The <subject> MUST …`) with an ID such as `ANCHOR-4`.
-Its `Check:` names the design property whose test validates it, or, where no property does, the tasks whose review covers it.
+Its `Check:` names the property tests that validate it, as [docs/tasks.md](../tasks.md) plans them, or, where none does, the tasks whose review covers it.
 All behavior is intended behavior.
 Latency and size figures are targets recorded by benchmark gates, not acceptance thresholds, unless a requirement says otherwise.
 User-facing wording follows [docs/experience.md](../experience.md).

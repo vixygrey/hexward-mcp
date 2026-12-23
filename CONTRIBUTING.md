@@ -47,11 +47,11 @@ Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's co
 Continuous integration runs `cargo fmt`, `cargo clippy`, and `cargo test` on Linux, and `cargo xtask check`, which verifies that:
 
 - every capability F01–F37 that is not retired appears in at least one requirement area;
-- every requirement is covered by at least one task, and its `Check:` names the properties that validate it, or the tasks that cite it;
+- every requirement is covered by at least one task, and its `Check:` names the property tests that validate it, or the tasks that cite it;
 - each area's IDs share one prefix and ascend without repeats;
-- every correctness property has exactly one property-test task, with the same title and Validates list as the design;
+- every property test has exactly one task, and every requirement its `_Validates:_` line lists exists;
 - no task group or crate depends on one from a later milestone, and the crates match the design's workspace table;
-- every requirement and property reference, and every relative link and heading anchor, points to something that exists;
+- every requirement reference, and every relative link and heading anchor, points to something that exists;
 - every Markdown file passes the rules in `.markdownlint.jsonc`, checked with rumdl. Install it once with `cargo install rumdl --locked --version 0.4.2`.
 
 Whether a requirement's wording relies on a later milestone's component is checked in review.
@@ -59,5 +59,5 @@ Run `cargo xtask check` before opening a pull request.
 
 ## Tests
 
-Correctness properties in the design are mandatory and implemented with `proptest`.
-A milestone is not complete until all of its properties pass.
+The property tests in [docs/tasks.md](docs/tasks.md) are mandatory and implemented with `proptest`.
+A milestone is not complete until all of its property tests pass.

@@ -9,7 +9,6 @@ Design that isn't built yet opens with `> **Target design, not built:** #N.`, na
 | Design | Status |
 | :--- | :--- |
 | [Architecture](architecture.md) | partly-built |
-| [Correctness Properties](correctness-properties.md) | partly-built |
 | [Daemon, index, and editing components](components.md) | partly-built |
 | [Data models and error handling](data-and-errors.md) | partly-built |
 | [Rules, safety, and insight components](rules-and-safety.md) | planned |

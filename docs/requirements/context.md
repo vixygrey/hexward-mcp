@@ -18,12 +18,12 @@ As a Developer, I want the agent to get the most useful context for a task in on
 
 - **CONTEXT-1:** When the agent calls `context` with a target (symbol, file, or anchor) and a token budget, the Context_Builder MUST return the target's source, outlines of its direct callers and callees, related tests, and recent commits touching it, ranked by relevance.
   Check: review of task 24.1.
-- **CONTEXT-2:** The Context_Builder MUST estimate tokens with the reference tokenizer, return the highest-ranked items that fit within the budget, and label the token count as an estimate.
-  Check: the test for Property 39.
-- **CONTEXT-3:** The Context_Builder MUST report which items were omitted and the budget each would need.
-  Check: the test for Property 39.
+- **CONTEXT-2:** The Context_Builder MUST estimate tokens with the reference tokenizer, return the longest prefix of its ranking whose items' estimated tokens sum to at most the budget, and label the token count as an estimate.
+  Check: the property test `context_fits_its_budget`.
+- **CONTEXT-3:** The Context_Builder MUST report which items were omitted and, for each, the smallest budget at which it would be included.
+  Check: the property test `context_fits_its_budget`.
 - **CONTEXT-4:** The Context_Builder MUST rank deterministically from reference distance, resolution, and recent change history.
-  Check: the test for Property 39.
+  Check: the property test `context_fits_its_budget`.
 - **CONTEXT-5:** The Context_Builder MUST draw recent change history from per-file commit records that the Indexer keeps for the last configured number of commits (default 500), read with `gitoxide` and updated when `HEAD` moves.
   Check: review of task 24.1.
 
@@ -40,3 +40,4 @@ As a Developer, I want the agent to get the most useful context for a task in on
 
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/context.md).
+- 2026-12-22: CONTEXT-2 returns the longest prefix of the ranking that fits, CONTEXT-3 reports the smallest budget that includes each omitted item, and the property Checks name their planned tests, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/context.md).

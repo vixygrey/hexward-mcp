@@ -8,7 +8,8 @@ This plan implements the [requirements](requirements/README.md) following [desig
 Groups 1–9 are M0 Salt, 10–15 are M1 Ward, and 16–19 are M2 Veil; together they are the MVP.
 Groups 20–25 are M3 Augury, 26–28 are M4 Coven, and 29–33 are M5 Bloom; together they complete the MLP.
 
-Every property-test task is mandatory: a milestone checkpoint passes only when all of its properties pass.
+Every property-test task is mandatory: a milestone checkpoint passes only when all of its property tests pass.
+Each names its test, and the requirements on its `_Validates:_` line name that test in their `Check:`.
 Each group lists what it depends on; no task depends on a component from a later milestone.
 A task that builds part of an anchored requirement area (see [docs/requirements/](requirements/README.md#areas)) turns each `Check:` its tests now satisfy into a `Test:` naming the test, in the same pull request.
 
@@ -25,7 +26,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: STORE-1, STORE-2, STORE-3, STORE-4_
   - [x] 1.3 Implement embedded migrations and schema version checks
     - _Requirements: STORE-5, STORE-6, STORE-7_
-  - [ ] 1.4 Property test: **Property 18: Writer order and migration atomicity**
+  - [ ] 1.4 Property test: `writer_order_and_migration_atomicity`
     - _Validates: STORE-2, STORE-5, STORE-6_
 
 - [ ] 2. Protocol, daemon, and sessions (M0)
@@ -36,9 +37,9 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: DAEMON-1, DAEMON-2, DAEMON-3, DAEMON-4, DAEMON-5, DAEMON-7, DAEMON-10, DAEMON-11_
   - [ ] 2.3 Implement the Session_Manager with per-session state and labels
     - _Requirements: DAEMON-6, DAEMON-8, DAEMON-9_
-  - [ ] 2.4 Property test: **Property 19: One daemon per repository**
+  - [ ] 2.4 Property test: `one_daemon_per_repository`
     - _Validates: DAEMON-1, DAEMON-2, DAEMON-3, DAEMON-4_
-  - [ ] 2.5 Property test: **Property 21: Envelopes are always well formed**
+  - [ ] 2.5 Property test: `envelopes_are_always_well_formed`
     - _Validates: MCP-4, MCP-5_
 
 - [ ] 3. Walking, tiers, and the structural index (M0)
@@ -49,11 +50,11 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: SYMBOL-1, SYMBOL-2, SYMBOL-3, SYMBOL-6, SYMBOL-7, SYMBOL-8_
   - [ ] 3.3 Implement re-index by diff with stable keys and rename detection
     - _Requirements: SYMBOL-4, SYMBOL-5_
-  - [ ] 3.4 Property test: **Property 12: Tier classification is total and exclusive**
+  - [ ] 3.4 Property test: `tier_classification_is_total_and_exclusive`
     - _Validates: INDEX-1, INDEX-2, INDEX-3_
-  - [ ] 3.5 Property test: **Property 13: Interrupted indexing converges**
+  - [ ] 3.5 Property test: `interrupted_indexing_converges`
     - _Validates: INDEX-4, INDEX-5_
-  - [ ] 3.6 Property test: **Property 10: Stable keys survive re-indexing**
+  - [ ] 3.6 Property test: `stable_keys_survive_re_indexing`
     - _Validates: SYMBOL-4, SYMBOL-5_
 
 - [ ] 4. Freshness (M0)
@@ -62,8 +63,8 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: FRESH-1, FRESH-2, FRESH-3_
   - [ ] 4.2 Implement verify on read, the pending set with timeout, always-hash paths, and racy-file hashing
     - _Requirements: FRESH-4, FRESH-5, FRESH-6, FRESH-8_
-  - [ ] 4.3 Property test: **Property 9: The index equals a fresh index**
-    - _Validates: INDEX-3, SYMBOL-1, FRESH-1, FRESH-2_
+  - [ ] 4.3 Property test: `the_index_equals_a_fresh_index`
+    - _Validates: INDEX-3, SYMBOL-1, FRESH-1, FRESH-2, FRESH-9_
 
 - [ ] 5. Ledger and read tools (M0)
   - Depends on: 2, 4
@@ -79,25 +80,25 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: REFS-1, REFS-2, REFS-3, REFS-4_
   - [ ] 5.6 Implement `grep` with anchors, limits, and typed pattern errors
     - _Requirements: GREP-1, GREP-2, GREP-3, GREP-4, GREP-5_
-  - [ ] 5.7 Property test: **Property 1: Anchors address duplicate lines exactly**
+  - [ ] 5.7 Property test: `anchors_address_duplicate_lines_exactly`
     - _Validates: ANCHOR-1, ANCHOR-2, ANCHOR-3, ANCHOR-7_
-  - [ ] 5.8 Property test: **Property 14: Outlines reconstruct the file**
+  - [ ] 5.8 Property test: `outlines_reconstruct_the_file`
     - _Validates: MAP-2, MAP-4_
-  - [ ] 5.9 Property test: **Property 15: Grounding never invents names**
+  - [ ] 5.9 Property test: `grounding_never_invents_names`
     - _Validates: GROUND-1, GROUND-2, GROUND-4_
-  - [ ] 5.10 Property test: **Property 16: Reference traversal equals breadth-first search**
+  - [ ] 5.10 Property test: `reference_traversal_equals_breadth_first_search`
     - _Validates: REFS-1, REFS-2, REFS-4_
-  - [ ] 5.11 Property test: **Property 17: Grep equals a reference scan**
+  - [ ] 5.11 Property test: `grep_equals_a_reference_scan`
     - _Validates: GREP-1, GREP-2, GREP-3, LOCAL-2_ (local-only exclusion is added in M2)
-  - [ ] 5.12 Property test: **Property 49: Served hashes are keyed**
+  - [ ] 5.12 Property test: `served_hashes_are_keyed`
     - _Validates: ANCHOR-8_
   - [ ] 5.13 Drop every session's served lines for a file changed outside Hexward, and add the file-changed notice to the next result
     - _Requirements: FRESH-7_
-  - [ ] 5.14 Property test: **Property 11: Queries reflect disk**
+  - [ ] 5.14 Property test: `queries_reflect_disk`
     - _Validates: FRESH-4, FRESH-7, FRESH-8_
-  - [ ] 5.15 Property test: **Property 50: Symbol references round-trip**
+  - [ ] 5.15 Property test: `symbol_references_round_trip`
     - _Validates: SYMBOL-8, GROUND-5_
-  - [ ] 5.16 Property test: **Property 51: Resumed ledgers match disk**
+  - [ ] 5.16 Property test: `resumed_ledgers_match_disk`
     - _Validates: DAEMON-9, ANCHOR-10_
 
 - [ ] 6. Editing and the pipeline skeleton (M0)
@@ -112,19 +113,19 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: ANCHOR-6_
   - [ ] 6.5 Implement symbol-level edits
     - _Requirements: SYMEDIT-1, SYMEDIT-2, SYMEDIT-3_
-  - [ ] 6.6 Property test: **Property 2: Served positions stay true after edits**
+  - [ ] 6.6 Property test: `served_positions_stay_true_after_edits`
     - _Validates: ANCHOR-6, CHANGE-6, PIPE-9_
-  - [ ] 6.7 Property test: **Property 3: Stale edits are rejected or uniquely relocated**
+  - [ ] 6.7 Property test: `stale_edits_are_rejected_or_uniquely_relocated`
     - _Validates: ANCHOR-4, ANCHOR-5, ANCHOR-9_
-  - [ ] 6.8 Property test: **Property 4: Edits match the line model**
-    - _Validates: CHANGE-1, CHANGE-6, SYMEDIT-3_
-  - [ ] 6.9 Property test: **Property 5: Change sets are all or nothing**
+  - [ ] 6.8 Property test: `edits_match_the_line_model`
+    - _Validates: CHANGE-1, CHANGE-6, SYMEDIT-3, CHANGE-8_
+  - [ ] 6.9 Property test: `change_sets_are_all_or_nothing`
     - _Validates: CHANGE-2, PIPE-3, PIPE-4, PIPE-5, PIPE-7, PIPE-8_ (journal entries are asserted from M0 and logbook entries from M2)
-  - [ ] 6.10 Property test: **Property 6: File operations keep the index one to one**
-    - _Validates: CHANGE-3, CHANGE-4, CHANGE-5_
-  - [ ] 6.11 Property test: **Property 7: Symbol edits require a current body**
+  - [ ] 6.10 Property test: `file_operations_keep_the_index_one_to_one`
+    - _Validates: CHANGE-3, CHANGE-4, CHANGE-5, FRESH-9_
+  - [ ] 6.11 Property test: `symbol_edits_require_a_current_body`
     - _Validates: SYMEDIT-1, SYMEDIT-2_
-  - [ ] 6.12 Property test: **Property 8: The pipeline never touches files before apply**
+  - [ ] 6.12 Property test: `the_pipeline_never_touches_files_before_apply`
     - _Validates: PIPE-1, PIPE-2, PIPE-3, PIPE-6_
   - [ ] 6.13 Implement the apply journal and crash recovery on daemon start
     - _Requirements: PIPE-7, PIPE-8_
@@ -139,9 +140,9 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: MCP-7_
   - [ ] 7.3 Implement the library facade in client and embedded modes
     - _Requirements: LIB-1, LIB-2, LIB-3, LIB-4_
-  - [ ] 7.4 Property test: **Property 22: Model-facing text has no decoration**
+  - [ ] 7.4 Property test: `model_facing_text_has_no_decoration`
     - _Validates: MCP-7_
-  - [ ] 7.5 Property test: **Property 25: Library modes agree**
+  - [ ] 7.5 Property test: `library_modes_agree`
     - _Validates: LIB-1, LIB-4_
 
 - [ ] 8. Configuration, voice, onboarding, and health (M0)
@@ -159,11 +160,11 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: ONBOARD-3_
   - [ ] 8.6 Implement `hexward doctor` and `--fix`
     - _Requirements: ONBOARD-4, ONBOARD-5_
-  - [ ] 8.7 Property test: **Property 20: Configuration precedence per key**
+  - [ ] 8.7 Property test: `configuration_precedence_per_key`
     - _Validates: CONFIG-1, CONFIG-2, CONFIG-3, CONFIG-4, PACK-1, PACK-5_ (pack layers are generated as empty until M5)
-  - [ ] 8.8 Property test: **Property 23: Voices carry the same facts**
+  - [ ] 8.8 Property test: `voices_carry_the_same_facts`
     - _Validates: VOICE-1, VOICE-2, VOICE-3, VOICE-11_
-  - [ ] 8.9 Property test: **Property 24: Terminal capabilities are respected**
+  - [ ] 8.9 Property test: `terminal_capabilities_are_respected`
     - _Validates: VOICE-4, VOICE-5, VOICE-6_
 
 - [ ] 9. Benchmark harness and M0 gate (M0)
@@ -186,7 +187,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: RULES-1, RULES-2, RULES-3, RULES-4_
   - [ ] 10.2 Add the rules gate to the Pipeline, `hexward rules check`, and the example rule written by `hexward init`
     - _Requirements: ONBOARD-1, RULES-5, RULES-6, RULES-7_
-  - [ ] 10.3 Property test: **Property 26: Rules equal a reference matcher and block before apply**
+  - [ ] 10.3 Property test: `rules_equal_a_reference_matcher_and_block_before_apply`
     - _Validates: RULES-2, RULES-3, RULES-5, RULES-6_
   - [ ] 10.4 Add protected paths to the Pipeline: approval for configuration and host files, rejection for `.hexward/` and `.git/`
     - _Requirements: RULES-8, RULES-9_
@@ -197,15 +198,15 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: VERIFY-1, VERIFY-2, VERIFY-3, VERIFY-4, VERIFY-6, VERIFY-8, VERIFY-11_
   - [ ] 11.2 Add the `verify` tool with `change` and `full` scopes
     - _Requirements: MCP-2, VERIFY-5, VERIFY-7_
-  - [ ] 11.3 Property test: **Property 27: Verification outcomes follow mode and scope**
-    - _Validates: VERIFY-2, VERIFY-3, VERIFY-4, VERIFY-6, VERIFY-11_
+  - [ ] 11.3 Property test: `verification_outcomes_follow_mode_and_scope`
+    - _Validates: VERIFY-2, VERIFY-3, VERIFY-4, VERIFY-6, VERIFY-7, VERIFY-11_
   - [ ] 11.4 Implement `hexward trust`, trust checks before running declared commands, and trust recorded by `hexward init`
     - _Requirements: ONBOARD-6, VERIFY-9, VERIFY-10_
-  - [ ] 11.5 Property test: **Property 48: Untrusted configuration neither runs commands nor loosens safety**
+  - [ ] 11.5 Property test: `untrusted_configuration_neither_runs_commands_nor_loosens_safety`
     - _Validates: CONFIG-6, VERIFY-9, VERIFY-10_
   - [ ] 11.6 Implement pre-apply checks: `[[pre_apply]]` declarations, the `PreApply` gate between rules and approval, the input with resolved paths on standard input, fail-closed rejection with trimmed output, and the published input schema
     - _Requirements: PIPE-1, VERIFY-12, VERIFY-13, VERIFY-14, VERIFY-15_
-  - [ ] 11.7 Property test: **Property 53: Pre-apply checks see every path and refuse before apply**
+  - [ ] 11.7 Property test: `pre_apply_checks_see_every_path_and_refuse_before_apply`
     - _Validates: PIPE-3, VERIFY-13, VERIFY-14_
 
 - [ ] 12. Undo (M1)
@@ -216,7 +217,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: UNDO-3, UNDO-4_
   - [ ] 12.3 Add the `undo` tool and `hexward undo`, applied through the Pipeline's gates
     - _Requirements: MCP-2, UNDO-8_
-  - [ ] 12.4 Property test: **Property 28: Undo is exact and never clobbers**
+  - [ ] 12.4 Property test: `undo_is_exact_and_never_clobbers`
     - _Validates: UNDO-1, UNDO-2, UNDO-3, UNDO-4, UNDO-6, UNDO-8_
 
 - [ ] 13. Approvals (M1)
@@ -225,11 +226,11 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: APPROVE-1, APPROVE-2, APPROVE-3, APPROVE-4_
   - [ ] 13.2 Implement the unattended policy, pre-authorized classes, and approval expiry
     - _Requirements: APPROVE-5, APPROVE-6, APPROVE-10_
-  - [ ] 13.3 Property test: **Property 30: Approval-required changes never apply unapproved**
-    - _Validates: APPROVE-3, APPROVE-4, APPROVE-5, APPROVE-6, APPROVE-7, APPROVE-10_ (logging is asserted against the in-memory event stream until the logbook lands in M2)
+  - [ ] 13.3 Property test: `approval_required_changes_never_apply_unapproved`
+    - _Validates: APPROVE-3, APPROVE-4, APPROVE-5, APPROVE-6, APPROVE-7, APPROVE-10, APPROVE-11_ (logging is asserted against the in-memory event stream until the logbook lands in M2)
   - [ ] 13.4 Implement confirmation codes and the developer decision channel for approvals and undo conflicts
     - _Requirements: UNDO-7, APPROVE-8, APPROVE-9_
-  - [ ] 13.5 Property test: **Property 46: Developer decisions need a developer channel**
+  - [ ] 13.5 Property test: `developer_decisions_need_a_developer_channel`
     - _Validates: UNDO-7, APPROVE-8, APPROVE-9_
 
 - [ ] 14. Host hooks (M1)
@@ -238,13 +239,13 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: HOOK-1, HOOK-2, HOOK-3, HOOK-4, HOOK-7, HOOK-12, HOOK-13, HOOK-14_
   - [ ] 14.2 Implement `hexward init --host` with install plans and diffs, coexistence with other tools' hooks, host tiers and hook order in docs and `hexward doctor`, and hook, rule, and undo point status in `hexward status` and `hexward doctor`
     - _Requirements: ONBOARD-3, ONBOARD-4, HOOK-5, HOOK-6, HOOK-8, HOOK-9, HOOK-10_
-  - [ ] 14.3 Property test: **Property 29: Hook decisions equal policy**
+  - [ ] 14.3 Property test: `hook_decisions_equal_policy`
     - _Validates: HOOK-1, HOOK-2, HOOK-3, HOOK-4, HOOK-12, LOCAL-4, LOCAL-6_ (local-only cases are added in M2)
-  - [ ] 14.4 Property test: **Property 45: Host installs preserve other tools' hooks**
-    - _Validates: HOOK-8_
+  - [ ] 14.4 Property test: `host_installs_preserve_other_tools_hooks`
+    - _Validates: HOOK-8, HOOK-15_
   - [ ] 14.5 Deny native writes to protected paths
     - _Requirements: HOOK-11_
-  - [ ] 14.6 Property test: **Property 47: Protected paths change only with approval**
+  - [ ] 14.6 Property test: `protected_paths_change_only_with_approval`
     - _Validates: RULES-8, RULES-9, HOOK-11_
 
 - [ ] 15. M1 gate and checkpoint (M1)
@@ -261,9 +262,9 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: SECRET-1, SECRET-2, SECRET-3, SECRET-6_
   - [ ] 16.2 Add tokenization to the response path and detokenization and unknown-token rejection to the Pipeline; hash original lines in the Ledger
     - _Requirements: SECRET-4, SECRET-5, SECRET-7_
-  - [ ] 16.3 Property test: **Property 31: Tokenization round trips**
+  - [ ] 16.3 Property test: `tokenization_round_trips`
     - _Validates: SECRET-1, SECRET-2, SECRET-4, SECRET-7, SECRET-8, SECRET-9_
-  - [ ] 16.4 Property test: **Property 32: Unknown tokens are rejected**
+  - [ ] 16.4 Property test: `unknown_tokens_are_rejected`
     - _Validates: SECRET-5, SECRET-10_
   - [ ] 16.5 Implement vault tags with resume-window retention, literal token escaping, and per-line tokenization of multi-line secrets
     - _Requirements: SECRET-8, SECRET-9, SECRET-10_
@@ -274,7 +275,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: LOCAL-1, LOCAL-2, LOCAL-3, LOCAL-5_
   - [ ] 17.2 Extend the hook adapter to deny native reads of local-only files, also from configuration alone when the daemon is unreachable
     - _Requirements: LOCAL-4, LOCAL-6_
-  - [ ] 17.3 Property test: **Property 33: Local-only files are never served**
+  - [ ] 17.3 Property test: `local_only_files_are_never_served`
     - _Validates: LOCAL-1, LOCAL-3, LOCAL-5_
 
 - [ ] 18. Logbook and evidence export (M2)
@@ -283,11 +284,11 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: CONFIG-7, PIPE-4, APPROVE-7, LOG-1, LOG-2, LOG-3_
   - [ ] 18.2 Implement `hexward logbook`, filters, export, and `verify`
     - _Requirements: LOG-4, LOG-5_
-  - [ ] 18.3 Property test: **Property 34: The logbook is complete and tamper-evident**
+  - [ ] 18.3 Property test: `the_logbook_is_complete_and_tamper_evident`
     - _Validates: LOG-1, LOG-2, LOG-3, LOG-4, LOG-7, LOG-8_
   - [ ] 18.4 Implement `hexward evidence export` with the versioned record schema, starting points, and `--follow`
     - _Requirements: EVIDENCE-1, EVIDENCE-2, EVIDENCE-3, EVIDENCE-4, EVIDENCE-5, EVIDENCE-6_
-  - [ ] 18.5 Property test: **Property 44: The evidence export is a faithful projection**
+  - [ ] 18.5 Property test: `the_evidence_export_is_a_faithful_projection`
     - _Validates: EVIDENCE-1, EVIDENCE-2, EVIDENCE-4, EVIDENCE-5_
   - [ ] 18.6 Keep the logbook in its own store, record chain heads outside the repository, and add `hexward logbook anchor` and head checks in `verify`
     - _Requirements: LOG-4, LOG-6, LOG-7, LOG-8_
@@ -305,7 +306,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - Depends on: 10, 16
   - [ ] 20.1 Implement `apply_pattern` preview and apply through the Pipeline with the file-count approval threshold
     - _Requirements: MCP-2, CODEMOD-1, CODEMOD-2, CODEMOD-3, CODEMOD-4, CODEMOD-5_
-  - [ ] 20.2 Property test: **Property 35: Codemod preview equals apply**
+  - [ ] 20.2 Property test: `codemod_preview_equals_apply`
     - _Validates: CODEMOD-1, CODEMOD-2, CODEMOD-3, CODEMOD-4_
 
 - [ ] 21. Impact and affected tests (M3)
@@ -314,28 +315,28 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: MCP-2, IMPACT-1, IMPACT-2, IMPACT-3_
   - [ ] 21.2 Implement affected-test selection templates in the Verifier
     - _Requirements: IMPACT-4, IMPACT-5_
-  - [ ] 21.3 Property test: **Property 36: Impact equals reference reachability**
+  - [ ] 21.3 Property test: `impact_equals_reference_reachability`
     - _Validates: IMPACT-1, IMPACT-3_
 
 - [ ] 22. Change review (M3)
   - Depends on: 12, 18, 21
   - [ ] 22.1 Implement the Reviewer and its JSON, approval card, and Markdown renderings; add `review` to edit results and approval cards
     - _Requirements: MCP-2, APPROVE-2, REVIEW-1, REVIEW-2, REVIEW-3, REVIEW-4_
-  - [ ] 22.2 Property test: **Property 37: Reviews are deterministic**
+  - [ ] 22.2 Property test: `reviews_are_deterministic`
     - _Validates: REVIEW-1, REVIEW-2_
 
 - [ ] 23. Edit-ready diagnostics (M3)
   - Depends on: 11
   - [ ] 23.1 Implement parsers for cargo JSON, `tsc`, ESLint JSON, `pytest`, Go, and the generic form, with symbol and anchor mapping
     - _Requirements: DIAG-1, DIAG-2, DIAG-3, DIAG-4_
-  - [ ] 23.2 Property test: **Property 38: Diagnostics map to real anchors**
+  - [ ] 23.2 Property test: `diagnostics_map_to_real_anchors`
     - _Validates: DIAG-1, DIAG-2_
 
 - [ ] 24. Budgeted context (M3)
   - Depends on: 5, 21
   - [ ] 24.1 Implement the Context_Builder with deterministic ranking, reference-tokenizer budgeting, and the omitted list
     - _Requirements: MCP-2, CONTEXT-1, CONTEXT-2, CONTEXT-3, CONTEXT-4, CONTEXT-5_
-  - [ ] 24.2 Property test: **Property 39: Context fits its budget**
+  - [ ] 24.2 Property test: `context_fits_its_budget`
     - _Validates: CONTEXT-2, CONTEXT-3, CONTEXT-4_
 
 - [ ] 25. M3 gate and checkpoint (M3)
@@ -352,7 +353,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: MCP-2, LEASE-1, LEASE-2, LEASE-5, LEASE-6_
   - [ ] 26.2 Add the lease gate to the Pipeline with advisory and enforced modes
     - _Requirements: LEASE-3, LEASE-4_
-  - [ ] 26.3 Property test: **Property 40: Leases never conflict in enforced mode**
+  - [ ] 26.3 Property test: `leases_never_conflict_in_enforced_mode`
     - _Validates: LEASE-1, LEASE-2, LEASE-3, LEASE-6_
 
 - [ ] 27. Watch (M4)
@@ -363,8 +364,8 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
     - _Requirements: WATCH-2, WATCH-3_
   - [ ] 27.3 Implement plain streaming mode
     - _Requirements: WATCH-4_
-  - [ ] 27.4 Property test: **Property 41: Watch state is a pure fold**
-    - _Validates: WATCH-1_
+  - [ ] 27.4 Property test: `watch_state_is_a_pure_fold`
+    - _Validates: WATCH-1, WATCH-6, WATCH-7_
 
 - [ ] 28. M4 gate and checkpoint (M4)
   - Depends on: 26, 27
@@ -389,9 +390,9 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - Depends on: 18
   - [ ] 31.1 Implement session recaps with tarot cards and their closing lines, `hexward recap`, and `hexward stats`, all derived from the logbook
     - _Requirements: STATS-1, STATS-2, STATS-3, STATS-4, STATS-5, STATS-6_
-  - [ ] 31.2 Property test: **Property 43: Stats agree with the logbook**
+  - [ ] 31.2 Property test: `stats_agree_with_the_logbook`
     - _Validates: STATS-1, STATS-2, STATS-5_
-  - [ ] 31.3 Property test: **Property 52: Every reading draws exactly one card**
+  - [ ] 31.3 Property test: `every_reading_draws_exactly_one_card`
     - _Validates: STATS-6_
 
 - [ ] 32. Polish and Windows (M5)

@@ -17,15 +17,15 @@ As a Developer, I want invented names caught, so that the agent stops referring 
 ## Requirements
 
 - **GROUND-1:** When the agent calls `find_symbol` with a name present in the index, the Grounding_Service MUST return each match's key, kind, location, and signature.
-  Check: the test for Property 15.
+  Check: the property test `grounding_never_invents_names`.
 - **GROUND-2:** When the name is not present, the Grounding_Service MUST report that it is not in the index and return up to five closest existing names, ranked exact, case-insensitive, then by edit distance.
-  Check: the test for Property 15.
+  Check: the property test `grounding_never_invents_names`.
 - **GROUND-3:** If content-tier files exist that could contain the name, the Grounding_Service MUST include a hint to use `grep` instead of asserting the symbol does not exist.
   Check: review of task 5.4.
 - **GROUND-4:** The Grounding_Service MUST return suggestions drawn only from existing symbols.
-  Check: the test for Property 15.
+  Check: the property test `grounding_never_invents_names`.
 - **GROUND-5:** When a tool receives a symbol reference without its path, or only a name, the Grounding_Service MUST resolve it if exactly one symbol matches, and otherwise return a typed error listing every candidate's full reference.
-  Check: the test for Property 50.
+  Check: the property test `symbol_references_round_trip`.
 
 ## Non-goals
 
@@ -40,3 +40,4 @@ As a Developer, I want invented names caught, so that the agent stops referring 
 
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, and GROUND-3 opens in the EARS form, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/symbol-grounding.md).
+- 2026-12-22: the property Checks name their planned property tests instead of design property numbers, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/symbol-grounding.md).
