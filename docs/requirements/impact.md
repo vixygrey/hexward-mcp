@@ -17,11 +17,11 @@ As a Developer, I want to know what a change touches and to run only the tests t
 ## Requirements
 
 - **IMPACT-1:** When the agent calls `impact` with a change set or a list of symbols, the Impact_Analyzer MUST return the changed symbols, their callers to a configured depth with resolution labels, exported symbols whose signatures change, and affected tests.
-  Check: the test for Property 36.
+  Check: the property test `impact_equals_reference_reachability`.
 - **IMPACT-2:** The Impact_Analyzer MUST identify tests by configured test path patterns and test attributes recognized by the grammar.
   Check: review of task 21.1.
 - **IMPACT-3:** The Impact_Analyzer MUST treat a test as affected when it reaches a changed symbol through references of any resolution, when its file matches a configured naming convention for a changed file, or when imported coverage data maps it to a changed file.
-  Check: the test for Property 36.
+  Check: the property test `impact_equals_reference_reachability`.
 - **IMPACT-4:** If the project declares a test selection template, the Verifier MUST run only affected tests for change-scoped verification, and the full suite for full-scope verification.
   Check: review of task 21.2.
 - **IMPACT-5:** If no test selection template is declared, the Verifier MUST run the full declared command.
@@ -39,3 +39,4 @@ As a Developer, I want to know what a change touches and to run only the tests t
 
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, and IMPACT-4 opens in the EARS form, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/impact.md).
+- 2026-12-22: the property Checks name their planned property tests instead of design property numbers, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/impact.md).

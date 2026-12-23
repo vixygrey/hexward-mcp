@@ -17,13 +17,13 @@ As a Developer, I want my agent's built-in tools held to the same rules, so that
 ## Requirements
 
 - **HOOK-1:** When the host calls `hexward hook --host <name>`, the Hook_Adapter MUST parse the host's event, obtain a decision from the Daemon, and reply in the host's format with allow, deny with a message, or ask ([native-writes](../decisions/native-writes.md)).
-  Check: the test for Property 29.
+  Check: the property test `hook_decisions_equal_policy`.
 - **HOOK-2:** When a native tool would write (edit, create, delete, or move) any path inside the repository other than an opaque file and `hooks.native_edits` is `deny` (the default), the Hook_Adapter MUST deny it with a message pointing to the Hexward `edit` tool.
-  Check: the test for Property 29.
+  Check: the property test `hook_decisions_equal_policy`.
 - **HOOK-3:** When a native tool would run a shell command, the Hook_Adapter MUST evaluate command rules and return their decision.
-  Check: the test for Property 29.
+  Check: the property test `hook_decisions_equal_policy`.
 - **HOOK-4:** If the Daemon cannot be reached within the hook timeout, the Hook_Adapter MUST decide from configuration files alone: deny writes to protected paths, apply the configured fallback to other writes (`deny` by default), allow other reads, and log the event.
-  Check: the test for Property 29.
+  Check: the property test `hook_decisions_equal_policy`.
 - **HOOK-5:** When the Developer runs `hexward init --host <name>`, the Onboarding MUST write that host's hook and permission configuration and show a diff of any file it changes.
   Check: review of task 14.2.
 - **HOOK-6:** The Hexward documentation and `hexward doctor` MUST report each supported host's tier: full, partial, or advisory.
@@ -31,19 +31,21 @@ As a Developer, I want my agent's built-in tools held to the same rules, so that
 - **HOOK-7:** The Hook_Adapter MUST support Claude Code at full tier in M1.
   Check: review of task 14.1.
 - **HOOK-8:** When `hexward init --host <name>` writes hook configuration that already contains other tools' hook entries, the Onboarding MUST keep those entries byte-for-byte, add Hexward's entries ahead of them for the same events, and show the resulting order ([malefica-boundary](../decisions/malefica-boundary.md)).
-  Check: the test for Property 45.
+  Check: the property test `host_installs_preserve_other_tools_hooks`.
 - **HOOK-9:** The Hook_Adapter MUST return only its own decision and MUST NOT read or override other tools' hook decisions.
   Check: review of task 14.2.
 - **HOOK-10:** When `hexward doctor` runs, the Doctor MUST list other tools' hook entries for each configured host and report whether Hexward's entries come first.
   Check: review of task 14.2.
 - **HOOK-11:** When a native tool would write a protected path (RULES-8 and RULES-9), the Hook_Adapter MUST deny it.
-  Check: the test for Property 47.
+  Check: the property test `protected_paths_change_only_with_approval`.
 - **HOOK-12:** When a native tool would write an opaque file, the Hook_Adapter MUST allow it unless a path rule or protected path forbids it.
-  Check: the test for Property 29.
+  Check: the property test `hook_decisions_equal_policy`.
 - **HOOK-13:** When a hook call starts the Daemon, the Daemon MUST answer hook decisions once configuration is loaded, without waiting for the startup scan.
   Check: review of task 14.1.
 - **HOOK-14:** The Hook_Adapter MUST make decisions that do not depend on which Hexward session, if any, the host's session belongs to, and MUST record the host's session identifier with each decision when the payload carries one.
   Check: review of task 14.1.
+- **HOOK-15:** When `hexward init --host <name>` runs again with the same Hexward version on hook configuration it wrote and that has not changed since, the Onboarding MUST leave the file byte-for-byte unchanged ([malefica-boundary](../decisions/malefica-boundary.md)).
+  Check: the property test `host_installs_preserve_other_tools_hooks`.
 
 ## Non-goals
 
@@ -60,3 +62,4 @@ As a Developer, I want my agent's built-in tools held to the same rules, so that
 
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/hooks.md).
+- 2026-12-22: HOOK-15 makes reinstalling a host leave its file unchanged, and the property Checks name their planned tests, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/hooks.md).

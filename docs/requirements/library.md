@@ -17,13 +17,13 @@ As a Rust developer building my own agent, I want the same guarantees as a libra
 ## Requirements
 
 - **LIB-1:** The Library MUST expose every tool operation as a typed async Rust API.
-  Check: the test for Property 25.
+  Check: the property test `library_modes_agree`.
 - **LIB-2:** The Library MUST offer client mode, which connects to the Daemon, and embedded mode, which runs the engine in-process and takes the repository lock.
   Check: review of task 7.3.
 - **LIB-3:** If embedded mode starts while a Daemon holds the lock, the Library MUST fail with a typed error suggesting client mode.
   Check: review of task 7.3.
 - **LIB-4:** The Library MUST return the same results in both modes.
-  Check: the test for Property 25.
+  Check: the property test `library_modes_agree`.
 
 ## Non-goals
 
@@ -38,3 +38,4 @@ As a Rust developer building my own agent, I want the same guarantees as a libra
 
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/library.md).
+- 2026-12-22: the property Checks name their planned property tests instead of design property numbers, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/library.md).

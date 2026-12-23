@@ -2,9 +2,9 @@
 //!
 //! Enforces the invariants listed in AGENTS.md that can be checked mechanically:
 //! every capability is named by a requirement area, every requirement is covered by a
-//! task and names the check that shows it, every property is identical in the design
-//! and the tasks, every reference points to something that exists, and no task group
-//! depends on a later milestone.
+//! task and names the check that shows it, every property test has one task and is
+//! named by exactly the requirements it validates, every reference points to something
+//! that exists, and no task group depends on a later milestone.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -13,8 +13,6 @@ use crate::error::{XtaskError, pattern, read};
 use crate::finding::{Check, Finding};
 
 const REQUIREMENTS: &str = "docs/requirements";
-/// The design file that defines the correctness properties.
-const DESIGN: &str = "docs/design/correctness-properties.md";
 /// The design files; each is checked for references.
 const DESIGN_DIR: &str = "docs/design";
 const TASKS: &str = "docs/tasks.md";
@@ -48,14 +46,13 @@ pub fn check(root: &Path) -> Result<Vec<Finding>, XtaskError> {
         let entry = entry.map_err(unreadable_design)?;
         let name = entry.file_name().to_string_lossy().into_owned();
         let path = format!("{DESIGN_DIR}/{name}");
-        if name.ends_with(".md") && name != "README.md" && path != DESIGN {
+        if name.ends_with(".md") && name != "README.md" {
             designs.push((path, read(&entry.path())?));
         }
     }
     designs.sort();
     let docs = Documents {
         areas,
-        design: read(&root.join(DESIGN))?,
         designs,
         tasks: read(&root.join(TASKS))?,
         overview: read(&root.join(OVERVIEW))?,
@@ -67,9 +64,7 @@ pub fn check(root: &Path) -> Result<Vec<Finding>, XtaskError> {
 pub struct Documents {
     /// Each requirement area's path, from the repository root, and its text.
     pub areas: Vec<(String, String)>,
-    /// The design file that defines the correctness properties.
-    pub design: String,
-    /// Every other design file's path, from the repository root, and its text.
+    /// Every design file's path, from the repository root, and its text.
     pub designs: Vec<(String, String)>,
     pub tasks: String,
     pub overview: String,
@@ -101,10 +96,9 @@ impl Requirement {
     }
 }
 
-/// A correctness property as written in one document.
+/// A property-test task: the requirements it validates, and its line in the tasks.
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct Property {
-    title: String,
+struct PropertyTest {
     validates: Vec<String>,
     line: usize,
 }
@@ -134,8 +128,7 @@ pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
         .map(|(path, text)| parse_area(path, text))
         .collect::<Result<Vec<_>, _>>()?;
     let capabilities = parse_capabilities(&docs.overview)?;
-    let design_properties = parse_design_properties(&docs.design)?;
-    let task_properties = parse_task_properties(&docs.tasks)?;
+    let property_tests = parse_property_tests(&docs.tasks)?;
     let task_refs = parse_task_references(&docs.tasks)?;
     let groups = parse_groups(&docs.tasks)?;
 
@@ -143,8 +136,8 @@ pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
     let ids = check_ids(&areas, &mut findings);
     check_capabilities(&areas, &capabilities, &mut findings);
     check_coverage(&areas, &ids, &task_refs, &mut findings);
-    check_properties(&design_properties, &task_properties, &ids, &mut findings);
-    check_requirement_checks(&areas, &design_properties, &task_refs, &mut findings)?;
+    check_property_tests(&property_tests, &ids, &mut findings);
+    check_requirement_checks(&areas, &property_tests, &task_refs, &mut findings)?;
     let prefixes: BTreeSet<&str> = areas
         .iter()
         .flat_map(|a| a.requirements.iter().map(|r| r.prefix.as_str()))
@@ -154,7 +147,6 @@ pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
         .iter()
         .map(|(path, text)| (path.as_str(), text.as_str()))
         .collect();
-    documents.push((DESIGN, &docs.design));
     documents.extend(
         docs.designs
             .iter()
@@ -162,14 +154,7 @@ pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
     );
     documents.push((TASKS, &docs.tasks));
     for (path, text) in documents {
-        check_prose_references(
-            path,
-            text,
-            &prefixes,
-            &ids,
-            &design_properties,
-            &mut findings,
-        )?;
+        check_prose_references(path, text, &prefixes, &ids, &mut findings)?;
     }
     check_groups(&groups, &mut findings);
     Ok(findings)
@@ -235,45 +220,13 @@ fn ids_in(text: &str) -> Result<Vec<String>, XtaskError> {
     Ok(id.find_iter(text).map(|m| m.as_str().to_string()).collect())
 }
 
-fn parse_design_properties(text: &str) -> Result<BTreeMap<u32, Property>, XtaskError> {
-    let heading = pattern(r"^#{2,3} Property (\d+): (.*)$")?;
-    let validates = pattern(r"^\*\*Validates:\*\* (.*)$")?;
-    let mut properties = BTreeMap::new();
-    let mut current: Option<(u32, Property)> = None;
-    for (index, line) in text.lines().enumerate() {
-        if let Some(caps) = heading.captures(line) {
-            if let Some((n, p)) = current.take() {
-                properties.insert(n, p);
-            }
-            current = Some((
-                number(&caps[1]),
-                Property {
-                    title: caps[2].trim().to_string(),
-                    validates: Vec::new(),
-                    line: index + 1,
-                },
-            ));
-        } else if line.starts_with("## ") || line.starts_with("### ") {
-            if let Some((n, p)) = current.take() {
-                properties.insert(n, p);
-            }
-        } else if let (Some((_, property)), Some(caps)) =
-            (current.as_mut(), validates.captures(line))
-        {
-            property.validates = ids_in(&caps[1])?;
-        }
-    }
-    if let Some((n, p)) = current.take() {
-        properties.insert(n, p);
-    }
-    Ok(properties)
-}
-
-fn parse_task_properties(text: &str) -> Result<BTreeMap<u32, Vec<Property>>, XtaskError> {
-    let task = pattern(r"\*\*Property (\d+): (.*?)\*\*")?;
+/// Each property-test task, `Property test: \`name\``, by test name, with the
+/// `_Validates:_` line that follows it.
+fn parse_property_tests(text: &str) -> Result<BTreeMap<String, Vec<PropertyTest>>, XtaskError> {
+    let task = pattern(r"Property test: `([a-z0-9_]+)`")?;
     let validates = pattern(r"^\s*- _Validates: ([^_]*)_")?;
     let lines: Vec<&str> = text.lines().collect();
-    let mut properties: BTreeMap<u32, Vec<Property>> = BTreeMap::new();
+    let mut tests: BTreeMap<String, Vec<PropertyTest>> = BTreeMap::new();
     for (index, line) in lines.iter().enumerate() {
         let Some(caps) = task.captures(line) else {
             continue;
@@ -285,16 +238,15 @@ fn parse_task_properties(text: &str) -> Result<BTreeMap<u32, Vec<Property>>, Xta
             Some(v) => ids_in(&v[1])?,
             None => Vec::new(),
         };
-        properties
-            .entry(number(&caps[1]))
+        tests
+            .entry(caps[1].to_string())
             .or_default()
-            .push(Property {
-                title: caps[2].trim().to_string(),
+            .push(PropertyTest {
                 validates: listed,
                 line: index + 1,
             });
     }
-    Ok(properties)
+    Ok(tests)
 }
 
 /// Every requirement ID a task cites, with the leaf task that cites it and the line.
@@ -516,99 +468,53 @@ fn check_coverage(
     }
 }
 
-fn check_properties(
-    design: &BTreeMap<u32, Property>,
-    tasks: &BTreeMap<u32, Vec<Property>>,
+fn check_property_tests(
+    tests: &BTreeMap<String, Vec<PropertyTest>>,
     ids: &BTreeSet<String>,
     findings: &mut Vec<Finding>,
 ) {
-    for (n, property) in design {
-        let retired = property.title == "Retired";
-        let in_tasks = tasks.get(n);
-        let location = format!("{DESIGN}:{}", property.line);
-        match (retired, in_tasks) {
-            (true, None) => continue,
-            (true, Some(_)) => findings.push(Finding::new(
-                Check::Specs,
-                location,
-                format!("Property {n} is retired in the design but still has a task"),
-                "remove the property task, or restore the property in the design",
-            )),
-            (false, None) => findings.push(Finding::new(
-                Check::Specs,
-                location,
-                format!("Property {n} has no property-test task"),
-                format!(
-                    "add a task `Property test: **Property {n}: {}**` in {TASKS}",
-                    property.title
-                ),
-            )),
-            (false, Some(entries)) => {
-                if entries.len() > 1 {
-                    findings.push(Finding::new(
-                        Check::Specs,
-                        format!("{TASKS}:{}", entries[1].line),
-                        format!("Property {n} has {} property-test tasks", entries.len()),
-                        "keep exactly one property-test task per property",
-                    ));
-                }
-                for entry in entries {
-                    if entry.title != property.title || entry.validates != property.validates {
-                        findings.push(Finding::new(
-                            Check::Specs,
-                            format!("{TASKS}:{}", entry.line),
-                            format!(
-                                "Property {n} differs from the design: task has \"{}\" validating {:?}, design has \"{}\" validating {:?}",
-                                entry.title, entry.validates, property.title, property.validates
-                            ),
-                            "make the title and Validates list identical in the design and the tasks",
-                        ));
-                    }
-                }
-            }
-        }
-        if !retired && property.validates.is_empty() {
+    for (name, entries) in tests {
+        if entries.len() > 1 {
             findings.push(Finding::new(
                 Check::Specs,
-                format!("{DESIGN}:{}", property.line),
-                format!("Property {n} has no **Validates:** line"),
-                "list the requirements the property validates",
+                format!("{TASKS}:{}", entries[1].line),
+                format!("property test {name} has {} tasks", entries.len()),
+                "keep exactly one task per property test",
             ));
         }
-        for id in &property.validates {
-            if !ids.contains(id) {
+        for entry in entries {
+            let location = format!("{TASKS}:{}", entry.line);
+            if entry.validates.is_empty() {
                 findings.push(Finding::new(
                     Check::Specs,
-                    format!("{DESIGN}:{}", property.line),
-                    format!("Property {n} validates {id}, which does not exist"),
-                    "validate an existing requirement",
+                    location.clone(),
+                    format!("property test {name} has no _Validates:_ line"),
+                    "list the requirements the property test validates on the next line",
                 ));
             }
-        }
-    }
-    for (n, entries) in tasks {
-        if !design.contains_key(n) {
-            for entry in entries {
-                findings.push(Finding::new(
-                    Check::Specs,
-                    format!("{TASKS}:{}", entry.line),
-                    format!("task tests Property {n}, which the design does not define"),
-                    format!("add Property {n} to {DESIGN} or fix the number"),
-                ));
+            for id in &entry.validates {
+                if !ids.contains(id) {
+                    findings.push(Finding::new(
+                        Check::Specs,
+                        location.clone(),
+                        format!("property test {name} validates {id}, which does not exist"),
+                        "validate an existing requirement",
+                    ));
+                }
             }
         }
     }
 }
 
-/// Each `Check:` names every property that validates its requirement, or, when none does,
-/// tasks that cite it.
+/// Each `Check:` names every property test that validates its requirement, or, when none
+/// does, tasks that cite it.
 fn check_requirement_checks(
     areas: &[Area],
-    design: &BTreeMap<u32, Property>,
+    tests: &BTreeMap<String, Vec<PropertyTest>>,
     task_refs: &[TaskReference],
     findings: &mut Vec<Finding>,
 ) -> Result<(), XtaskError> {
-    let property_list = pattern(r"Propert(?:y|ies)\s+(\d+(?:(?:,\s*(?:and\s+)?|\s+and\s+)\d+)*)")?;
+    let test_name = pattern(r"`([a-z0-9_]+)`")?;
     let task_list = pattern(r"\btasks?\s+(\d+\.\d+(?:(?:,\s*(?:and\s+)?|\s+and\s+)\d+\.\d+)*)")?;
     let digits = pattern(r"\d+(?:\.\d+)?")?;
     for area in areas {
@@ -618,14 +524,9 @@ fn check_requirement_checks(
             };
             let id = requirement.id();
             let location = format!("{}:{line}", area.path);
-            let named_properties: BTreeSet<u32> = property_list
+            let named_tests: BTreeSet<&str> = test_name
                 .captures_iter(text)
-                .flat_map(|caps| {
-                    digits
-                        .find_iter(caps.get(1).map_or("", |m| m.as_str()))
-                        .map(|m| number(m.as_str()))
-                        .collect::<Vec<_>>()
-                })
+                .filter_map(|caps| caps.get(1).map(|m| m.as_str()))
                 .collect();
             let named_tasks: BTreeSet<String> = task_list
                 .captures_iter(text)
@@ -636,32 +537,32 @@ fn check_requirement_checks(
                         .collect::<Vec<_>>()
                 })
                 .collect();
-            let validating: BTreeSet<u32> = design
+            let validating: BTreeSet<&str> = tests
                 .iter()
-                .filter(|(_, p)| p.title != "Retired" && p.validates.contains(&id))
-                .map(|(n, _)| *n)
+                .filter(|(_, entries)| entries.iter().any(|e| e.validates.contains(&id)))
+                .map(|(name, _)| name.as_str())
                 .collect();
             if !validating.is_empty() {
-                if named_properties != validating || !named_tasks.is_empty() {
+                if named_tests != validating || !named_tasks.is_empty() {
                     findings.push(Finding::new(
                         Check::Specs,
                         location,
                         format!(
-                            "{id}'s Check: names properties {named_properties:?} and tasks {named_tasks:?}, but properties {validating:?} validate it"
+                            "{id}'s Check: names property tests {named_tests:?} and tasks {named_tasks:?}, but property tests {validating:?} validate it"
                         ),
-                        "name exactly the properties whose Validates line lists the requirement",
+                        "name exactly the property tests whose _Validates:_ line lists the requirement",
                     ));
                 }
                 continue;
             }
-            if !named_properties.is_empty() || named_tasks.is_empty() {
+            if !named_tests.is_empty() || named_tasks.is_empty() {
                 findings.push(Finding::new(
                     Check::Specs,
                     location,
                     format!(
-                        "{id}'s Check: must name the tasks that cite it, since no property validates it"
+                        "{id}'s Check: must name the tasks that cite it, since no property test validates it"
                     ),
-                    "name the tasks, such as `Check: review of task 2.1.`, or add a property that validates it",
+                    "name the tasks, such as `Check: review of task 2.1.`, or add a property test that validates it",
                 ));
                 continue;
             }
@@ -683,20 +584,18 @@ fn check_requirement_checks(
     Ok(())
 }
 
-/// References such as "ANCHOR-8" and "Property 23" in prose, and requirement citations
-/// that still use the former `N.M` numbering.
+/// References such as "ANCHOR-8" in prose, numbered property references, which no longer
+/// exist, and requirement citations that still use the former `N.M` numbering.
 fn check_prose_references(
     path: &str,
     text: &str,
     prefixes: &BTreeSet<&str>,
     ids: &BTreeSet<String>,
-    properties: &BTreeMap<u32, Property>,
     findings: &mut Vec<Finding>,
 ) -> Result<(), XtaskError> {
     let id = pattern(r"\b([A-Z][A-Z0-9]*)-\d+\b")?;
     let former = pattern(r"\bRequirements?:?\s+\d")?;
-    let property_list = pattern(r"Propert(?:y|ies)\s+(\d+(?:\s*(?:,|and|–)\s*\d+)*)")?;
-    let item = pattern(r"\d+")?;
+    let numbered_property = pattern(r"\bPropert(?:y|ies)\s+\d+")?;
     for (index, line) in text.lines().enumerate() {
         let location = format!("{path}:{}", index + 1);
         for caps in id.captures_iter(line) {
@@ -718,20 +617,16 @@ fn check_prose_references(
                 "cite it by its area ID; the Former IDs table in docs/requirements/README.md maps the numbers",
             ));
         }
-        for caps in property_list.captures_iter(line) {
-            for m in item.find_iter(&caps[1]) {
-                if !properties.contains_key(&number(m.as_str())) {
-                    findings.push(Finding::new(
-                        Check::Specs,
-                        location.clone(),
-                        format!(
-                            "reference to Property {}, which the design does not define",
-                            m.as_str()
-                        ),
-                        "point the reference at an existing property",
-                    ));
-                }
-            }
+        if let Some(found) = numbered_property.find(line) {
+            findings.push(Finding::new(
+                Check::Specs,
+                location.clone(),
+                format!(
+                    "reference to {}, but properties are no longer numbered",
+                    found.as_str()
+                ),
+                "name the property test, as its task in docs/tasks.md does",
+            ));
         }
     }
     Ok(())
@@ -811,9 +706,9 @@ As a Developer, I want a daemon.
 ## Requirements
 
 - **DAEMON-1:** THE Daemon MUST run.
-  Check: the test for Property 1.
+  Check: the property test `daemon_runs`.
 - **DAEMON-2:** THE Daemon MUST stop (DAEMON-1).
-  Check: the test for Property 1.
+  Check: the property test `daemon_runs`.
 - **DAEMON-3:** THE Daemon MUST log.
   Check: review of task 1.1.
 
@@ -821,23 +716,13 @@ As a Developer, I want a daemon.
 
 - None.
 ";
-    const DESIGN_OK: &str = "\
-### Property 1: Daemon runs
-
-_For any_ start, it runs.
-
-**Validates:** DAEMON-1, DAEMON-2
-
-### Property 2: Retired
-
-Retired.
-";
+    const DESIGN_OK: &str = "# Daemon\n\nThe daemon runs.\n";
     const TASKS_OK: &str = "\
 - [ ] 1. Daemon (M0)
   - Depends on: nothing
   - [ ] 1.1 Implement it
     - _Requirements: DAEMON-1, DAEMON-2, DAEMON-3_
-  - [ ] 1.2 Property test: **Property 1: Daemon runs**
+  - [ ] 1.2 Property test: `daemon_runs`
     - _Validates: DAEMON-1, DAEMON-2_
 - ~~2. Old~~ Retired.
 - [ ] 3. Later (M1)
@@ -847,8 +732,7 @@ Retired.
     fn docs(area: &str, design: &str, tasks: &str, overview: &str) -> Documents {
         Documents {
             areas: vec![("docs/requirements/daemon.md".to_string(), area.to_string())],
-            design: design.to_string(),
-            designs: Vec::new(),
+            designs: vec![("docs/design/daemon.md".to_string(), design.to_string())],
             tasks: tasks.to_string(),
             overview: overview.to_string(),
         }
@@ -893,37 +777,47 @@ Retired.
     }
 
     #[test]
-    fn property_title_mismatch_is_reported() {
+    fn property_test_with_two_tasks_is_reported() {
         let tasks = TASKS_OK.replace(
-            "**Property 1: Daemon runs**",
-            "**Property 1: Daemon starts**",
+            "  - [ ] 1.2 Property test: `daemon_runs`\n    - _Validates: DAEMON-1, DAEMON-2_\n",
+            "  - [ ] 1.2 Property test: `daemon_runs`\n    - _Validates: DAEMON-1, DAEMON-2_\n  - [ ] 1.3 Property test: `daemon_runs`\n    - _Validates: DAEMON-1, DAEMON-2_\n",
         );
         let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
-        assert_found(&found, "Property 1 differs from the design");
+        assert_found(&found, "property test daemon_runs has 2 tasks");
     }
 
     #[test]
-    fn property_validates_mismatch_is_reported() {
+    fn property_test_without_validates_is_reported() {
+        let tasks = TASKS_OK.replace("    - _Validates: DAEMON-1, DAEMON-2_\n", "");
+        let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
+        assert_found(&found, "property test daemon_runs has no _Validates:_ line");
+    }
+
+    #[test]
+    fn property_test_validating_a_missing_requirement_is_reported() {
         let tasks = TASKS_OK.replace(
             "_Validates: DAEMON-1, DAEMON-2_",
-            "_Validates: DAEMON-2, DAEMON-1_",
+            "_Validates: DAEMON-1, DAEMON-2, DAEMON-9_",
         );
         let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
-        assert_found(&found, "Property 1 differs from the design");
+        assert_found(&found, "property test daemon_runs validates DAEMON-9");
     }
 
     #[test]
-    fn properties_under_a_level_two_heading_are_read() {
-        let design = DESIGN_OK.replace("### Property", "## Property");
-        let found = problems(&docs(AREA_OK, &design, TASKS_OK, OVERVIEW_OK));
-        assert!(found.is_empty(), "{found:?}");
+    fn check_naming_a_test_that_does_not_validate_it_is_reported() {
+        let area = AREA_OK.replace(
+            "Check: review of task 1.1.",
+            "Check: the property test `daemon_runs`.",
+        );
+        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        assert_found(&found, "must name the tasks that cite it");
     }
 
     #[test]
-    fn property_without_task_is_reported() {
-        let design = format!("{DESIGN_OK}\n### Property 3: Extra\n\n**Validates:** DAEMON-3\n");
+    fn numbered_property_reference_is_reported() {
+        let design = DESIGN_OK.replace("The daemon runs.", "The daemon runs (Property 1).");
         let found = problems(&docs(AREA_OK, &design, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "Property 3 has no property-test task");
+        assert_found(&found, "properties are no longer numbered");
     }
 
     #[test]
@@ -942,10 +836,9 @@ Retired.
 
     #[test]
     fn dangling_prose_reference_is_reported() {
-        let area = AREA_OK.replace("(DAEMON-1)", "(DAEMON-7 and Property 7)");
+        let area = AREA_OK.replace("(DAEMON-1)", "(DAEMON-7)");
         let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "reference to DAEMON-7");
-        assert_found(&found, "Property 7");
     }
 
     #[test]
@@ -957,7 +850,7 @@ Retired.
 
     #[test]
     fn former_numbering_is_reported() {
-        let design = DESIGN_OK.replace("it runs.", "it runs (Requirement 1.1).");
+        let design = DESIGN_OK.replace("The daemon runs.", "The daemon runs (Requirement 1.1).");
         let found = problems(&docs(AREA_OK, &design, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "cited by its former number");
     }
@@ -1021,12 +914,12 @@ Retired.
     #[test]
     fn check_missing_a_validating_property_is_reported() {
         let area = AREA_OK.replacen(
-            "Check: the test for Property 1.",
+            "Check: the property test `daemon_runs`.",
             "Check: review of task 1.1.",
             1,
         );
         let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "but properties {1} validate it");
+        assert_found(&found, "but property tests {\"daemon_runs\"} validate it");
     }
 
     #[test]

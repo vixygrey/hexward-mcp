@@ -43,20 +43,20 @@ When you change a source document, update every derived document **in the same c
 These identifiers link the documents. Keep them consistent.
 
 - **Capabilities:** `F01`–`F37` in the overview. Every capability that is not retired appears in at least one requirement area's `**Capabilities:**` line.
-- **Retired identifiers:** a retired capability or property keeps its number with a *Retired* note. A removed requirement leaves a gap in its area's IDs. No number or ID is ever reused.
+- **Retired identifiers:** a retired capability keeps its number with a *Retired* note. A removed requirement leaves a gap in its area's IDs. No number or ID is ever reused.
 - **Milestones:** `M0` Salt, `M1` Ward, `M2` Veil (MVP), `M3` Augury, `M4` Coven, `M5` Bloom (MLP).
-- **Requirements:** one file per area in `docs/requirements/`, each requirement an EARS criterion in sentence case (`When, While, or If …, the <subject> MUST, SHOULD, or MAY …`, or `The <subject> MUST …`) with an ID in the area's prefix, such as `ANCHOR-4`, and a `Check:` or `Test:` line. Cite a requirement by its ID. A `Check:` names every property that validates the requirement, or, when none does, the tasks that cite it. The Former IDs table in [docs/requirements/](docs/requirements/README.md#former-ids) maps the old `N.M` numbers.
+- **Requirements:** one file per area in `docs/requirements/`, each requirement an EARS criterion in sentence case (`When, While, or If …, the <subject> MUST, SHOULD, or MAY …`, or `The <subject> MUST …`) with an ID in the area's prefix, such as `ANCHOR-4`, and a `Check:` or `Test:` line. Cite a requirement by its ID. A `Check:` names every property test that validates the requirement, or, when none does, the tasks that cite it. The Former IDs table in [docs/requirements/](docs/requirements/README.md#former-ids) maps the old `N.M` numbers.
 - **Components:** names such as `Edit_Engine` and `Ledger` are defined in [docs/glossary.md](docs/glossary.md); use them exactly.
-- **Properties:** `### Property N: Title` in the design, each with `**Validates:** ANCHOR-1, …`. Tasks reference them as `**Property N: Title**` with a matching `_Validates: …_` line.
+- **Property tests:** each is one task in `docs/tasks.md`, `Property test: \`test_name\``, with a `_Validates: ANCHOR-1, …_` line; the requirements it validates name it in their `Check:` or `Test:` line.
 - **Tasks:** each leaf task ends with `_Requirements: …_`.
 - **Decisions:** cite a record by its topic, with a relative link, such as [gate-pipeline](docs/decisions/gate-pipeline.md). The former `ADR-NNNN` numbers resolve through the Former numbers table in [docs/decisions/](docs/decisions/README.md#former-numbers).
 
 Invariants to preserve on every change:
 
 - every requirement is covered by at least one task;
-- every requirement's `Check:` names the properties that validate it, or the tasks that cite it;
-- every property that is not retired exists in both the design and the tasks, with identical titles and `Validates` lists;
-- every requirement or property reference points to something that exists;
+- every requirement's `Check:` names the property tests that validate it, or the tasks that cite it;
+- every property test has exactly one task, validating requirements that exist;
+- every requirement reference points to something that exists;
 - no requirement or task depends on a component from a later milestone;
 - an anchored area changes in the same pull request as its `paths`;
 - requirement IDs are never renumbered or reused; append new ones.
@@ -131,7 +131,7 @@ CI runs the same commands on Linux on every pull request and every push to `main
 
 - Rust 2024 edition. `rust-toolchain.toml` pins the Rust release Hexward builds with, and Dependabot moves it to each new stable release. `Cargo.toml`'s `rust-version` is the oldest Rust Hexward supports; raise it only when the code needs a newer release.
 - Crates depend downward only; a feature crate must not depend on one first delivered in a later milestone. Only the composition crates named in the design may, and later features plug in through traits (see the workspace layout in `docs/design/`).
-- Each correctness property is one `proptest` test named after its number (for example `property_02_served_positions_stay_true`), with at least 256 cases. Property tests are mandatory.
+- Each property-test task is one `proptest` test with the name the task gives (for example `served_positions_stay_true_after_edits`), with at least 256 cases. Property tests are mandatory.
 - Run blocking SQLite calls off the async runtime.
 - Every error is typed and carries what happened, why, and what to do next.
 - No `unwrap()` or `expect()` outside tests, except for invariants documented in a comment.

@@ -17,17 +17,17 @@ As a Developer, I want to see what Hexward has done for me.
 ## Requirements
 
 - **STATS-1:** When a session ends, the Stats MUST write a recap to the logbook with duration, edits, files, stale edits caught, rules held, secrets tokenized, verification results, and estimated tokens saved.
-  Check: the test for Property 43.
+  Check: the property test `stats_agree_with_the_logbook`.
 - **STATS-2:** The Stats MUST estimate tokens saved as the reference-tokenizer size of full reads of the files served minus the size of what was served, labelled as an estimate that assumes the agent would otherwise have read each served file in full.
-  Check: the test for Property 43.
+  Check: the property test `stats_agree_with_the_logbook`.
 - **STATS-3:** When the Developer runs `hexward recap [session]`, the Stats MUST show the recap in the configured voice.
   Check: review of task 31.1.
 - **STATS-4:** When the Developer runs `hexward stats`, the Stats MUST show totals per repository over a chosen period.
   Check: review of task 31.1.
 - **STATS-5:** The Stats MUST compute every figure from the logbook, so that recaps and stats always agree with it.
-  Check: the test for Property 43.
+  Check: the property test `stats_agree_with_the_logbook`.
 - **STATS-6:** The Stats MUST choose each reading's tarot card from the session's facts by the first matching row of the experience guide's card table, so that every session gets exactly one card and the same facts always get the same card.
-  Check: the test for Property 52.
+  Check: the property test `every_reading_draws_exactly_one_card`.
 
 ## Non-goals
 
@@ -43,3 +43,4 @@ As a Developer, I want to see what Hexward has done for me.
 
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/stats.md).
+- 2026-12-22: the property Checks name their planned property tests instead of design property numbers, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/stats.md).

@@ -112,7 +112,7 @@ impl IndexValidator {
 
 > **Target design, not built:** #51.
 
-- `outline(file)` returns `ServedLine { line, hash, text }` for every line outside callable bodies and `Placeholder { reference, lines }` for each callable body, plus `file_token` (MAP-2); replacing placeholders with bodies reconstructs the file (Property 14).
+- `outline(file)` returns `ServedLine { line, hash, text }` for every line outside callable bodies and `Placeholder { reference, lines }` for each callable body, plus `file_token` (MAP-2); replacing placeholders with bodies reconstructs the file (MAP-2's property test `outlines_reconstruct_the_file`).
 - References ([symbol-references](../decisions/symbol-references.md)) are rendered from `SymbolKey` plus the file path by a per-language scope mapping kept beside each grammar's queries. `SymbolRef::parse` accepts full and short forms; resolution of a short form succeeds only on a unique match (GROUND-5).
 - `find_symbol(name)`: exact, case-insensitive, then Damerau–Levenshtein ranking over the `symbols_name` index; a miss returns `NotInIndex { suggestions, grep_hint }`.
 - `refs(symbol, dir, depth)`: recursive CTE over `refs` bounded by depth and `limit`; returns edges with resolution.
@@ -214,7 +214,7 @@ pub trait Render { fn render(&self, m: &Message, voice: Voice, caps: TermCaps) -
 pub enum Voice { Familiar, Ritual, Plain, Quiet }
 ```
 
-- Messages are defined in a catalogue file (TOML) compiled into the binary: per code, the fact fields and a template per voice. A build-time check ensures each voice template references every fact field, except that a `quiet` template may be marked suppressed for messages whose severity needs no attention (Property 23).
+- Messages are defined in a catalogue file (TOML) compiled into the binary: per code, the fact fields and a template per voice. A build-time check ensures each voice template references every fact field, except that a `quiet` template may be marked suppressed for messages whose severity needs no attention (VOICE-2's property test `voices_carry_the_same_facts`).
 - Every message declares its class. Errors, approval and other decision prompts, protected-path notices, and secret-handling notices are `Acting`; everything else is `Informing`. The build-time check rejects any `Acting` template, in any voice, that contains a word from the experience guide's themed vocabulary or a themed command alias, except the `true name` label on an approval's confirmation code (VOICE-11, [identity](../decisions/identity.md)). The vocabulary and the alias list come from one table that the CLI's command definitions also use, so the check and the commands cannot drift apart.
 - Errors carry `what`, `why`, and `next`.
 - `TermCaps` covers color depth, width, interactivity, `NO_COLOR`, reduced motion, and screen-reader mode.
