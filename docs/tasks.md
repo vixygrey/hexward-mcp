@@ -47,7 +47,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 3.1 Implement the ignore-aware walker, tier classification, file hashes, and per-file commit units with resume
     - _Requirements: INDEX-1, INDEX-2, INDEX-3, INDEX-4, INDEX-5_
   - [ ] 3.2 Link the curated grammar set and per-language symbol, reference, import, export, test, and scope-naming queries
-    - _Requirements: SYMBOL-1, SYMBOL-2, SYMBOL-3, SYMBOL-6, SYMBOL-7, SYMBOL-8_
+    - _Requirements: SYMBOL-1, SYMBOL-2, SYMBOL-3, SYMBOL-6, SYMBOL-7, SYMBOL-8, SYMBOL-9_
   - [ ] 3.3 Implement re-index by diff with stable keys and rename detection
     - _Requirements: SYMBOL-4, SYMBOL-5_
   - [ ] 3.4 Property test: `tier_classification_is_total_and_exclusive`
@@ -69,7 +69,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
 - [ ] 5. Ledger and read tools (M0)
   - Depends on: 2, 4
   - [ ] 5.1 Implement the Ledger: recording, anchor resolution, prefix configuration, keyed hashes with the per-repository key, and persistence by session label
-    - _Requirements: ANCHOR-1, ANCHOR-2, ANCHOR-3, ANCHOR-7, ANCHOR-8, ANCHOR-10_
+    - _Requirements: ANCHOR-1, ANCHOR-11, ANCHOR-2, ANCHOR-3, ANCHOR-7, ANCHOR-8, ANCHOR-10, ANCHOR-12_
   - [ ] 5.2 Implement `map` and `outline`, including content and opaque behavior and file tokens
     - _Requirements: MAP-1, MAP-2, MAP-3, MAP-4, MAP-5_
   - [ ] 5.3 Implement `read` by range and symbol, with limits and closest-match errors
@@ -81,7 +81,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 5.6 Implement `grep` with anchors, limits, and typed pattern errors
     - _Requirements: GREP-1, GREP-2, GREP-3, GREP-4, GREP-5_
   - [ ] 5.7 Property test: `anchors_address_duplicate_lines_exactly`
-    - _Validates: ANCHOR-1, ANCHOR-2, ANCHOR-3, ANCHOR-7_
+    - _Validates: ANCHOR-1, ANCHOR-11, ANCHOR-2, ANCHOR-3, ANCHOR-7_
   - [ ] 5.8 Property test: `outlines_reconstruct_the_file`
     - _Validates: MAP-2, MAP-4_
   - [ ] 5.9 Property test: `grounding_never_invents_names`
@@ -93,13 +93,13 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 5.12 Property test: `served_hashes_are_keyed`
     - _Validates: ANCHOR-8_
   - [ ] 5.13 Drop every session's served lines for a file changed outside Hexward, and add the file-changed notice to the next result
-    - _Requirements: FRESH-7_
+    - _Requirements: FRESH-7, FRESH-10_
   - [ ] 5.14 Property test: `queries_reflect_disk`
-    - _Validates: FRESH-4, FRESH-7, FRESH-8_
+    - _Validates: FRESH-4, FRESH-7, FRESH-10, FRESH-8_
   - [ ] 5.15 Property test: `symbol_references_round_trip`
-    - _Validates: SYMBOL-8, GROUND-5_
+    - _Validates: SYMBOL-8, SYMBOL-9, GROUND-5_
   - [ ] 5.16 Property test: `resumed_ledgers_match_disk`
-    - _Validates: DAEMON-9, ANCHOR-10_
+    - _Validates: DAEMON-9, ANCHOR-10, ANCHOR-12_
 
 - [ ] 6. Editing and the pipeline skeleton (M0)
   - Depends on: 5
@@ -108,17 +108,17 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 6.2 Implement stale validation with windowed unique relocation of contiguous ranges
     - _Requirements: ANCHOR-4, ANCHOR-5, ANCHOR-9_
   - [ ] 6.3 Implement line edits, file operations, atomic writes, and returned anchors
-    - _Requirements: CHANGE-1, CHANGE-2, CHANGE-3, CHANGE-4, CHANGE-5, CHANGE-6, CHANGE-7_
+    - _Requirements: CHANGE-1, CHANGE-2, CHANGE-3, CHANGE-4, CHANGE-5, CHANGE-6, CHANGE-9, CHANGE-7_
   - [ ] 6.4 Implement ledger remapping from applied diffs
     - _Requirements: ANCHOR-6_
   - [ ] 6.5 Implement symbol-level edits
     - _Requirements: SYMEDIT-1, SYMEDIT-2, SYMEDIT-3_
   - [ ] 6.6 Property test: `served_positions_stay_true_after_edits`
-    - _Validates: ANCHOR-6, CHANGE-6, PIPE-9_
+    - _Validates: ANCHOR-6, CHANGE-6, CHANGE-9, PIPE-9_
   - [ ] 6.7 Property test: `stale_edits_are_rejected_or_uniquely_relocated`
     - _Validates: ANCHOR-4, ANCHOR-5, ANCHOR-9_
   - [ ] 6.8 Property test: `edits_match_the_line_model`
-    - _Validates: CHANGE-1, CHANGE-6, SYMEDIT-3, CHANGE-8_
+    - _Validates: CHANGE-1, CHANGE-6, CHANGE-9, SYMEDIT-3, CHANGE-8_
   - [ ] 6.9 Property test: `change_sets_are_all_or_nothing`
     - _Validates: CHANGE-2, PIPE-3, PIPE-4, PIPE-5, PIPE-7, PIPE-8_ (journal entries are asserted from M0 and logbook entries from M2)
   - [ ] 6.10 Property test: `file_operations_keep_the_index_one_to_one`
@@ -148,12 +148,12 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
 - [ ] 8. Configuration, voice, onboarding, and health (M0)
   - Depends on: 2 (8.1–8.3), 3 and 7 (8.4–8.6)
   - [ ] 8.1 Implement the Config_Loader layers, schemas, `explain`, all-or-nothing loading, live reload, the safety floor, and safety-key change announcements
-    - _Requirements: CONFIG-1, CONFIG-2, CONFIG-3, CONFIG-4, CONFIG-5, CONFIG-6, CONFIG-7_
+    - _Requirements: CONFIG-1, CONFIG-2, CONFIG-3, CONFIG-4, CONFIG-5, CONFIG-6, CONFIG-8, CONFIG-7_
   - [ ] 8.2 Implement the Message_Catalogue with `familiar`, `ritual`, `plain`, and `quiet` voices and the build-time fact check
     - Write the initial catalogue from the examples in docs/experience.md, with each message's class, and check `Acting` templates against the themed vocabulary
-    - _Requirements: VOICE-1, VOICE-2, VOICE-3, VOICE-11_
+    - _Requirements: VOICE-1, VOICE-2, VOICE-12, VOICE-3, VOICE-11_
   - [ ] 8.3 Implement terminal capability detection, glyph fallbacks, the delayed moon-phase spinner, the default `yozakura` theme, `--json` output, plain command names with themed aliases, and seasonal touches
-    - _Requirements: VOICE-4, VOICE-5, VOICE-6, VOICE-7, VOICE-8, VOICE-9, VOICE-10_
+    - _Requirements: VOICE-4, VOICE-5, VOICE-6, VOICE-7, VOICE-8, VOICE-9, VOICE-13, VOICE-10_
   - [ ] 8.4 Implement `hexward init` with indexing progress and the sight card
     - _Requirements: INDEX-6, ONBOARD-1, ONBOARD-2_
   - [ ] 8.5 Implement `hexward status`
@@ -163,7 +163,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 8.7 Property test: `configuration_precedence_per_key`
     - _Validates: CONFIG-1, CONFIG-2, CONFIG-3, CONFIG-4, PACK-1, PACK-5_ (pack layers are generated as empty until M5)
   - [ ] 8.8 Property test: `voices_carry_the_same_facts`
-    - _Validates: VOICE-1, VOICE-2, VOICE-3, VOICE-11_
+    - _Validates: VOICE-1, VOICE-2, VOICE-12, VOICE-3, VOICE-11_
   - [ ] 8.9 Property test: `terminal_capabilities_are_respected`
     - _Validates: VOICE-4, VOICE-5, VOICE-6_
 
@@ -195,7 +195,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
 - [ ] 11. Verification (M1)
   - Depends on: 6, 8
   - [ ] 11.1 Implement the Verifier: declared commands, modes, scopes, timeouts with process groups, trimming, and `on_blocking_failure`
-    - _Requirements: VERIFY-1, VERIFY-2, VERIFY-3, VERIFY-4, VERIFY-6, VERIFY-8, VERIFY-11_
+    - _Requirements: VERIFY-1, VERIFY-2, VERIFY-3, VERIFY-4, VERIFY-6, VERIFY-8, VERIFY-16, VERIFY-11_
   - [ ] 11.2 Add the `verify` tool with `change` and `full` scopes
     - _Requirements: MCP-2, VERIFY-5, VERIFY-7_
   - [ ] 11.3 Property test: `verification_outcomes_follow_mode_and_scope`
@@ -203,7 +203,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 11.4 Implement `hexward trust`, trust checks before running declared commands, and trust recorded by `hexward init`
     - _Requirements: ONBOARD-6, VERIFY-9, VERIFY-10_
   - [ ] 11.5 Property test: `untrusted_configuration_neither_runs_commands_nor_loosens_safety`
-    - _Validates: CONFIG-6, VERIFY-9, VERIFY-10_
+    - _Validates: CONFIG-6, CONFIG-8, VERIFY-9, VERIFY-10_
   - [ ] 11.6 Implement pre-apply checks: `[[pre_apply]]` declarations, the `PreApply` gate between rules and approval, the input with resolved paths on standard input, fail-closed rejection with trimmed output, and the published input schema
     - _Requirements: PIPE-1, VERIFY-12, VERIFY-13, VERIFY-14, VERIFY-15_
   - [ ] 11.7 Property test: `pre_apply_checks_see_every_path_and_refuse_before_apply`
@@ -229,9 +229,9 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 13.3 Property test: `approval_required_changes_never_apply_unapproved`
     - _Validates: APPROVE-3, APPROVE-4, APPROVE-5, APPROVE-6, APPROVE-7, APPROVE-10, APPROVE-11_ (logging is asserted against the in-memory event stream until the logbook lands in M2)
   - [ ] 13.4 Implement confirmation codes and the developer decision channel for approvals and undo conflicts
-    - _Requirements: UNDO-7, APPROVE-8, APPROVE-9_
+    - _Requirements: UNDO-7, APPROVE-8, APPROVE-9, APPROVE-12_
   - [ ] 13.5 Property test: `developer_decisions_need_a_developer_channel`
-    - _Validates: UNDO-7, APPROVE-8, APPROVE-9_
+    - _Validates: UNDO-7, APPROVE-8, APPROVE-9, APPROVE-12_
 
 - [ ] 14. Host hooks (M1)
   - Depends on: 10, 13
@@ -263,11 +263,11 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 16.2 Add tokenization to the response path and detokenization and unknown-token rejection to the Pipeline; hash original lines in the Ledger
     - _Requirements: SECRET-4, SECRET-5, SECRET-7_
   - [ ] 16.3 Property test: `tokenization_round_trips`
-    - _Validates: SECRET-1, SECRET-2, SECRET-4, SECRET-7, SECRET-8, SECRET-9_
+    - _Validates: SECRET-1, SECRET-2, SECRET-4, SECRET-7, SECRET-8, SECRET-11, SECRET-9_
   - [ ] 16.4 Property test: `unknown_tokens_are_rejected`
     - _Validates: SECRET-5, SECRET-10_
   - [ ] 16.5 Implement vault tags with resume-window retention, literal token escaping, and per-line tokenization of multi-line secrets
-    - _Requirements: SECRET-8, SECRET-9, SECRET-10_
+    - _Requirements: SECRET-8, SECRET-11, SECRET-9, SECRET-10_
 
 - [ ] 17. Local-only files (M2)
   - Depends on: 5, 14
@@ -283,7 +283,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 18.1 Implement hash-chained entries for every required event, without source text or secrets
     - _Requirements: CONFIG-7, PIPE-4, APPROVE-7, LOG-1, LOG-2, LOG-3_
   - [ ] 18.2 Implement `hexward logbook`, filters, export, and `verify`
-    - _Requirements: LOG-4, LOG-5_
+    - _Requirements: LOG-4, LOG-5, LOG-10_
   - [ ] 18.3 Property test: `the_logbook_is_complete_and_tamper_evident`
     - _Validates: LOG-1, LOG-2, LOG-3, LOG-4, LOG-7, LOG-8_
   - [ ] 18.4 Implement `hexward evidence export` with the versioned record schema, starting points, and `--follow`
@@ -291,7 +291,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 18.5 Property test: `the_evidence_export_is_a_faithful_projection`
     - _Validates: EVIDENCE-1, EVIDENCE-2, EVIDENCE-4, EVIDENCE-5_
   - [ ] 18.6 Keep the logbook in its own store, record chain heads outside the repository, and add `hexward logbook anchor` and head checks in `verify`
-    - _Requirements: LOG-4, LOG-6, LOG-7, LOG-8_
+    - _Requirements: LOG-4, LOG-6, LOG-7, LOG-8, LOG-9_
 
 - [ ] 19. MVP release (M2)
   - Depends on: 15, 16, 17, 18
@@ -305,9 +305,9 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
 - [ ] 20. Structural codemods (M3)
   - Depends on: 10, 16
   - [ ] 20.1 Implement `apply_pattern` preview and apply through the Pipeline with the file-count approval threshold
-    - _Requirements: MCP-2, CODEMOD-1, CODEMOD-2, CODEMOD-3, CODEMOD-4, CODEMOD-5_
+    - _Requirements: MCP-2, CODEMOD-1, CODEMOD-2, CODEMOD-3, CODEMOD-4, CODEMOD-6, CODEMOD-5_
   - [ ] 20.2 Property test: `codemod_preview_equals_apply`
-    - _Validates: CODEMOD-1, CODEMOD-2, CODEMOD-3, CODEMOD-4_
+    - _Validates: CODEMOD-1, CODEMOD-2, CODEMOD-3, CODEMOD-4, CODEMOD-6_
 
 - [ ] 21. Impact and affected tests (M3)
   - Depends on: 5, 11

@@ -16,11 +16,11 @@ As a Developer, I want a live view of what my agents are doing that's genuinely 
 
 ## Requirements
 
-- **WATCH-1:** When the Developer runs `hexward watch`, the Watch MUST show a live feed of events, highlighted moments for safety catches, the coven view (which session holds which leases), session counters, and pending approvals, following the experience guide.
+- **WATCH-1:** When the Developer runs `hexward watch`, the Watch MUST show a live feed of events, highlighted moments for safety catches, the coven view (which session holds which leases), session counters, and pending approvals, following [the experience guide](../experience.md#hexward-watch-m4).
   Check: the property test `watch_state_is_a_pure_fold`.
 - **WATCH-2:** The Watch MUST let the Developer approve or deny the selected approval with one key, view its diff or review, and undo the last undo point after confirmation.
   Check: review of task 27.2.
-- **WATCH-3:** The Watch MUST keep responding to input within 50ms while events arrive.
+- **WATCH-3:** While events arrive at up to 100 per second, the Watch MUST finish writing the redrawn frame to the terminal within 50ms of each key press.
   Check: review of task 27.2.
 - **WATCH-4:** When run with `--plain` or without a terminal, the Watch MUST stream the same events as text lines.
   Check: review of task 27.3.
@@ -45,3 +45,4 @@ As a Developer, I want a live view of what my agents are doing that's genuinely 
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/watch.md).
 - 2026-12-22: WATCH-6 and WATCH-7 state that the display depends only on the Daemon's events and keeps pending approvals until an event reports them decided or expired, and the property Checks name their planned tests, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/watch.md).
+- 2026-12-23: WATCH-3 gives its bound an event rate and a measuring point, and WATCH-1 links its guide section, because each requirement should hold one testable behaviour (#227); [the old text](https://github.com/vixygrey/hexward-mcp/blob/03901baf40b7f299c5e03a2c154c1f8a2f1322b8/docs/requirements/watch.md).

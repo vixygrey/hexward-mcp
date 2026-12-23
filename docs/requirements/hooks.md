@@ -22,7 +22,7 @@ As a Developer, I want my agent's built-in tools held to the same rules, so that
   Check: the property test `hook_decisions_equal_policy`.
 - **HOOK-3:** When a native tool would run a shell command, the Hook_Adapter MUST evaluate command rules and return their decision.
   Check: the property test `hook_decisions_equal_policy`.
-- **HOOK-4:** If the Daemon cannot be reached within the hook timeout, the Hook_Adapter MUST decide from configuration files alone: deny writes to protected paths, apply the configured fallback to other writes (`deny` by default), allow other reads, and log the event.
+- **HOOK-4:** If the Daemon cannot be reached within the hook timeout (default 2 seconds), the Hook_Adapter MUST decide from configuration files alone: deny writes to protected paths, apply the configured fallback to other writes (`deny` by default), allow other reads, and log the event.
   Check: the property test `hook_decisions_equal_policy`.
 - **HOOK-5:** When the Developer runs `hexward init --host <name>`, the Onboarding MUST write that host's hook and permission configuration and show a diff of any file it changes.
   Check: review of task 14.2.
@@ -63,3 +63,4 @@ As a Developer, I want my agent's built-in tools held to the same rules, so that
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/hooks.md).
 - 2026-12-22: HOOK-15 makes reinstalling a host leave its file unchanged, and the property Checks name their planned tests, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/hooks.md).
+- 2026-12-23: HOOK-4 gives each bound a value or a link, because each requirement should hold one testable behaviour (#227); [the old text](https://github.com/vixygrey/hexward-mcp/blob/03901baf40b7f299c5e03a2c154c1f8a2f1322b8/docs/requirements/hooks.md).

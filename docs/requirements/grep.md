@@ -24,7 +24,7 @@ As a Developer, I want fast literal and regex search, so that the agent finds ex
   Check: the property test `grep_equals_a_reference_scan`.
 - **GREP-4:** If a pattern fails to compile, the Grep_Engine MUST return a typed error naming the pattern and the reason.
   Check: review of task 5.6.
-- **GREP-5:** When matches exceed the configured limit, the Grep_Engine MUST return the limit, the total count, and a hint to narrow the search.
+- **GREP-5:** When matches exceed the configured limit (default 200), the Grep_Engine MUST return the first that many matches in path order, then line order, the total count, and a hint to narrow the search.
   Check: review of task 5.6.
 
 ## Non-goals
@@ -41,3 +41,4 @@ As a Developer, I want fast literal and regex search, so that the agent finds ex
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/grep.md).
 - 2026-12-22: the property Checks name their planned property tests instead of design property numbers, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/grep.md).
+- 2026-12-23: GREP-5 gives each bound a value or a link, because each requirement should hold one testable behaviour (#227); [the old text](https://github.com/vixygrey/hexward-mcp/blob/03901baf40b7f299c5e03a2c154c1f8a2f1322b8/docs/requirements/grep.md).

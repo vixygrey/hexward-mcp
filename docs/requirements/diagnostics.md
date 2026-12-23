@@ -20,7 +20,7 @@ As a Developer, I want build and test failures handed to the agent in a form it 
   Check: the property test `diagnostics_map_to_real_anchors`.
 - **DIAG-2:** The Diagnostics_Mapper MUST map each diagnostic to its file, its enclosing symbol, and the surrounding lines with anchors, recording those lines as served.
   Check: the property test `diagnostics_map_to_real_anchors`.
-- **DIAG-3:** The Verifier MUST include mapped diagnostics in verification results instead of raw output when a parser recognizes the output.
+- **DIAG-3:** When a diagnostics parser recognizes a command's output, the Verifier MUST include the mapped diagnostics in the verification result instead of the raw output.
   Check: review of task 23.1.
 - **DIAG-4:** If output is not recognized, the Verifier MUST return the trimmed raw output.
   Check: review of task 23.1.
@@ -38,3 +38,4 @@ As a Developer, I want build and test failures handed to the agent in a form it 
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/diagnostics.md).
 - 2026-12-22: the property Checks name their planned property tests instead of design property numbers, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/diagnostics.md).
+- 2026-12-23: DIAG-3 leads with its condition, because each requirement should hold one testable behaviour (#227); [the old text](https://github.com/vixygrey/hexward-mcp/blob/03901baf40b7f299c5e03a2c154c1f8a2f1322b8/docs/requirements/diagnostics.md).

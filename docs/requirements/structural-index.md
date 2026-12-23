@@ -30,7 +30,9 @@ As a Developer, I want the agent to see my code as symbols and references, so th
   Check: review of task 3.2.
 - **SYMBOL-7:** The Indexer MUST mark exported symbols, so that public API changes can be detected.
   Check: review of task 3.2.
-- **SYMBOL-8:** The Indexer MUST give every symbol a reference of the form `PATH#SCOPE.NAME`, with `[n]` after the name when its ordinal is not zero, and every tool result that mentions a symbol MUST include its reference ([symbol-references](../decisions/symbol-references.md)).
+- **SYMBOL-8:** The Indexer MUST give every symbol a reference of the form `PATH#SCOPE.NAME`, with `[n]` after the name when its ordinal is not zero ([symbol-references](../decisions/symbol-references.md)).
+  Check: the property test `symbol_references_round_trip`.
+- **SYMBOL-9:** When a tool result mentions a symbol, the MCP_Adapter MUST include the symbol's reference (SYMBOL-8, [symbol-references](../decisions/symbol-references.md)).
   Check: the property test `symbol_references_round_trip`.
 
 ## Non-goals
@@ -49,3 +51,4 @@ As a Developer, I want the agent to see my code as symbols and references, so th
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/structural-index.md).
 - 2026-12-22: the property Checks name their planned property tests instead of design property numbers, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/structural-index.md).
+- 2026-12-23: SYMBOL-9 split out of SYMBOL-8, because each requirement should hold one testable behaviour (#227); [the old text](https://github.com/vixygrey/hexward-mcp/blob/03901baf40b7f299c5e03a2c154c1f8a2f1322b8/docs/requirements/structural-index.md).

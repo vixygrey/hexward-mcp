@@ -26,10 +26,12 @@ As a Developer, I want one predictable configuration system, so that I always kn
   Check: the property test `configuration_precedence_per_key`.
 - **CONFIG-5:** When configuration files change while the Daemon runs, the Daemon MUST reload them and apply the result only if it is valid.
   Check: review of task 8.1.
-- **CONFIG-6:** The Config_Loader MUST let committed project configuration and policy packs tighten but never loosen a safety key (hook policy and fallbacks, approval settings, unattended pre-authorizations, and privacy settings) below the value from defaults and user configuration, and MUST report each ignored loosening value in `hexward config explain` and `hexward doctor` ([project-trust](../decisions/project-trust.md)).
+- **CONFIG-6:** The Config_Loader MUST let committed project configuration and policy packs tighten but never loosen a safety key (hook policy and fallbacks, approval settings, unattended pre-authorizations, and privacy settings) below the value from defaults and user configuration ([project-trust](../decisions/project-trust.md)).
   Check: the property test `untrusted_configuration_neither_runs_commands_nor_loosens_safety`.
 - **CONFIG-7:** When a safety key changes other than through an approved change set, the Daemon MUST announce the change to the Developer through the event stream and, from M2, record it in the logbook ([protected-paths](../decisions/protected-paths.md)).
   Check: review of tasks 8.1 and 18.1.
+- **CONFIG-8:** When the Config_Loader ignores a loosening value under CONFIG-6, the Config_Loader MUST report the key, the layer, and the value in `hexward config explain` and `hexward doctor` ([project-trust](../decisions/project-trust.md)).
+  Check: the property test `untrusted_configuration_neither_runs_commands_nor_loosens_safety`.
 
 ## Non-goals
 
@@ -47,3 +49,4 @@ As a Developer, I want one predictable configuration system, so that I always kn
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/configuration.md).
 - 2026-12-22: the property Checks name their planned property tests instead of design property numbers, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/configuration.md).
+- 2026-12-23: CONFIG-8 split out of CONFIG-6, because each requirement should hold one testable behaviour (#227); [the old text](https://github.com/vixygrey/hexward-mcp/blob/03901baf40b7f299c5e03a2c154c1f8a2f1322b8/docs/requirements/configuration.md).
