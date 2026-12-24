@@ -24,16 +24,18 @@ As a Developer, I want every answer to match my files right now, even after bran
   Check: review of task 4.1.
 - **FRESH-4:** When any tool is about to return a file's lines, outline, symbols, or references, the Index_Validator MUST check that file's size and modification time and re-index it first if they changed.
   Check: the property test `queries_reflect_disk`.
-- **FRESH-5:** While a bulk re-validation is running, the Index_Validator MUST make a query touching a pending file wait for it, up to a configured timeout, after which the query fails with a typed error.
+- **FRESH-5:** While a bulk re-validation is running, the Index_Validator MUST make a query touching a pending file wait for it, up to a configured timeout (default 10 seconds), after which the query fails with a typed error.
   Check: review of task 4.2.
 - **FRESH-6:** If a path is configured as having unreliable timestamps, the Index_Validator MUST compare file hashes instead.
   Check: review of task 4.2.
-- **FRESH-7:** When a file changes other than through Hexward, the Ledger MUST drop every session's served lines for that file and the MCP_Adapter MUST include a notice naming the file in each affected session's next result.
+- **FRESH-7:** When a file changes other than through Hexward, the Ledger MUST drop every session's served lines for that file.
   Check: the property test `queries_reflect_disk`.
 - **FRESH-8:** While a file is racy (its stored modification time is not older than the check that recorded it by at least the filesystem's timestamp granularity), the Index_Validator MUST compare its hash on every check ([freshness](../decisions/freshness.md)).
   Check: the property test `queries_reflect_disk`.
 - **FRESH-9:** When the Index_Validator has validated every tracked file and no file changed during that validation, the Index_Validator MUST leave the file, symbol, reference, and import rows equal to those a fresh indexing of the current tree would record, apart from row ids ([freshness](../decisions/freshness.md)).
   Check: the property tests `file_operations_keep_the_index_one_to_one` and `the_index_equals_a_fresh_index`.
+- **FRESH-10:** When a file changes other than through Hexward, the MCP_Adapter MUST include a notice naming the file in the next result of each session that had been served lines of it.
+  Check: the property test `queries_reflect_disk`.
 
 ## Non-goals
 
@@ -48,3 +50,4 @@ As a Developer, I want every answer to match my files right now, even after bran
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, and FRESH-6 and FRESH-8 open in the EARS form, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/freshness.md).
 - 2026-12-22: FRESH-9 states that a validated index equals a fresh indexing, and the property Checks name their planned tests, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/freshness.md).
+- 2026-12-23: FRESH-10 split out of FRESH-7; and FRESH-5 gives each bound a value or a link, because each requirement should hold one testable behaviour (#227); [the old text](https://github.com/vixygrey/hexward-mcp/blob/03901baf40b7f299c5e03a2c154c1f8a2f1322b8/docs/requirements/freshness.md).

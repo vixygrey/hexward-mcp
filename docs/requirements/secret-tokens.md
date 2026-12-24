@@ -26,16 +26,18 @@ As a Developer, I want secrets kept out of my agent's view without breaking its 
   Check: the property test `tokenization_round_trips`.
 - **SECRET-5:** If inbound content contains a token-shaped string not in the session's vault, the Pipeline MUST reject the change set.
   Check: the property test `unknown_tokens_are_rejected`.
-- **SECRET-6:** The Tokenizer MUST detect common key and token formats, private keys, connection strings with credentials, and high-entropy values in assignment context, and MUST skip values matching the project allowlist.
+- **SECRET-6:** The Tokenizer MUST detect cloud provider keys, API tokens, JWTs, private key blocks, connection strings and URLs with credentials, and values of at least 20 characters whose Shannon entropy over their characters is at least 4.0 bits per character in assignment or string-literal context, and MUST skip values matching the project allowlist.
   Check: review of task 16.1.
 - **SECRET-7:** When a served line contains a token, the Ledger MUST record the hash of the original line, not the tokenized line.
   Check: the property test `tokenization_round_trips`.
-- **SECRET-8:** The Tokenizer MUST escape literal token-shaped text in served content by doubling its opening bracket, and the Pipeline MUST unescape it inbound, so that such text round-trips byte-exactly.
+- **SECRET-8:** The Tokenizer MUST escape literal token-shaped text in served content by doubling its opening bracket.
   Check: the property test `tokenization_round_trips`.
 - **SECRET-9:** The Tokenizer MUST tokenize a secret that spans several lines line by line, so that served line numbers equal disk line numbers.
   Check: the property test `tokenization_round_trips`.
 - **SECRET-10:** When a session ends, the Tokenizer MUST keep its vault in Daemon memory only for the ledger resume window, give a session resumed by the same label that vault, and otherwise reject tokens whose tag or number is unknown.
   Check: the property test `unknown_tokens_are_rejected`.
+- **SECRET-11:** The Pipeline MUST unescape escaped token-shaped text in inbound content before checking tokens under SECRET-5, so that literal token-shaped text round-trips byte-exactly (SECRET-8).
+  Check: the property test `tokenization_round_trips`.
 
 ## Non-goals
 
@@ -51,3 +53,4 @@ As a Developer, I want secrets kept out of my agent's view without breaking its 
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/secret-tokens.md).
 - 2026-12-22: the property Checks name their planned property tests instead of design property numbers, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/secret-tokens.md).
+- 2026-12-23: SECRET-11 split out of SECRET-8; and SECRET-6 gives each bound a value or a link, because each requirement should hold one testable behaviour (#227); [the old text](https://github.com/vixygrey/hexward-mcp/blob/03901baf40b7f299c5e03a2c154c1f8a2f1322b8/docs/requirements/secret-tokens.md).
