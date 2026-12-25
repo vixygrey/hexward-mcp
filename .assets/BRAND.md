@@ -38,7 +38,7 @@ Use the PNGs, not the SVGs, in READMEs, because SVG text depends on the viewer's
 - The GitHub description starts with the glyph, then the hook, then a plain sentence saying what the project is.
 - Keep it dry and witty rather than edgy: "unholy by night," not horror.
 - The theme never hides technical facts. Commands, APIs, errors, and machine-readable output stay plain.
-- Hexward's voice, vocabulary, and status glyphs live in [The Book of Shadows](../docs/experience.md), and the [identity rules](../AGENTS.md#identity-rules) decide where the theme may appear.
+- Hexward's voice, vocabulary, and status glyphs live in [The Book of Shadows](../docs/experience.md), and the [identity rules](../docs/identity-rules.md) decide where the theme may appear.
 - Errors, approval prompts, safety notices, and everything a model reads stay plain in every voice.
 
 ## Palette, typography, and layout
