@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: []
-areas: [anchors, approvals, change-sets, codemods, configuration, context, daemon, diagnostics, evidence-export, freshness, gate-pipeline, grep, hooks, impact, indexing, leases, library, local-only, logbook, map-and-outline, mcp-server, packs, references, review, rules, secret-tokens, stats, store, structural-index, symbol-edits, symbol-grounding, undo, verification, voice, watch]
+areas: [anchors, approvals, change-sets, codemods, configuration, context, daemon, diagnostics, evidence-export, freshness, gate-pipeline, grep, hooks, impact, indexing, leases, library, local-only, logbook, map-and-outline, mcp-server, packs, pre-apply-checks, references, review, rules, secret-tokens, stats, store, structural-index, symbol-edits, symbol-grounding, undo, verification, voice, watch]
 ---
 
 # Testing Strategy

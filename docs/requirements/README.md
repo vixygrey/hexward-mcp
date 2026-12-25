@@ -49,7 +49,8 @@ They have only `Check:` lines until their capability is built; the pull request 
 | [Packaging](packaging.md) | `PKG` | all | 6 | no |
 | [Rules engine](rules.md) | `RULES` | M1 | 9 | no |
 | [Gate pipeline](gate-pipeline.md) | `PIPE` | M0 | 9 | yes |
-| [Verification commands](verification.md) | `VERIFY` | M1 | 15 | no |
+| [Verification commands](verification.md) | `VERIFY` | M1 | 12 | no |
+| [Pre-apply checks](pre-apply-checks.md) | `PRECHECK` | M1 | 6 | no |
 | [Undo points](undo.md) | `UNDO` | M1 | 8 | no |
 | [Host hooks and host setup](hooks.md) | `HOOK` | M1 | 14 | yes |
 | [Approvals](approvals.md) | `APPROVE` | M1 | 10 | yes |
@@ -97,7 +98,8 @@ Each criterion kept its number: criterion 12.4 is `ANCHOR-4`.
 | Requirement 20, criteria 20.1 to 20.6 | [packaging](packaging.md), `PKG-1` to `PKG-6` |
 | Requirement 21, criteria 21.1 to 21.9 | [rules](rules.md), `RULES-1` to `RULES-9` |
 | Requirement 22, criteria 22.1 to 22.9 | [gate-pipeline](gate-pipeline.md), `PIPE-1` to `PIPE-9` |
-| Requirement 23, criteria 23.1 to 23.15 | [verification](verification.md), `VERIFY-1` to `VERIFY-15` |
+| Requirement 23, criteria 23.1 to 23.11 | [verification](verification.md), `VERIFY-1` to `VERIFY-11` |
+| Requirement 23, criteria 23.12 to 23.15 | [pre-apply-checks](pre-apply-checks.md), `PRECHECK-1` to `PRECHECK-4` |
 | Requirement 24, criteria 24.1 to 24.8 | [undo](undo.md), `UNDO-1` to `UNDO-8` |
 | Requirement 25, criteria 25.1 to 25.14 | [hooks](hooks.md), `HOOK-1` to `HOOK-14` |
 | Requirement 26, criteria 26.1 to 26.10 | [approvals](approvals.md), `APPROVE-1` to `APPROVE-10` |

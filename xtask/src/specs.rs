@@ -153,8 +153,16 @@ pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
             .map(|(path, text)| (path.as_str(), text.as_str())),
     );
     documents.push((TASKS, &docs.tasks));
-    for (path, text) in documents {
-        check_prose_references(path, text, &prefixes, &ids, &mut findings)?;
+    let retired = retired_ids(&docs.areas)?;
+    let no_retired = BTreeSet::new();
+    for (index, (path, text)) in documents.into_iter().enumerate() {
+        // Only a requirement area's History may name a retired ID.
+        let allowed = if index < docs.areas.len() {
+            &retired
+        } else {
+            &no_retired
+        };
+        check_prose_references(path, text, &prefixes, &ids, allowed, &mut findings)?;
     }
     check_groups(&groups, &mut findings);
     Ok(findings)
@@ -584,23 +592,62 @@ fn check_requirement_checks(
     Ok(())
 }
 
+/// The IDs an area's History retires, as `retired VERIFY-12, now …` (Muniment's
+/// requirement-ids): the lowercase word `retired`, a space, and the ID. What follows is
+/// not checked, since an ID can be retired with nothing in its place.
+fn retired_ids(areas: &[(String, String)]) -> Result<BTreeSet<String>, XtaskError> {
+    let retired = pattern(r"\bretired ([A-Z][A-Z0-9]*-\d+)\b")?;
+    let mut ids = BTreeSet::new();
+    for (_, text) in areas {
+        for line in history_lines(text) {
+            ids.extend(retired.captures_iter(line).map(|caps| caps[1].to_string()));
+        }
+    }
+    Ok(ids)
+}
+
+/// Whether each line of `text` is in its History section, which runs from a line that
+/// is exactly `## History` to the next heading of level 1 or 2.
+fn in_history(text: &str) -> Vec<bool> {
+    let mut inside = false;
+    text.lines()
+        .map(|line| {
+            let line = line.trim_end();
+            if line.starts_with("# ") || line.starts_with("## ") {
+                inside = line == "## History";
+            }
+            inside
+        })
+        .collect()
+}
+
+fn history_lines(text: &str) -> impl Iterator<Item = &str> {
+    text.lines()
+        .zip(in_history(text))
+        .filter_map(|(line, inside)| inside.then_some(line))
+}
+
 /// References such as "ANCHOR-8" in prose, numbered property references, which no longer
-/// exist, and requirement citations that still use the former `N.M` numbering.
+/// exist, and requirement citations that still use the former `N.M` numbering. The
+/// History section may name an ID in `retired`; nothing else may.
 fn check_prose_references(
     path: &str,
     text: &str,
     prefixes: &BTreeSet<&str>,
     ids: &BTreeSet<String>,
+    retired: &BTreeSet<String>,
     findings: &mut Vec<Finding>,
 ) -> Result<(), XtaskError> {
     let id = pattern(r"\b([A-Z][A-Z0-9]*)-\d+\b")?;
     let former = pattern(r"\bRequirements?:?\s+\d")?;
     let numbered_property = pattern(r"\bPropert(?:y|ies)\s+\d+")?;
+    let history = in_history(text);
     for (index, line) in text.lines().enumerate() {
         let location = format!("{path}:{}", index + 1);
         for caps in id.captures_iter(line) {
             let whole = caps.get(0).map_or("", |m| m.as_str());
-            if prefixes.contains(&caps[1]) && !ids.contains(whole) {
+            let recorded = history[index] && retired.contains(whole);
+            if prefixes.contains(&caps[1]) && !ids.contains(whole) && !recorded {
                 findings.push(Finding::new(
                     Check::Specs,
                     location.clone(),
@@ -757,6 +804,36 @@ As a Developer, I want a daemon.
     fn consistent_documents_pass() {
         let found = problems(&docs(AREA_OK, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert!(found.is_empty(), "{found:?}");
+    }
+
+    #[test]
+    fn a_retired_id_may_be_named_only_in_a_history() {
+        let history = "\n## History\n\n- 2026-12-25: retired DAEMON-4, now DAEMON-3, because it moved (#1).\n";
+        let area = format!("{AREA_OK}{history}");
+        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        assert!(found.is_empty(), "{found:?}");
+        let design = format!("{DESIGN_OK}See DAEMON-4.\n");
+        let found = problems(&docs(&area, &design, TASKS_OK, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-4, which does not exist");
+        let unretired = format!("{AREA_OK}\n## History\n\n- 2026-12-25: DAEMON-4 moved (#1).\n");
+        let found = problems(&docs(&unretired, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-4, which does not exist");
+        let body = area.replace(
+            "THE Daemon MUST log.",
+            "THE Daemon MUST log, as DAEMON-4 did.",
+        );
+        let found = problems(&docs(&body, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-4, which does not exist");
+        let design = format!("{DESIGN_OK}\n## History\n\nDAEMON-4.\n");
+        let found = problems(&docs(&area, &design, TASKS_OK, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-4, which does not exist");
+        let after = format!("{area}\n## Notes\n\nDAEMON-4.\n");
+        let found = problems(&docs(&after, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-4, which does not exist");
+        let elsewhere =
+            format!("{AREA_OK}\n## Notes\n\nretired DAEMON-4\n\n## History\n\n- DAEMON-4 moved.\n");
+        let found = problems(&docs(&elsewhere, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-4, which does not exist");
     }
 
     #[test]

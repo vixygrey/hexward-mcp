@@ -205,9 +205,9 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 11.5 Property test: `untrusted_configuration_neither_runs_commands_nor_loosens_safety`
     - _Validates: CONFIG-6, CONFIG-8, VERIFY-9, VERIFY-10_
   - [ ] 11.6 Implement pre-apply checks: `[[pre_apply]]` declarations, the `PreApply` gate between rules and approval, the input with resolved paths on standard input, fail-closed rejection with trimmed output, and the published input schema
-    - _Requirements: PIPE-1, VERIFY-12, VERIFY-13, VERIFY-14, VERIFY-15_
+    - _Requirements: PIPE-1, PRECHECK-1, PRECHECK-2, PRECHECK-3, PRECHECK-4, PRECHECK-5, PRECHECK-6_
   - [ ] 11.7 Property test: `pre_apply_checks_see_every_path_and_refuse_before_apply`
-    - _Validates: PIPE-3, VERIFY-13, VERIFY-14_
+    - _Validates: PIPE-3, PRECHECK-2, PRECHECK-3, PRECHECK-5_
 
 - [ ] 12. Undo (M1)
   - Depends on: 6
