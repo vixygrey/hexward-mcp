@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: [logbook]
-areas: [anchors, approvals, change-sets, codemods, configuration, context, daemon, freshness, gate-pipeline, grep, hooks, leases, local-only, logbook, read, rules, secret-tokens, store, symbol-grounding, undo, verification]
+areas: [anchors, approvals, change-sets, codemods, configuration, context, daemon, freshness, gate-pipeline, grep, hooks, leases, local-only, logbook, pre-apply-checks, read, rules, secret-tokens, store, symbol-grounding, undo, verification]
 ---
 
 # Data models and error handling
@@ -179,7 +179,7 @@ Principles:
 | Change set touches a protected path | Require approval, or reject for `.hexward/` and `.git/` | RULES-8, RULES-9 |
 | Apply journal entry left `applying` at start | Roll back; report paths changed since | PIPE-8 |
 | Untrusted declared command | Skip it; report with a `hexward trust` hint | VERIFY-9, VERIFY-10 |
-| Pre-apply check fails, times out, cannot start, or is untrusted | Reject before approval and apply; name the check and return its trimmed output | VERIFY-14 |
+| Pre-apply check fails, times out, cannot start, or is untrusted | Reject before approval and apply; name the check and return its trimmed output | PRECHECK-3 |
 | Decision without a developer channel or code | Reject and log | APPROVE-8, APPROVE-9 |
 | Token with unknown tag or number | Reject | SECRET-10 |
 | Logbook shorter than a recorded head | Report tampering | LOG-4 |

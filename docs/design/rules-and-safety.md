@@ -1,7 +1,7 @@
 ---
 status: planned
 decisions: [decision-channel, logbook, malefica-boundary, native-writes, secret-tokens, undo]
-areas: [approvals, codemods, context, diagnostics, evidence-export, hooks, impact, leases, local-only, logbook, packs, rules, secret-tokens, stats, undo, verification, watch]
+areas: [approvals, codemods, context, diagnostics, evidence-export, hooks, impact, leases, local-only, logbook, packs, pre-apply-checks, rules, secret-tokens, stats, undo, verification, watch]
 ---
 
 # Rules, safety, and insight components
@@ -41,7 +41,7 @@ pub enum ChangeKind { Modify, Create, Delete, Move }
 - Each command runs via the platform shell in its own process group, with the configured timeout; output is captured, trimmed, and passed to the Diagnostics_Mapper from M3.
 - Commands with `wait = false` run on a background task; the edit result carries `verification: Pending { id }`, and the outcome is attached as a notice to the session's next tool result and returned by `verify` (VERIFY-11).
 - Selection template example: `cargo test {tests}` where `{tests}` expands to affected test names; without a template, the full command runs.
-- **Pre-apply checks ([malefica-boundary](../decisions/malefica-boundary.md), VERIFY-12 to VERIFY-15):** the Verifier registers the `PreApply` gate. It builds one `PreApplyInput` from the resolved change set, then runs each `[[pre_apply]]` entry in declaration order the same way as a verification command, with the input on standard input. A project without checks pays nothing; the per-change-set cost of starting checks is a target the M1 benchmark gate measures, not a measured figure.
+- **Pre-apply checks ([malefica-boundary](../decisions/malefica-boundary.md), PRECHECK-1 to PRECHECK-4):** the Verifier registers the `PreApply` gate. It builds one `PreApplyInput` from the resolved change set, then runs each `[[pre_apply]]` entry in declaration order the same way as a verification command, with the input on standard input. A project without checks pays nothing; the per-change-set cost of starting checks is a target the M1 benchmark gate measures, not a measured figure.
 - Pre-apply paths are repository-relative with `/` separators, sorted, and listed once; symbol edits contribute the paths `Resolve` found, undos the paths in their undo point, and codemods (M3) the paths in their preview.
 - A pre-apply check's non-zero exit, signal, timeout, spawn failure, or untrusted declaration yields `GateResult::Reject` with error code `pre_apply_check_failed`, the check name, and the trimmed output; from M2, that output passes through tokenization like any model-facing text.
 - The JSON Schema for `PreApplyInput` is generated with `schemars` and published under `docs/schemas/pre-apply-v<N>.json` when M1 ships.
