@@ -20,7 +20,7 @@ Work proceeds through [docs/tasks.md](docs/tasks.md) in order.
 | Anything | [docs/vision.md](docs/vision.md), [docs/overview.md](docs/overview.md) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/) |
 | Scope or milestones | [docs/roadmap.md](docs/roadmap.md) |
-| Any user-facing text, CLI output, or tool result wording | [docs/experience.md](docs/experience.md) (normative), the [Identity rules](#identity-rules) below with the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules), and the [brand guide](.assets/BRAND.md) |
+| Any user-facing text, CLI output, or tool result wording | [docs/experience.md](docs/experience.md) (normative), the [identity rules](docs/identity-rules.md) shared with Malefica, with the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules), and the [brand guide](.assets/BRAND.md) |
 | Security or privacy behavior | [docs/threat-model.md](docs/threat-model.md) |
 | Requirements, design, or tasks | All three, together: [requirements](docs/requirements/README.md), [design](docs/design/README.md), and [tasks](docs/tasks.md), and Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) |
 | Terminology | [docs/glossary.md](docs/glossary.md) |
@@ -68,26 +68,7 @@ Invariants to preserve on every change:
 - State targets as targets and measurements as measurements. Never present an unmeasured figure as a result.
 - Put costs and limitations next to the feature they belong to. Be candid about weak defenses.
 - Plain, direct language. Avoid "magic", "seamless", "simply", "just", and "AI-powered".
-- Follow the vocabulary in `docs/experience.md` (The Book of Shadows): every themed word (ward, tome, pact, oath, seal, grimoire, coven, scry) has a plain meaning nearby, and the [Identity rules](#identity-rules) below decide where the theme may appear.
-
-## Identity rules
-
-Where the theme may appear in every room is set by the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules), kept in Muniment's master guide; Hexward follows them, and the rules below add to them, stricter ([identity](docs/decisions/identity.md)).
-Hexward shares these rules with Malefica.
-Malefica's `AGENTS.md` carries the same rule text.
-Change them in both repositories together.
-
-1. Identifiers stay plain. Package, crate, executable, file, and directory names, configuration keys, environment variables, tool names, JSON fields, and error codes use the project name or a plain word, never a themed word.
-2. Model-facing text stays plain. Tool names, tool descriptions, input schemas, tool results, resource contents, and hook messages contain no themed word.
-3. Plain command names are primary. Help text, shell completions, and documents lead with the plain name, and a themed name is only an alias that works the same way.
-4. Install and setup instructions use only the plain command name, because people copy them from registries and host documentation.
-5. Commands that other programs call have no themed alias.
-6. Labels are plain. Use the GitHub default name where one exists, so `good first issue` and `help wanted` keep working.
-7. Text that asks a person to act is plain in every voice. Errors, approval prompts, and safety notices contain no themed word. A glyph may stay when it has an ASCII fallback and states nothing the text does not also state. A label on a value the person reads, not follows, may keep its themed name, as Hexward's true name does.
-8. The theme lives where a person is informed rather than asked: status, feeds, recaps, idle messages, document titles, issue template names, and release names.
-9. Every themed word has a plain meaning, shown near its first use on a page.
-10. A themed word has one meaning across both projects, or appears in only one of them.
-11. The theme never makes light of real people who were persecuted, tortured, or executed.
+- Follow the vocabulary in `docs/experience.md` (The Book of Shadows): every themed word (ward, tome, pact, oath, seal, grimoire, coven, scry) has a plain meaning nearby, and the [identity rules](docs/identity-rules.md) decide where the theme may appear.
 
 ## Checks to run
 
