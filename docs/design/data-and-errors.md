@@ -162,6 +162,7 @@ Principles:
 | Stale line, no unique relocation | Reject as stale | ANCHOR-5 |
 | Create on existing path | Reject | CHANGE-3 |
 | Delete with wrong or missing file token | Reject | CHANGE-4 |
+| Change set replaces or removes a line twice | Reject with `overlapping`, naming each line's file and number and the edits that target it | CHANGE-10 |
 | Invalid configuration | Report file, key, reason; apply nothing | CONFIG-4 |
 | Blocking rule violation | Reject before apply | RULES-5 |
 | File write failure during apply | Restore files, roll back | PIPE-5 |
