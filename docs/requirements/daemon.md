@@ -26,9 +26,9 @@ As a Developer, I want one Hexward process per repository shared by every agent 
   Check: the property test `one_daemon_per_repository`.
 - **DAEMON-5:** The Daemon MUST accept clients over a local IPC endpoint readable and writable only by the current user.
   Check: review of task 2.2.
-- **DAEMON-6:** The Session_Manager MUST create one session per client connection, with its own ledger and an optional label shown in user-facing output, and MUST let components from later milestones attach their own per-session state.
+- **DAEMON-6:** The Session_Manager MUST create one session per client connection the Daemon accepts, with its own ledger and an optional label shown in user-facing output, and MUST let components from later milestones attach their own per-session state.
   Check: review of task 2.3.
-- **DAEMON-7:** When no client has been connected for the configured idle period (default 10 minutes), the Daemon MUST checkpoint the store and exit.
+- **DAEMON-7:** When no accepted client has been connected for the configured idle period (default 10 minutes), the Daemon MUST checkpoint the store and exit.
   Check: review of task 2.2.
 - **DAEMON-8:** When a session ends, the Session_Manager MUST notify every component that attached per-session state, so that each releases it (for example the token vault in SECRET-10 and leases in LEASE-6).
   Check: review of task 2.3.
@@ -38,6 +38,10 @@ As a Developer, I want one Hexward process per repository shared by every agent 
   Check: review of task 2.2.
 - **DAEMON-11:** When a client finds a running Daemon from a different build, the client MUST connect if their protocol versions are compatible, ask the Daemon to restart from the client's build once no session is connected, and otherwise fail with a typed error naming both versions.
   Check: review of task 2.2.
+- **DAEMON-12:** If the user a connecting client runs as, which the operating system reports as the socket peer's effective user ID on Linux and the pipe client's token user SID on Windows (PKG-5), differs from the Daemon process's own, the Daemon MUST close the connection without reading or sending any bytes and without creating a session ([daemon](../decisions/daemon.md)).
+  Check: the property test `clients_of_other_users_are_refused`.
+- **DAEMON-13:** If the operating system can't report a connecting client's user, the Daemon MUST close the connection without reading or sending any bytes and without creating a session ([daemon](../decisions/daemon.md)).
+  Check: the property test `clients_of_other_users_are_refused`.
 
 ## Non-goals
 
@@ -53,3 +57,4 @@ As a Developer, I want one Hexward process per repository shared by every agent 
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/daemon.md).
 - 2026-12-22: the property Checks name their planned property tests instead of design property numbers, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/daemon.md).
+- 2026-12-27: DAEMON-12 and DAEMON-13 refuse clients of other users, and clients whose user can't be read, because THREAT-18's ward named a peer credential check that no requirement asked for; DAEMON-6 and DAEMON-7 count only accepted clients (#239); [the old text](https://github.com/vixygrey/hexward-mcp/blob/2a55297def80865e65f6ad571b0969c1e2fe9a1a/docs/requirements/daemon.md).

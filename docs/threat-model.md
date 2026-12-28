@@ -50,7 +50,7 @@ The adversaries are an agent that is wrong, confused, or steered, hostile reposi
 | THREAT-15 | The Siren | Prompt injection in repository content steers the agent into a harmful change | security | RULES-3, RULES-5, APPROVE-1, APPROVE-8 | Rules, approvals, and review apply regardless of why the agent proposed the change | Moderate: Hexward constrains actions, not intent |
 | THREAT-16 | The Grave-Robber | Undo overwrites the developer's later edits | safety | UNDO-3, UNDO-7, UNDO-8 | Hash check and confirmation before restore ([undo](decisions/undo.md)) | Strong |
 | THREAT-17 | The Palimpsest | Logbook is altered or truncated to hide an action | security | LOG-2, LOG-4, LOG-6, LOG-7, EVIDENCE-2 | Hash chain in its own store; chain heads recorded outside the repository; chain hashes carried in the evidence export ([logbook](decisions/logbook.md)) | Tamper-evident up to the last recorded head, not tamper-proof; anchoring outside the machine is the job of a provenance tool |
-| THREAT-18 | The Stranger at the Door | Another local process talks to the daemon | security | DAEMON-5, POLISH-3 | IPC endpoint permissions restricted to the user; peer credential check where the platform supports it, which no requirement asks for yet (#239) | Moderate |
+| THREAT-18 | The Stranger at the Door | Another local process talks to the daemon | security | DAEMON-5, DAEMON-12, DAEMON-13, POLISH-3 | IPC endpoint permissions restricted to the user; every connection's user checked against the daemon's own | Moderate: a process running as the developer is let in |
 
 ## Out of scope
 
@@ -65,3 +65,4 @@ The adversaries are an agent that is wrong, confused, or steered, hostile reposi
 ## History
 
 - 2026-12-25: first recorded, with plain IDs and the requirements that counter each threat (#238).
+- 2026-12-27: THREAT-18's peer credential check cites DAEMON-12, and its strength says what it still lets in (#239); [the old text](https://github.com/vixygrey/hexward-mcp/blob/2a55297def80865e65f6ad571b0969c1e2fe9a1a/docs/threat-model.md).

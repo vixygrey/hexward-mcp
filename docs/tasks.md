@@ -34,13 +34,15 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 2.1 Define the IPC protocol, envelope, error codes, and schema versioning in `hexward-protocol`
     - _Requirements: MCP-4, MCP-5, MCP-6_
   - [ ] 2.2 Implement root detection, the daemon lock, startup, endpoint permissions, client auto-start, build-mismatch restarts, and idle exit
-    - _Requirements: DAEMON-1, DAEMON-2, DAEMON-3, DAEMON-4, DAEMON-5, DAEMON-7, DAEMON-10, DAEMON-11_
+    - _Requirements: DAEMON-1, DAEMON-2, DAEMON-3, DAEMON-4, DAEMON-5, DAEMON-7, DAEMON-10, DAEMON-11, DAEMON-12, DAEMON-13_
   - [ ] 2.3 Implement the Session_Manager with per-session state and labels
     - _Requirements: DAEMON-6, DAEMON-8, DAEMON-9_
   - [ ] 2.4 Property test: `one_daemon_per_repository`
     - _Validates: DAEMON-1, DAEMON-2, DAEMON-3, DAEMON-4_
   - [ ] 2.5 Property test: `envelopes_are_always_well_formed`
     - _Validates: MCP-4, MCP-5_
+  - [ ] 2.6 Property test: `clients_of_other_users_are_refused`
+    - _Validates: DAEMON-12, DAEMON-13_
 
 - [ ] 3. Walking, tiers, and the structural index (M0)
   - Depends on: 1

@@ -37,7 +37,7 @@ pub struct Envelope<T> {
 }
 ```
 
-- Frames are length-prefixed JSON over a Unix domain socket (named pipe on Windows), with the socket in the platform runtime or cache directory, named by a hash of the canonical repository path, mode `0600`, and peer user checked where the platform allows.
+- Frames are length-prefixed JSON over a Unix domain socket (named pipe on Windows), with the socket in the platform runtime or cache directory, named by a hash of the canonical repository path, mode `0600`, and every connection's peer user checked against the daemon's own before any bytes are read (DAEMON-12, DAEMON-13).
 - `Hello` negotiates the protocol version and opens a session.
 - Model-facing payloads have a text rendering (compact, anchored lines) and a JSON rendering; the MCP_Adapter chooses per client capability.
 
