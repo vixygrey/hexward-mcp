@@ -118,7 +118,7 @@ A task that builds part of an anchored requirement area (see [docs/requirements/
   - [ ] 6.7 Property test: `stale_edits_are_rejected_or_uniquely_relocated`
     - _Validates: ANCHOR-4, ANCHOR-5, ANCHOR-9_
   - [ ] 6.8 Property test: `edits_match_the_line_model`
-    - _Validates: CHANGE-1, CHANGE-6, CHANGE-9, SYMEDIT-3, CHANGE-8_
+    - _Validates: CHANGE-1, CHANGE-6, CHANGE-9, SYMEDIT-3, CHANGE-8, CHANGE-10, CHANGE-11, CHANGE-12_
   - [ ] 6.9 Property test: `change_sets_are_all_or_nothing`
     - _Validates: CHANGE-2, PIPE-3, PIPE-4, PIPE-5, PIPE-7, PIPE-8_ (journal entries are asserted from M0 and logbook entries from M2)
   - [ ] 6.10 Property test: `file_operations_keep_the_index_one_to_one`
