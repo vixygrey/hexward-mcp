@@ -11,13 +11,13 @@ All of them share one palette, one type system, and one voice, set in the estate
 | | |
 | --- | --- |
 | **Name** | Hexward |
-| **Room** | *the wards* |
+| **Room** | *the scrying room* |
 | **Glyph** | 🔮 |
 | **Hook** | Every line warded. |
 
-**Motif.** The Hexward mark from [identity](../docs/decisions/identity.md), a unicursal hexagram sigil inside a hexagon with a crescent at its heart, glowing crimson on the estate night.
+**Motif.** The Hexward mark from [identity](../docs/decisions/identity.md), a unicursal hexagram sigil inside a hexagon with a crescent at its heart, glowing leaf green on the estate night.
 
-**Why.** Hexward's wards are its project rules, which keep an agent's edits inside their bounds.
+**Why.** The scrying room is where Hexward reads code as it really is, and its wards, the project rules, keep an agent's edits inside their bounds.
 
 ## Assets
 
@@ -27,10 +27,19 @@ The artwork lives in `.assets/`, at the repository root.
 | --- | --- | --- |
 | `hexward-masthead.png` | 2400×600 (4:1, 2× density) | Top of the README |
 | `social-preview.png` | 1280×640 (2:1) | Repository settings, social preview |
-| `hexward-masthead.svg`, `social-preview.svg` | Sources | Editable artwork |
+| `hexward-masthead.svg`, `social-preview.svg` | Sources | What `frame` draws |
 | `sigil.svg` | Vector | The small mark, where the masthead would lose detail |
 
-Render the sources with `rsvg-convert -w 2400 -h 600 .assets/hexward-masthead.svg -o .assets/hexward-masthead.png` and `rsvg-convert -w 1280 -h 640 .assets/social-preview.svg -o .assets/social-preview.png`, with Liberation Serif and Liberation Sans installed.
+[Gildframe](https://github.com/vixygrey/gildframe) draws them with `gildframe frame --motif hexward-mcp`.
+Redraw them, from the repository's root, with:
+
+```sh
+gildframe frame --motif hexward-mcp --name Hexward --room "the scrying room" --tagline "Every line warded." > .assets/hexward-masthead.svg
+gildframe frame --motif hexward-mcp --name Hexward --room "the scrying room" --tagline "Every line warded." --png > .assets/hexward-masthead.png
+gildframe frame --size social --motif hexward-mcp --name Hexward --room "the scrying room" --tagline "Every line warded." > .assets/social-preview.svg
+gildframe frame --size social --motif hexward-mcp --name Hexward --room "the scrying room" --tagline "Every line warded." --png > .assets/social-preview.png
+```
+
 Use the PNGs, not the SVGs, in READMEs, because SVG text depends on the viewer's installed fonts.
 
 ## Voice
