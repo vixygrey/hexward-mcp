@@ -1,25 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 640" width="1280" height="640">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="title">
+<!-- Drawn by gildframe frame with the `hexward-mcp` motif, the `estate` palette and seed 6084801124125972684. -->
+<title id="title">Hexward, the scrying room</title>
 <defs>
- <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14060b"/><stop offset="1" stop-color="#3d0716"/></linearGradient>
- <radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6ece4"/><stop offset=".7" stop-color="#f1d9de"/><stop offset="1" stop-color="#f1d9de" stop-opacity="0"/></radialGradient>
- <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c2185b" stop-opacity=".55"/><stop offset="1" stop-color="#c2185b" stop-opacity="0"/></radialGradient>
- <path id="petal" d="M0,-9 C6,-9 9,-3 0,9 C-9,-3 -6,-9 0,-9 Z" fill="#f4b6c2"/>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2423"/><stop offset="1" stop-color="#41504A"/></linearGradient>
+<radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F8F8F2"/><stop offset=".7" stop-color="#F8F8F2"/><stop offset="1" stop-color="#F8F8F2" stop-opacity="0"/></radialGradient>
+<path id="petal" d="M0 -10 C7 -10 10 -3 0 10 C-10 -3 -7 -10 0 -10 Z" fill="#FFC2EC"/>
+<filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="mist" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.0026666666666666666 0.02" numOctaves="3" seed="2147"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.75" result="wisps"/><feFlood flood-color="#D5ECDC"/><feComposite in2="wisps" operator="in"/></filter>
+<filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5139"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.25" result="noise"/><feComponentTransfer in="noise" result="specks"><feFuncA type="discrete" tableValues="0 .5 1"/></feComponentTransfer><feFlood flood-color="#F8F8F2"/><feComposite in2="specks" operator="in"/></filter>
+<linearGradient id="mist-down" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F8F2" stop-opacity="0"/><stop offset="1" stop-color="#F8F8F2"/></linearGradient>
+<linearGradient id="mist-across" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F8F8F2" stop-opacity="0"/><stop offset=".3" stop-color="#F8F8F2"/></linearGradient>
+<mask id="mist-fade"><rect x="566.5" y="455" width="713.5" height="135" fill="url(#mist-down)"/></mask>
+<mask id="mist-edge"><rect x="566.5" y="455" width="713.5" height="135" fill="url(#mist-across)"/></mask>
 </defs>
 <rect width="1280" height="640" fill="url(#sky)"/>
-<circle cx="990" cy="320" r="270" fill="url(#glow)"/>
-<polygon points="990.0,105.0 1176.2,212.5 1176.2,427.5 990.0,535.0 803.8,427.5 803.8,212.5" fill="#0b0306" stroke="#c2185b" stroke-width="5" stroke-linejoin="round"/>
-<polygon points="990.0,120.0 1163.2,220.0 1163.2,420.0 990.0,520.0 816.8,420.0 816.8,220.0" fill="none" stroke="#f4b6c2" stroke-width="1.5" opacity=".6"/>
-<polyline points="990.0,150.0 842.8,405.0 1137.2,235.0 990.0,490.0 842.8,235.0 1137.2,405.0 990.0,150.0" fill="none" stroke="#c2185b" stroke-width="7" stroke-linejoin="round"/>
-<circle cx="990" cy="320" r="34" fill="#f6ece4"/><circle cx="1004" cy="312" r="30" fill="#0b0306"/><g opacity=".8">
-<use xlink:href="#petal" transform="translate(690 110) rotate(35) scale(1.4)"/>
-<use xlink:href="#petal" transform="translate(620 500) rotate(-50) scale(1.4)"/>
-<use xlink:href="#petal" transform="translate(1235 470) rotate(80) scale(1.4)"/>
-<use xlink:href="#petal" transform="translate(140 540) rotate(10) scale(1.4)"/>
-<use xlink:href="#petal" transform="translate(420 120) rotate(50) scale(1.2)"/>
+<path d="M0 590 L0 489.4 L36 492.6 L72 492.2 L108 495.2 L144 501 L180 527.4 L216 526.1 L252 529.6 L288 514.8 L324 503.9 L360 491.7 L396 497 L432 492.8 L468 483.6 L504 477.1 L540 488.9 L576 500.1 L612 524.1 L648 522.4 L684 520 L720 518.4 L756 514.4 L792 512.8 L828 503.7 L864 483.3 L900 477.8 L936 472 L972 481.3 L1008 502.3 L1044 514.3 L1080 513.9 L1116 509.7 L1152 514.1 L1188 523.8 L1224 529.9 L1260 506.2 L1280 500.7 L1280 590 Z" fill="#161A19" opacity=".28"/>
+<path d="M0 590 L0 556.7 L24 560.1 L48 571.5 L72 572.1 L96 558.5 L120 557.9 L144 551.4 L168 545.1 L192 547 L216 551.5 L240 542.6 L264 544.4 L288 538 L312 544.6 L336 549.2 L360 556.6 L384 570 L408 571.3 L432 561 L456 560 L480 551.6 L504 552.4 L528 558.6 L552 548.7 L576 552.4 L600 542.3 L624 542.6 L648 540.5 L672 538.3 L696 553.2 L720 560 L744 556.7 L768 560.7 L792 561.2 L816 559.4 L840 557.7 L864 565.6 L888 560.6 L912 559.8 L936 551.4 L960 546.2 L984 537 L1008 537.1 L1032 545.8 L1056 547.3 L1080 556.1 L1104 551.5 L1128 558.1 L1152 559.8 L1176 561.7 L1200 571.3 L1224 563.8 L1248 562.7 L1272 558.5 L1280 551.4 L1280 590 Z" fill="#161A19" opacity=".55"/>
+<rect y="590" width="1280" height="50" fill="#161A19"/>
+<g id="motif-hexward-mcp" transform="translate(1010 590) scale(1.5238)">
+<path d="M0 -177 L76.2 -133 L76.2 -45 L0 -1 L-76.2 -45 L-76.2 -133 Z" fill="#161A19" stroke="#F8F8F2" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M0 -159 L60.6 -54 L-60.6 -124 L0 -19 L60.6 -124 L-60.6 -54 Z" fill="none" stroke="#A8E88F" stroke-width="4" stroke-linejoin="round" opacity=".7" filter="url(#glow)"/>
+<path d="M0 -159 L60.6 -54 L-60.6 -124 L0 -19 L60.6 -124 L-60.6 -54 Z" fill="none" stroke="#A8E88F" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M-3 -100 A11 11 0 1 1 -3 -78 A13.8 13.8 0 0 0 -3 -100 Z" fill="#F8F8F2"/>
 </g>
-<rect x="0" y="590" width="1280" height="50" fill="#0b0306"/>
-<text x="90" y="300" font-family="Liberation Serif, serif" font-size="112" fill="#f6ece4" letter-spacing="3">Hexward</text>
-<text x="96" y="362" font-family="Liberation Serif, serif" font-size="34" font-style="italic" fill="#f4b6c2" letter-spacing="4">the wards</text>
-<line x1="96" y1="395" x2="600" y2="395" stroke="#c2185b" stroke-width="3"/>
-<text x="96" y="445" font-family="Liberation Sans, sans-serif" font-size="26" fill="#d9c3c8">Every line warded</text>
+<g mask="url(#mist-edge)"><rect x="566.5" y="455" width="713.5" height="135" filter="url(#mist)" mask="url(#mist-fade)" opacity=".35"/></g>
+<use href="#petal" transform="translate(812.1 123.5) rotate(99.6) scale(1.9)" opacity="0.9"/>
+<use href="#petal" transform="translate(638.2 330.5) rotate(274.6) scale(2)" opacity="0.9"/>
+<use href="#petal" transform="translate(810.4 232.5) rotate(290.6) scale(2.3)"/>
+<use href="#petal" transform="translate(580.8 385.5) rotate(116.3) scale(2.3)" opacity="0.9"/>
+<use href="#petal" transform="translate(741.2 164) rotate(107.5) scale(2.6)" opacity="0.8"/>
+<use href="#petal" transform="translate(727.7 374.2) rotate(251.9) scale(2.5)" opacity="0.9"/>
+<rect width="1280" height="640" filter="url(#grain)" opacity=".08"/>
+<text x="90" y="300" font-family="Liberation Serif, serif" font-size="112" letter-spacing="3" fill="#F8F8F2">Hexward</text>
+<text x="96" y="362" font-family="Liberation Serif, serif" font-size="34" font-style="italic" letter-spacing="4" fill="#FFC2EC">the scrying room</text>
+<line x1="96" y1="395" x2="309.9" y2="395" stroke="#A8E88F" stroke-width="3"/>
+<text x="96" y="445" font-family="Liberation Sans, sans-serif" font-size="26" fill="#D5ECDC">Every line warded.</text>
 </svg>

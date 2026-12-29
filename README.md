@@ -1,7 +1,7 @@
 <!-- markdownlint-disable MD013 -->
 <!-- The masthead image deliberately comes before the title, so MD041 (first line must be a heading) does not apply to it. -->
 <!-- markdownlint-disable-next-line MD041 -->
-![Hexward, the wards: the unicursal hexagram sigil inside a hexagon, with a crescent at its heart, glowing crimson on a night sky with drifting blossom petals.](.assets/hexward-masthead.png)
+![Hexward, the scrying room: a masthead Gildframe drew, with the unicursal hexagram sigil inside a hexagon, a crescent at its heart, glowing leaf green, in a deep sage-green night sky, petals drifting, and the tagline: Every line warded.](.assets/hexward-masthead.png)
 
 # 🔮 Hexward
 
