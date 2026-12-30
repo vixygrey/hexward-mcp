@@ -68,7 +68,7 @@ jobs:
         with:
           # The release xtask's markdown check expects. Dependabot moves only the
           # SHA, so a test fails its update until this and RUMDL_VERSION match it.
-          version: "0.4.2"
+          version: "0.4.3"
           install-only: "true"
       - name: Traceability, crate order, links, and Markdown lint
         run: cargo xtask check

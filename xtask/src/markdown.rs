@@ -1,7 +1,7 @@
 //! Markdown lint: runs rumdl over the repository with `.markdownlint.jsonc`'s rules.
 //!
 //! rumdl is a separate program, so this check needs it installed at the version
-//! CI pins: `cargo install rumdl --locked --version 0.4.2`.
+//! CI pins: `cargo install rumdl --locked --version 0.4.3`.
 
 use std::path::Path;
 use std::process::Command;
@@ -11,7 +11,7 @@ use crate::finding::{Check, Finding};
 
 /// The rumdl release this check expects, and CI installs. A test keeps CI's rumdl
 /// action at the same version.
-pub const RUMDL_VERSION: &str = "0.4.2";
+pub const RUMDL_VERSION: &str = "0.4.3";
 
 /// Lints every Markdown file in the repository, honoring `.gitignore`.
 pub fn check(root: &Path) -> Result<Vec<Finding>, XtaskError> {
@@ -57,7 +57,7 @@ fn run_rumdl(root: &Path, args: &[&str]) -> Result<ToolOutput, XtaskError> {
         .output()
         .map_err(|source| XtaskError::ToolMissing {
             tool: "rumdl",
-            install: "cargo install rumdl --locked --version 0.4.2",
+            install: "cargo install rumdl --locked --version 0.4.3",
             source,
         })?;
     Ok(ToolOutput {
