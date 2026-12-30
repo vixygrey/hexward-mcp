@@ -52,7 +52,7 @@ Continuous integration runs `cargo fmt`, `cargo clippy`, and `cargo test` on Lin
 - every property test has exactly one task, and every requirement its `_Validates:_` line lists exists;
 - no task group or crate depends on one from a later milestone, and the crates match the design's workspace table;
 - every requirement reference, and every relative link and heading anchor, points to something that exists;
-- every Markdown file passes the rules in `.markdownlint.jsonc`, checked with rumdl. Install it once with `cargo install rumdl --locked --version 0.4.2`.
+- every Markdown file passes the rules in `.markdownlint.jsonc`, checked with rumdl. Install it once with `cargo install rumdl --locked --version 0.4.3`.
 
 Whether a requirement's wording relies on a later milestone's component is checked in review.
 Run `cargo xtask check` before opening a pull request.

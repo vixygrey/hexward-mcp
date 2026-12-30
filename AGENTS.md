@@ -80,7 +80,7 @@ cargo test --workspace --all-targets --locked -- --list | hedgewitch tend --test
 ```
 
 `cargo xtask check` enforces the invariants above except one: whether a requirement's wording relies on a later milestone's component is checked in review.
-Its Markdown lint runs rumdl with the rules in `.markdownlint.jsonc`, so it needs rumdl at the version CI pins: `cargo install rumdl --locked --version 0.4.2`.
+Its Markdown lint runs rumdl with the rules in `.markdownlint.jsonc`, so it needs rumdl at the version CI pins: `cargo install rumdl --locked --version 0.4.3`.
 `cargo xtask check markdown` runs the lint alone, and `rumdl fmt <file>` fixes most of what it reports.
 CI runs `cargo xtask check` on every pull request.
 
