@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: [logbook]
-areas: [anchors, approvals, change-sets, codemods, configuration, context, daemon, freshness, gate-pipeline, grep, hooks, leases, local-only, logbook, pre-apply-checks, read, rules, secret-tokens, store, symbol-grounding, undo, verification]
+specs: [anchors, approvals, change-sets, codemods, configuration, context, daemon, freshness, gate-pipeline, grep, hooks, leases, local-only, logbook, pre-apply-checks, read, rules, secret-tokens, store, symbol-grounding, undo, verification]
 ---
 
 # Data models and error handling

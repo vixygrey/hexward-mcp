@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: [config, daemon, decision-channel, freshness, gate-pipeline, identity, library-and-mcp-server, line-anchors, logbook, malefica-boundary, name, native-writes, no-model-calls, project-trust, protected-paths, secret-tokens, symbol-keys, symbol-references, tree-sitter-first, undo]
-areas: [daemon]
+specs: [daemon]
 ---
 
 # Architecture
@@ -10,7 +10,7 @@ areas: [daemon]
 
 ## Overview
 
-This design implements the [requirements](../requirements/README.md).
+This design implements the [requirements](../specs/README.md).
 Intent and rationale live in [docs/vision.md](../vision.md), [docs/overview.md](../overview.md), and the decision records in [docs/decisions/](../decisions/), which this document cites as ADR-NNNN.
 User-facing behavior follows [docs/experience.md](../experience.md).
 

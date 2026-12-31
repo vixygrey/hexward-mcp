@@ -1,7 +1,7 @@
-//! Traceability between the overview, the requirement areas, the design, and the tasks.
+//! Traceability between the overview, the specs, the design, and the tasks.
 //!
 //! Enforces the invariants listed in AGENTS.md that can be checked mechanically:
-//! every capability is named by a requirement area, every requirement is covered by a
+//! every capability is named by a spec, every requirement is covered by a
 //! task and names the check that shows it, every property test has one task and is
 //! named by exactly the requirements it validates, every reference points to something
 //! that exists, and no task group depends on a later milestone.
@@ -12,30 +12,30 @@ use std::path::Path;
 use crate::error::{XtaskError, pattern, read};
 use crate::finding::{Check, Finding};
 
-const REQUIREMENTS: &str = "docs/requirements";
+const SPECS: &str = "docs/specs";
 /// The design files; each is checked for references.
 const DESIGN_DIR: &str = "docs/design";
 const TASKS: &str = "docs/tasks.md";
 const OVERVIEW: &str = "docs/overview.md";
-/// Files in the requirements folder that aren't areas.
-const NOT_AREAS: [&str; 2] = ["README.md", "_template.md"];
+/// Files in the specs folder that aren't specs.
+const NOT_SPECS: [&str; 2] = ["README.md", "_template.md"];
 
-/// Reads the requirement areas and the other three documents under `root`, and checks them.
+/// Reads the specs and the other three documents under `root`, and checks them.
 pub fn check(root: &Path) -> Result<Vec<Finding>, XtaskError> {
-    let folder = root.join(REQUIREMENTS);
+    let folder = root.join(SPECS);
     let unreadable = |source| XtaskError::Read {
         path: folder.clone(),
         source,
     };
-    let mut areas = Vec::new();
+    let mut specs = Vec::new();
     for entry in std::fs::read_dir(&folder).map_err(unreadable)? {
         let entry = entry.map_err(unreadable)?;
         let name = entry.file_name().to_string_lossy().into_owned();
-        if name.ends_with(".md") && !NOT_AREAS.contains(&name.as_str()) {
-            areas.push((format!("{REQUIREMENTS}/{name}"), read(&entry.path())?));
+        if name.ends_with(".md") && !NOT_SPECS.contains(&name.as_str()) {
+            specs.push((format!("{SPECS}/{name}"), read(&entry.path())?));
         }
     }
-    areas.sort();
+    specs.sort();
     let design_folder = root.join(DESIGN_DIR);
     let unreadable_design = |source| XtaskError::Read {
         path: design_folder.clone(),
@@ -52,7 +52,7 @@ pub fn check(root: &Path) -> Result<Vec<Finding>, XtaskError> {
     }
     designs.sort();
     let docs = Documents {
-        areas,
+        specs,
         designs,
         tasks: read(&root.join(TASKS))?,
         overview: read(&root.join(OVERVIEW))?,
@@ -62,23 +62,23 @@ pub fn check(root: &Path) -> Result<Vec<Finding>, XtaskError> {
 
 /// The text of the documents the check reads.
 pub struct Documents {
-    /// Each requirement area's path, from the repository root, and its text.
-    pub areas: Vec<(String, String)>,
+    /// Each spec's path, from the repository root, and its text.
+    pub specs: Vec<(String, String)>,
     /// Every design file's path, from the repository root, and its text.
     pub designs: Vec<(String, String)>,
     pub tasks: String,
     pub overview: String,
 }
 
-/// A requirement area and what it contains.
+/// A spec and what it contains.
 #[derive(Debug)]
-struct Area {
+struct Spec {
     path: String,
     capabilities: Vec<String>,
     requirements: Vec<Requirement>,
 }
 
-/// One requirement in an area.
+/// One requirement in a spec.
 #[derive(Debug)]
 struct Requirement {
     prefix: String,
@@ -122,10 +122,10 @@ struct TaskReference {
 
 /// Every check, on already-loaded documents.
 pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
-    let areas = docs
-        .areas
+    let specs = docs
+        .specs
         .iter()
-        .map(|(path, text)| parse_area(path, text))
+        .map(|(path, text)| parse_spec(path, text))
         .collect::<Result<Vec<_>, _>>()?;
     let capabilities = parse_capabilities(&docs.overview)?;
     let property_tests = parse_property_tests(&docs.tasks)?;
@@ -133,17 +133,17 @@ pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
     let groups = parse_groups(&docs.tasks)?;
 
     let mut findings = Vec::new();
-    let ids = check_ids(&areas, &mut findings);
-    check_capabilities(&areas, &capabilities, &mut findings);
-    check_coverage(&areas, &ids, &task_refs, &mut findings);
+    let ids = check_ids(&specs, &mut findings);
+    check_capabilities(&specs, &capabilities, &mut findings);
+    check_coverage(&specs, &ids, &task_refs, &mut findings);
     check_property_tests(&property_tests, &ids, &mut findings);
-    check_requirement_checks(&areas, &property_tests, &task_refs, &mut findings)?;
-    let prefixes: BTreeSet<&str> = areas
+    check_requirement_checks(&specs, &property_tests, &task_refs, &mut findings)?;
+    let prefixes: BTreeSet<&str> = specs
         .iter()
         .flat_map(|a| a.requirements.iter().map(|r| r.prefix.as_str()))
         .collect();
     let mut documents: Vec<(&str, &str)> = docs
-        .areas
+        .specs
         .iter()
         .map(|(path, text)| (path.as_str(), text.as_str()))
         .collect();
@@ -153,11 +153,11 @@ pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
             .map(|(path, text)| (path.as_str(), text.as_str())),
     );
     documents.push((TASKS, &docs.tasks));
-    let retired = retired_ids(&docs.areas)?;
+    let retired = retired_ids(&docs.specs)?;
     let no_retired = BTreeSet::new();
     for (index, (path, text)) in documents.into_iter().enumerate() {
-        // Only a requirement area's History may name a retired ID.
-        let allowed = if index < docs.areas.len() {
+        // Only a spec's History may name a retired ID.
+        let allowed = if index < docs.specs.len() {
             &retired
         } else {
             &no_retired
@@ -168,12 +168,12 @@ pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
     Ok(findings)
 }
 
-fn parse_area(path: &str, text: &str) -> Result<Area, XtaskError> {
+fn parse_spec(path: &str, text: &str) -> Result<Spec, XtaskError> {
     let item = pattern(r"^- \*\*([A-Z][A-Z0-9]*)-(\d+):\*\* ")?;
     let check_line = pattern(r"^\s+(Check|Test): (.*)$")?;
     let capability_line = pattern(r"^\*\*Capabilities:\*\* (.*)$")?;
     let capability = pattern(r"F\d\d")?;
-    let mut area = Area {
+    let mut spec = Spec {
         path: path.to_string(),
         capabilities: Vec::new(),
         requirements: Vec::new(),
@@ -182,12 +182,12 @@ fn parse_area(path: &str, text: &str) -> Result<Area, XtaskError> {
     let mut open = false;
     for (index, line) in text.lines().enumerate() {
         if let Some(caps) = capability_line.captures(line) {
-            area.capabilities = capability
+            spec.capabilities = capability
                 .find_iter(&caps[1])
                 .map(|m| m.as_str().to_string())
                 .collect();
         } else if let Some(caps) = item.captures(line) {
-            area.requirements.push(Requirement {
+            spec.requirements.push(Requirement {
                 prefix: caps[1].to_string(),
                 number: number(&caps[2]),
                 line: index + 1,
@@ -199,7 +199,7 @@ fn parse_area(path: &str, text: &str) -> Result<Area, XtaskError> {
             open = false;
         } else if let (true, Some(requirement), Some(caps)) = (
             open,
-            area.requirements.last_mut(),
+            spec.requirements.last_mut(),
             check_line.captures(line),
         ) {
             if &caps[1] == "Test" {
@@ -209,7 +209,7 @@ fn parse_area(path: &str, text: &str) -> Result<Area, XtaskError> {
             }
         }
     }
-    Ok(area)
+    Ok(spec)
 }
 
 /// Capability ids in the overview's tables, mapped to whether they are retired.
@@ -325,42 +325,42 @@ fn parse_groups(text: &str) -> Result<Vec<Group>, XtaskError> {
     Ok(groups)
 }
 
-/// Checks each area's IDs, and returns every requirement ID that exists.
-fn check_ids(areas: &[Area], findings: &mut Vec<Finding>) -> BTreeSet<String> {
+/// Checks each spec's IDs, and returns every requirement ID that exists.
+fn check_ids(specs: &[Spec], findings: &mut Vec<Finding>) -> BTreeSet<String> {
     let mut ids = BTreeSet::new();
     let mut owners: BTreeMap<&str, &str> = BTreeMap::new();
-    for area in areas {
-        if area.requirements.is_empty() {
+    for spec in specs {
+        if spec.requirements.is_empty() {
             findings.push(Finding::new(
                 Check::Specs,
-                area.path.clone(),
-                "the area has no requirements",
-                "add requirements written as `- **PREFIX-1:** …`, or remove the area",
+                spec.path.clone(),
+                "the spec has no requirements",
+                "add requirements written as `- **PREFIX-1:** …`, or remove the spec",
             ));
         }
         let mut previous: Option<u32> = None;
-        for requirement in &area.requirements {
-            let location = format!("{}:{}", area.path, requirement.line);
+        for requirement in &spec.requirements {
+            let location = format!("{}:{}", spec.path, requirement.line);
             let id = requirement.id();
-            let first = &area.requirements[0].prefix;
+            let first = &spec.requirements[0].prefix;
             if requirement.prefix != *first {
                 findings.push(Finding::new(
                     Check::Specs,
                     location.clone(),
-                    format!("{id} doesn't use the area's prefix, {first}"),
-                    "give every requirement in an area the same prefix",
+                    format!("{id} doesn't use the spec's prefix, {first}"),
+                    "give every requirement in a spec the same prefix",
                 ));
             }
             match owners.get(requirement.prefix.as_str()) {
-                Some(owner) if *owner != area.path => findings.push(Finding::new(
+                Some(owner) if *owner != spec.path => findings.push(Finding::new(
                     Check::Specs,
                     location.clone(),
                     format!("the prefix {} is also used by {owner}", requirement.prefix),
-                    "give each area its own prefix",
+                    "give each spec its own prefix",
                 )),
                 Some(_) => {}
                 None => {
-                    owners.insert(requirement.prefix.as_str(), area.path.as_str());
+                    owners.insert(requirement.prefix.as_str(), spec.path.as_str());
                 }
             }
             if previous.is_some_and(|p| requirement.number <= p) {
@@ -394,34 +394,34 @@ fn check_ids(areas: &[Area], findings: &mut Vec<Finding>) -> BTreeSet<String> {
 }
 
 fn check_capabilities(
-    areas: &[Area],
+    specs: &[Spec],
     capabilities: &BTreeMap<String, bool>,
     findings: &mut Vec<Finding>,
 ) {
     let mut named = BTreeSet::new();
-    for area in areas {
-        if area.capabilities.is_empty() {
+    for spec in specs {
+        if spec.capabilities.is_empty() {
             findings.push(Finding::new(
                 Check::Specs,
-                area.path.clone(),
-                "the area names no capability",
+                spec.path.clone(),
+                "the spec names no capability",
                 "add a **Capabilities:** line naming the overview capabilities it implements",
             ));
         }
-        for id in &area.capabilities {
+        for id in &spec.capabilities {
             named.insert(id.clone());
             match capabilities.get(id) {
                 None => findings.push(Finding::new(
                     Check::Specs,
-                    area.path.clone(),
-                    format!("the area names {id}, which the overview does not define"),
+                    spec.path.clone(),
+                    format!("the spec names {id}, which the overview does not define"),
                     format!("add {id} to {OVERVIEW} or fix the capability id"),
                 )),
                 Some(true) => findings.push(Finding::new(
                     Check::Specs,
-                    area.path.clone(),
-                    format!("the area names retired capability {id}"),
-                    "remove the retired capability from the area",
+                    spec.path.clone(),
+                    format!("the spec names retired capability {id}"),
+                    "remove the retired capability from the spec",
                 )),
                 Some(false) => {}
             }
@@ -432,27 +432,27 @@ fn check_capabilities(
             findings.push(Finding::new(
                 Check::Specs,
                 OVERVIEW,
-                format!("capability {id} is not named by any requirement area"),
-                "name it in the **Capabilities:** line of the area that implements it",
+                format!("capability {id} is not named by any spec"),
+                "name it in the **Capabilities:** line of the spec that implements it",
             ));
         }
     }
 }
 
 fn check_coverage(
-    areas: &[Area],
+    specs: &[Spec],
     ids: &BTreeSet<String>,
     task_refs: &[TaskReference],
     findings: &mut Vec<Finding>,
 ) {
     let covered: BTreeSet<&str> = task_refs.iter().map(|r| r.id.as_str()).collect();
-    for area in areas {
-        for requirement in &area.requirements {
+    for spec in specs {
+        for requirement in &spec.requirements {
             let id = requirement.id();
             if !covered.contains(id.as_str()) {
                 findings.push(Finding::new(
                     Check::Specs,
-                    format!("{}:{}", area.path, requirement.line),
+                    format!("{}:{}", spec.path, requirement.line),
                     format!("requirement {id} is not covered by any task"),
                     format!(
                         "cite {id} in a task's _Requirements:_ or _Validates:_ line in {TASKS}"
@@ -517,7 +517,7 @@ fn check_property_tests(
 /// Each `Check:` names every property test that validates its requirement, or, when none
 /// does, tasks that cite it.
 fn check_requirement_checks(
-    areas: &[Area],
+    specs: &[Spec],
     tests: &BTreeMap<String, Vec<PropertyTest>>,
     task_refs: &[TaskReference],
     findings: &mut Vec<Finding>,
@@ -525,13 +525,13 @@ fn check_requirement_checks(
     let test_name = pattern(r"`([a-z0-9_]+)`")?;
     let task_list = pattern(r"\btasks?\s+(\d+\.\d+(?:(?:,\s*(?:and\s+)?|\s+and\s+)\d+\.\d+)*)")?;
     let digits = pattern(r"\d+(?:\.\d+)?")?;
-    for area in areas {
-        for requirement in &area.requirements {
+    for spec in specs {
+        for requirement in &spec.requirements {
             let Some((line, text)) = &requirement.check else {
                 continue;
             };
             let id = requirement.id();
-            let location = format!("{}:{line}", area.path);
+            let location = format!("{}:{line}", spec.path);
             let named_tests: BTreeSet<&str> = test_name
                 .captures_iter(text)
                 .filter_map(|caps| caps.get(1).map(|m| m.as_str()))
@@ -592,13 +592,13 @@ fn check_requirement_checks(
     Ok(())
 }
 
-/// The IDs an area's History retires, as `retired VERIFY-12, now …` (Muniment's
+/// The IDs a spec's History retires, as `retired VERIFY-12, now …` (Muniment's
 /// requirement-ids): the lowercase word `retired`, a space, and the ID. What follows is
 /// not checked, since an ID can be retired with nothing in its place.
-fn retired_ids(areas: &[(String, String)]) -> Result<BTreeSet<String>, XtaskError> {
+fn retired_ids(specs: &[(String, String)]) -> Result<BTreeSet<String>, XtaskError> {
     let retired = pattern(r"\bretired ([A-Z][A-Z0-9]*-\d+)\b")?;
     let mut ids = BTreeSet::new();
-    for (_, text) in areas {
+    for (_, text) in specs {
         for line in history_lines(text) {
             ids.extend(retired.captures_iter(line).map(|caps| caps[1].to_string()));
         }
@@ -661,7 +661,7 @@ fn check_prose_references(
                 Check::Specs,
                 location.clone(),
                 "a requirement is cited by its former number",
-                "cite it by its area ID; the Former IDs table in docs/requirements/README.md maps the numbers",
+                "cite it by its requirement ID; the Former IDs table in docs/specs/README.md maps the numbers",
             ));
         }
         if let Some(found) = numbered_property.find(line) {
@@ -735,9 +735,9 @@ mod tests {
     use super::*;
 
     const OVERVIEW_OK: &str = "| F01 | Daemon | M0 | x |\n| F02 | *Retired* | n/a | x |\n";
-    const AREA_OK: &str = "\
+    const SPEC_OK: &str = "\
 ---
-area: daemon
+spec: daemon
 paths: [crates/hexward-daemon/**]
 anchored: false
 ---
@@ -776,9 +776,9 @@ As a Developer, I want a daemon.
   - Depends on: 1
 ";
 
-    fn docs(area: &str, design: &str, tasks: &str, overview: &str) -> Documents {
+    fn docs(spec: &str, design: &str, tasks: &str, overview: &str) -> Documents {
         Documents {
-            areas: vec![("docs/requirements/daemon.md".to_string(), area.to_string())],
+            specs: vec![("docs/specs/daemon.md".to_string(), spec.to_string())],
             designs: vec![("docs/design/daemon.md".to_string(), design.to_string())],
             tasks: tasks.to_string(),
             overview: overview.to_string(),
@@ -802,36 +802,36 @@ As a Developer, I want a daemon.
 
     #[test]
     fn consistent_documents_pass() {
-        let found = problems(&docs(AREA_OK, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert!(found.is_empty(), "{found:?}");
     }
 
     #[test]
     fn a_retired_id_may_be_named_only_in_a_history() {
         let history = "\n## History\n\n- 2026-12-25: retired DAEMON-4, now DAEMON-3, because it moved (#1).\n";
-        let area = format!("{AREA_OK}{history}");
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let spec = format!("{SPEC_OK}{history}");
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert!(found.is_empty(), "{found:?}");
         let design = format!("{DESIGN_OK}See DAEMON-4.\n");
-        let found = problems(&docs(&area, &design, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(&spec, &design, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "reference to DAEMON-4, which does not exist");
-        let unretired = format!("{AREA_OK}\n## History\n\n- 2026-12-25: DAEMON-4 moved (#1).\n");
+        let unretired = format!("{SPEC_OK}\n## History\n\n- 2026-12-25: DAEMON-4 moved (#1).\n");
         let found = problems(&docs(&unretired, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "reference to DAEMON-4, which does not exist");
-        let body = area.replace(
+        let body = spec.replace(
             "THE Daemon MUST log.",
             "THE Daemon MUST log, as DAEMON-4 did.",
         );
         let found = problems(&docs(&body, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "reference to DAEMON-4, which does not exist");
         let design = format!("{DESIGN_OK}\n## History\n\nDAEMON-4.\n");
-        let found = problems(&docs(&area, &design, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(&spec, &design, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "reference to DAEMON-4, which does not exist");
-        let after = format!("{area}\n## Notes\n\nDAEMON-4.\n");
+        let after = format!("{spec}\n## Notes\n\nDAEMON-4.\n");
         let found = problems(&docs(&after, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "reference to DAEMON-4, which does not exist");
         let elsewhere =
-            format!("{AREA_OK}\n## Notes\n\nretired DAEMON-4\n\n## History\n\n- DAEMON-4 moved.\n");
+            format!("{SPEC_OK}\n## Notes\n\nretired DAEMON-4\n\n## History\n\n- DAEMON-4 moved.\n");
         let found = problems(&docs(&elsewhere, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "reference to DAEMON-4, which does not exist");
     }
@@ -842,14 +842,14 @@ As a Developer, I want a daemon.
             "_Requirements: DAEMON-1, DAEMON-2, DAEMON-3_",
             "_Requirements: DAEMON-1, DAEMON-2_",
         );
-        let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
         assert_found(&found, "requirement DAEMON-3 is not covered");
     }
 
     #[test]
     fn missing_requirement_reference_is_reported() {
         let tasks = TASKS_OK.replace("DAEMON-2, DAEMON-3_", "DAEMON-2, DAEMON-3, DAEMON-9_");
-        let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
         assert_found(&found, "requirement DAEMON-9, which does not exist");
     }
 
@@ -859,14 +859,14 @@ As a Developer, I want a daemon.
             "  - [ ] 1.2 Property test: `daemon_runs`\n    - _Validates: DAEMON-1, DAEMON-2_\n",
             "  - [ ] 1.2 Property test: `daemon_runs`\n    - _Validates: DAEMON-1, DAEMON-2_\n  - [ ] 1.3 Property test: `daemon_runs`\n    - _Validates: DAEMON-1, DAEMON-2_\n",
         );
-        let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
         assert_found(&found, "property test daemon_runs has 2 tasks");
     }
 
     #[test]
     fn property_test_without_validates_is_reported() {
         let tasks = TASKS_OK.replace("    - _Validates: DAEMON-1, DAEMON-2_\n", "");
-        let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
         assert_found(&found, "property test daemon_runs has no _Validates:_ line");
     }
 
@@ -876,168 +876,167 @@ As a Developer, I want a daemon.
             "_Validates: DAEMON-1, DAEMON-2_",
             "_Validates: DAEMON-1, DAEMON-2, DAEMON-9_",
         );
-        let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
         assert_found(&found, "property test daemon_runs validates DAEMON-9");
     }
 
     #[test]
     fn check_naming_a_test_that_does_not_validate_it_is_reported() {
-        let area = AREA_OK.replace(
+        let spec = SPEC_OK.replace(
             "Check: review of task 1.1.",
             "Check: the property test `daemon_runs`.",
         );
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "must name the tasks that cite it");
     }
 
     #[test]
     fn numbered_property_reference_is_reported() {
         let design = DESIGN_OK.replace("The daemon runs.", "The daemon runs (Property 1).");
-        let found = problems(&docs(AREA_OK, &design, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, &design, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "properties are no longer numbered");
     }
 
     #[test]
     fn unnamed_capability_is_reported() {
         let overview = format!("{OVERVIEW_OK}| F03 | New | M0 | x |\n");
-        let found = problems(&docs(AREA_OK, DESIGN_OK, TASKS_OK, &overview));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, TASKS_OK, &overview));
         assert_found(&found, "capability F03 is not named");
     }
 
     #[test]
-    fn retired_capability_in_area_is_reported() {
-        let area = AREA_OK.replace("**Capabilities:** F01", "**Capabilities:** F01, F02");
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+    fn retired_capability_in_spec_is_reported() {
+        let spec = SPEC_OK.replace("**Capabilities:** F01", "**Capabilities:** F01, F02");
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "retired capability F02");
     }
 
     #[test]
     fn dangling_prose_reference_is_reported() {
-        let area = AREA_OK.replace("(DAEMON-1)", "(DAEMON-7)");
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let spec = SPEC_OK.replace("(DAEMON-1)", "(DAEMON-7)");
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "reference to DAEMON-7");
     }
 
     #[test]
     fn unknown_prefixes_are_not_references() {
-        let area = AREA_OK.replace("(DAEMON-1)", "(DAEMON-1, as UTF-8)");
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let spec = SPEC_OK.replace("(DAEMON-1)", "(DAEMON-1, as UTF-8)");
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert!(found.is_empty(), "{found:?}");
     }
 
     #[test]
     fn former_numbering_is_reported() {
         let design = DESIGN_OK.replace("The daemon runs.", "The daemon runs (Requirement 1.1).");
-        let found = problems(&docs(AREA_OK, &design, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, &design, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "cited by its former number");
     }
 
     #[test]
     fn repeated_or_descending_ids_are_reported() {
-        let area = AREA_OK.replace("**DAEMON-3:**", "**DAEMON-2:**");
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let spec = SPEC_OK.replace("**DAEMON-3:**", "**DAEMON-2:**");
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "DAEMON-2 doesn't come after the ID before it");
         assert_found(&found, "DAEMON-2 is used twice");
     }
 
     #[test]
     fn gaps_in_ids_are_allowed() {
-        let area = AREA_OK.replace("**DAEMON-3:**", "**DAEMON-4:**");
+        let spec = SPEC_OK.replace("**DAEMON-3:**", "**DAEMON-4:**");
         let tasks = TASKS_OK.replace("DAEMON-2, DAEMON-3_", "DAEMON-2, DAEMON-4_");
-        let found = problems(&docs(&area, DESIGN_OK, &tasks, OVERVIEW_OK));
+        let found = problems(&docs(&spec, DESIGN_OK, &tasks, OVERVIEW_OK));
         assert!(found.is_empty(), "{found:?}");
     }
 
     #[test]
     fn mixed_prefix_is_reported() {
-        let area = AREA_OK.replace("**DAEMON-3:**", "**DMN-3:**");
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "DMN-3 doesn't use the area's prefix");
+        let spec = SPEC_OK.replace("**DAEMON-3:**", "**DMN-3:**");
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        assert_found(&found, "DMN-3 doesn't use the spec's prefix");
     }
 
     #[test]
-    fn prefix_shared_by_two_areas_is_reported() {
-        let mut d = docs(AREA_OK, DESIGN_OK, TASKS_OK, OVERVIEW_OK);
-        let other = AREA_OK
+    fn prefix_shared_by_two_specs_is_reported() {
+        let mut d = docs(SPEC_OK, DESIGN_OK, TASKS_OK, OVERVIEW_OK);
+        let other = SPEC_OK
             .replace("DAEMON-1:", "DAEMON-4:")
             .replace("DAEMON-2:", "DAEMON-5:")
             .replace("DAEMON-3:", "DAEMON-6:");
-        d.areas
-            .push(("docs/requirements/other.md".to_string(), other));
+        d.specs.push(("docs/specs/other.md".to_string(), other));
         let found = problems(&d);
         assert_found(
             &found,
-            "the prefix DAEMON is also used by docs/requirements/daemon.md",
+            "the prefix DAEMON is also used by docs/specs/daemon.md",
         );
     }
 
     #[test]
     fn requirement_without_check_is_reported() {
-        let area = AREA_OK.replace("  Check: review of task 1.1.\n", "");
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let spec = SPEC_OK.replace("  Check: review of task 1.1.\n", "");
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "DAEMON-3 has no Check: or Test: line");
     }
 
     #[test]
     fn test_line_stands_in_for_check() {
-        let area = AREA_OK.replace(
+        let spec = SPEC_OK.replace(
             "  Check: review of task 1.1.\n",
             "  Test: `daemon::tests::logs`\n",
         );
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert!(found.is_empty(), "{found:?}");
     }
 
     #[test]
     fn check_missing_a_validating_property_is_reported() {
-        let area = AREA_OK.replacen(
+        let spec = SPEC_OK.replacen(
             "Check: the property test `daemon_runs`.",
             "Check: review of task 1.1.",
             1,
         );
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "but property tests {\"daemon_runs\"} validate it");
     }
 
     #[test]
     fn check_naming_a_task_that_does_not_cite_it_is_reported() {
-        let area = AREA_OK.replace("Check: review of task 1.1.", "Check: review of task 1.2.");
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let spec = SPEC_OK.replace("Check: review of task 1.1.", "Check: review of task 1.2.");
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "names task 1.2, which does not cite DAEMON-3");
     }
 
     #[test]
     fn check_without_property_or_task_is_reported() {
-        let area = AREA_OK.replace("Check: review of task 1.1.", "Check: by hand.");
-        let found = problems(&docs(&area, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let spec = SPEC_OK.replace("Check: review of task 1.1.", "Check: by hand.");
+        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
         assert_found(&found, "must name the tasks that cite it");
     }
 
     #[test]
     fn dependency_on_later_milestone_is_reported() {
         let tasks = TASKS_OK.replace("  - Depends on: nothing", "  - Depends on: 3");
-        let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
         assert_found(&found, "from a later milestone");
     }
 
     #[test]
     fn dependency_on_retired_group_is_reported() {
         let tasks = TASKS_OK.replace("  - Depends on: 1\n", "  - Depends on: 1, 2\n");
-        let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
         assert_found(&found, "retired group 2");
     }
 
     #[test]
     fn missing_depends_line_is_reported() {
         let tasks = TASKS_OK.replace("  - Depends on: 1\n", "");
-        let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
         assert_found(&found, "no \"Depends on:\" line");
     }
 
     #[test]
     fn dependency_notes_in_parentheses_are_ignored() {
         let tasks = TASKS_OK.replace("  - Depends on: 1\n", "  - Depends on: 1 (3.1–3.4)\n");
-        let found = problems(&docs(AREA_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
         assert!(found.is_empty(), "{found:?}");
     }
 }

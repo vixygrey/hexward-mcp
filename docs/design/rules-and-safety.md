@@ -1,7 +1,7 @@
 ---
 status: planned
 decisions: [decision-channel, logbook, malefica-boundary, native-writes, secret-tokens, undo]
-areas: [approvals, codemods, context, diagnostics, evidence-export, hooks, impact, leases, local-only, logbook, packs, pre-apply-checks, rules, secret-tokens, stats, undo, verification, watch]
+specs: [approvals, codemods, context, diagnostics, evidence-export, hooks, impact, leases, local-only, logbook, packs, pre-apply-checks, rules, secret-tokens, stats, undo, verification, watch]
 ---
 
 # Rules, safety, and insight components
@@ -10,7 +10,7 @@ areas: [approvals, codemods, context, diagnostics, evidence-export, hooks, impac
 
 <!-- markdownlint-disable MD013 -->
 
-## Rules_Engine (`hexward-rules`, [rules](../requirements/rules.md))
+## Rules_Engine (`hexward-rules`, [rules](../specs/rules.md))
 
 ```rust
 pub enum Rule {
@@ -27,7 +27,7 @@ pub enum Severity { Block, Approve, Warn }
 - Dependency rules diff recognized manifests (`Cargo.toml`, `package.json`, `pyproject.toml`, `go.mod`, and others) between current and proposed content.
 - Command patterns tokenize shell commands with a POSIX-style lexer and match program names and arguments; the documentation states this is best-effort ([native-writes](../decisions/native-writes.md)).
 
-## Verifier (`hexward-rules`, [verification](../requirements/verification.md), IMPACT-4, DIAG-3)
+## Verifier (`hexward-rules`, [verification](../specs/verification.md), IMPACT-4, DIAG-3)
 
 > **Target design, not built:** #103.
 
@@ -46,7 +46,7 @@ pub enum ChangeKind { Modify, Create, Delete, Move }
 - A pre-apply check's non-zero exit, signal, timeout, spawn failure, or untrusted declaration yields `GateResult::Reject` with error code `pre_apply_check_failed`, the check name, and the trimmed output; from M2, that output passes through tokenization like any model-facing text.
 - The JSON Schema for `PreApplyInput` is generated with `schemars` and published under `docs/schemas/pre-apply-v<N>.json` when M1 ships.
 
-## Journal (`hexward-edit`, [undo](../requirements/undo.md))
+## Journal (`hexward-edit`, [undo](../specs/undo.md))
 
 > **Target design, not built:** #108.
 
@@ -55,7 +55,7 @@ pub enum ChangeKind { Modify, Create, Delete, Move }
 - Undo computes current hashes; any mismatch triggers an approval-style prompt (keep, undo anyway, cancel) on the developer decision channel (UNDO-7, [decision-channel](../decisions/decision-channel.md)); unattended requests cancel.
 - Undo itself is applied as a change set through the Pipeline: its conflict check replaces the stale check, then the lease, privacy, rules, pre-apply check, and approval gates run as for any change set, and the apply step produces a new undo point (UNDO-8).
 
-## Hook_Adapter (`hexward-hooks`, [hooks](../requirements/hooks.md))
+## Hook_Adapter (`hexward-hooks`, [hooks](../specs/hooks.md))
 
 > **Target design, not built:** #117.
 
@@ -79,7 +79,7 @@ pub enum NativeCall { Read { path: PathBuf }, Edit { path: PathBuf }, Shell { co
 - **Coexistence ([malefica-boundary](../decisions/malefica-boundary.md)):** `install` parses the host's existing configuration, treats every entry Hexward did not write as foreign, keeps foreign entries byte-for-byte, inserts Hexward's entries before them for the same events, and writes the file only after the developer confirms the shown plan. Hexward's entries carry a marker so later installs and `doctor` recognize them. Where a host combines several decisions, deny beats ask and ask beats allow; a host that runs matching hooks concurrently ignores the order, and only that precedence applies. Changing these coexistence rules is a contract change, coordinated with Malefica like the export and pre-apply schemas.
 - `doctor` reads each configured host's hook configuration, lists foreign entries per event, and reports whether Hexward's entries come first.
 
-## Approval_Gate (`hexward-approvals`, [approvals](../requirements/approvals.md))
+## Approval_Gate (`hexward-approvals`, [approvals](../specs/approvals.md))
 
 > **Target design, not built:** #112.
 
@@ -89,7 +89,7 @@ pub enum NativeCall { Read { path: PathBuf }, Edit { path: PathBuf }, Shell { co
 - `hexward approve|deny <id>` (and the undo conflict prompt) open the controlling terminal (`/dev/tty`, `CONIN$` on Windows), refuse to run without one, read the code there, and send it to the daemon, which compares it in constant time. Elicitation and watch view decisions are accepted on their own channel without a code.
 - A resubmitted change set with `approval_id` must match the stored digest exactly.
 
-## Tokenizer and Privacy_Guard (`hexward-privacy`, [secret-tokens](../requirements/secret-tokens.md), [local-only](../requirements/local-only.md))
+## Tokenizer and Privacy_Guard (`hexward-privacy`, [secret-tokens](../specs/secret-tokens.md), [local-only](../specs/local-only.md))
 
 > **Target design, not built:** #125.
 
@@ -102,7 +102,7 @@ pub enum NativeCall { Read { path: PathBuf }, Edit { path: PathBuf }, Shell { co
 - Literal `⟦secret:` in source is served as `⟦⟦secret:`; inbound `⟦⟦` decodes to `⟦` before tokens are resolved.
 - Multi-line detections (for example PEM blocks) are replaced one token per line.
 
-## Logbook (`hexward-logbook`, [logbook](../requirements/logbook.md))
+## Logbook (`hexward-logbook`, [logbook](../specs/logbook.md))
 
 > **Target design, not built:** #133.
 
@@ -113,7 +113,7 @@ pub enum NativeCall { Read { path: PathBuf }, Edit { path: PathBuf }, Shell { co
 - Entries are rows in `logbook` with `prev_hash` and `hash = BLAKE3(prev_hash || canonical_json(entry))`.
 - `verify` streams entries in order and recomputes hashes.
 
-## Evidence_Exporter (`hexward-logbook`, [evidence-export](../requirements/evidence-export.md))
+## Evidence_Exporter (`hexward-logbook`, [evidence-export](../specs/evidence-export.md))
 
 > **Target design, not built:** #136.
 
@@ -127,7 +127,7 @@ pub enum EvidenceKind { ChangeSet, Undo, RuleResult, Approval, Verification, Hoo
 - `--follow` subscribes to the event bus for new logbook appends after the backlog is written.
 - The JSON Schema for `EvidenceRecord` is generated with `schemars` and published under `docs/schemas/evidence-v<N>.json` when M2 ships.
 
-## Insight (`hexward-insight`, [codemods](../requirements/codemods.md) to [context](../requirements/context.md))
+## Insight (`hexward-insight`, [codemods](../specs/codemods.md) to [context](../specs/context.md))
 
 > **Target design, not built:** #142.
 
@@ -137,28 +137,28 @@ pub enum EvidenceKind { ChangeSet, Undo, RuleResult, Approval, Verification, Hoo
 - **Diagnostics_Mapper:** parser per format; each diagnostic maps to `(file, line, col)`, the enclosing symbol, and served lines around it.
 - **Context_Builder:** candidate items scored by reference distance, resolution weight, and recency from history; greedy selection by score within the budget estimated with `tiktoken-rs` `cl100k_base`.
 
-## Lease_Manager (`hexward-leases`, [leases](../requirements/leases.md))
+## Lease_Manager (`hexward-leases`, [leases](../specs/leases.md))
 
 > **Target design, not built:** #155.
 
 - Leases are `(session, item, mode, expires_at)` where an item is a file or symbol key; conflicts are a file lease against any lease in that file, or two leases on the same symbol.
 - Activity on an item extends the holder's expiry.
 
-## Watch (`hexward-tui`, [watch](../requirements/watch.md))
+## Watch (`hexward-tui`, [watch](../specs/watch.md))
 
 > **Target design, not built:** #158.
 
 - `ratatui` over `crossterm`, one event channel fed by input, a render tick, and the daemon subscription; display state is a pure fold of events.
 - Plain mode prints one line per event using the Message_Catalogue.
 
-## Stats (`hexward-stats`, [stats](../requirements/stats.md))
+## Stats (`hexward-stats`, [stats](../specs/stats.md))
 
 > **Target design, not built:** #167.
 
 - Stats and recaps are queries over the logbook.
 - A reading's tarot card is a pure function of the session's recap facts, evaluated against the ordered card table in the experience guide; the last row always matches (STATS-6).
 
-## Pack_Manager (`hexward-rules`, [packs](../requirements/packs.md))
+## Pack_Manager (`hexward-rules`, [packs](../specs/packs.md))
 
 > **Target design, not built:** #164.
 

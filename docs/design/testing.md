@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: []
-areas: [anchors, approvals, change-sets, codemods, configuration, context, daemon, diagnostics, evidence-export, freshness, gate-pipeline, grep, hooks, impact, indexing, leases, library, local-only, logbook, map-and-outline, mcp-server, packs, pre-apply-checks, references, review, rules, secret-tokens, stats, store, structural-index, symbol-edits, symbol-grounding, undo, verification, voice, watch]
+specs: [anchors, approvals, change-sets, codemods, configuration, context, daemon, diagnostics, evidence-export, freshness, gate-pipeline, grep, hooks, impact, indexing, leases, library, local-only, logbook, map-and-outline, mcp-server, packs, pre-apply-checks, references, review, rules, secret-tokens, stats, store, structural-index, symbol-edits, symbol-grounding, undo, verification, voice, watch]
 ---
 
 # Testing Strategy
@@ -18,6 +18,6 @@ areas: [anchors, approvals, change-sets, codemods, configuration, context, daemo
 
 ## Property tests
 
-A [requirement](../requirements/README.md) that must hold for every valid execution, not only for chosen examples, is shown by a property test.
+A [requirement](../specs/README.md) that must hold for every valid execution, not only for chosen examples, is shown by a property test.
 Each property test is one task in [docs/tasks.md](../tasks.md), whose `_Validates:_` line lists the requirements it shows.
 Those requirements name the test in their `Check:` line until the test exists, and in their `Test:` line after, and `cargo xtask check specs` keeps the two in step.
