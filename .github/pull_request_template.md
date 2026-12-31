@@ -11,10 +11,6 @@ Closes #
 
 <!-- Requirement and threat IDs added, changed, or retired, new test vectors, and the cold-read note. Write None. rather than deleting this heading. -->
 
-## Spec items affected
-
-<!-- Capabilities, requirements, properties, and tasks. -->
-
 ## Verification
 
 <!-- Tests, lint, and manual checks you ran. -->

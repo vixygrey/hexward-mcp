@@ -10,8 +10,7 @@ People should start with the [README](README.md), [CONTRIBUTING.md](CONTRIBUTING
 Hexward is a Rust library, MCP server, CLI, and host hook adapters that give AI coding agents grounded reads, hash-validated edits, deterministic rules, and privacy controls.
 It plugs into existing agent hosts; it is **not** an agent harness ([library-and-mcp-server](docs/decisions/library-and-mcp-server.md)).
 
-**Current status: early development.** The Cargo workspace, its crates (stubs until their work lands), and CI exist, and so does the store's writer, read pool, and migrations; no capability is implemented yet.
-Work proceeds through [docs/tasks.md](docs/tasks.md) in order.
+**Current status: early development.** The [README](README.md) says what has landed and what is still to come.
 
 ## Read before you change anything
 
@@ -225,10 +224,11 @@ Refs: #<issue>
 ### Pull requests
 
 - **Title:** a Conventional Commit summary, the same format as a commit subject.
-- **Body:**
+- **Body:** it follows the [template](.github/pull_request_template.md), with "None." under a heading rather than deleting it, and has:
   - `Closes #N`;
   - what changed and why;
-  - the spec items affected (capabilities, requirements, properties, tasks, ADRs);
+  - the decision records affected, under `## Decision records affected`;
+  - the requirements affected, under `## Requirements affected`: requirement and threat IDs added, changed, or retired, new test vectors, and the cold-read note;
   - how it was verified (tests, property tests, lint, manual checks);
   - any follow-up issues opened.
 - **Size:** small enough to review in one sitting. Split anything larger into a stack of pull requests that each stand on their own.
