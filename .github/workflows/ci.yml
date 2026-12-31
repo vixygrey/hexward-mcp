@@ -41,12 +41,12 @@ jobs:
       - name: Test
         run: cargo test --workspace --all-targets --locked
       # Hedgewitch's releases run on Linux only, and the result is the same on every OS.
-      - name: List the tests, for the anchored requirement areas
+      - name: List the tests, for the anchored specs
         if: runner.os == 'Linux'
         run: cargo test --workspace --all-targets --locked -- --list > "$RUNNER_TEMP/tests.txt"
-      # Decision records and requirement areas, checked against Muniment's formats by a
+      # Decision records and specs, checked against Muniment's formats by a
       # pinned Hedgewitch release (Muniment's ci.md). The base is checked on pull requests.
-      - name: Check decision records and requirement areas with hedgewitch tend
+      - name: Check decision records and specs with hedgewitch tend
         if: runner.os == 'Linux'
         uses: vixygrey/hedgewitch@3fca289103616043abb3a4e5683daa3d19090a1b # v0.6.1
         with:

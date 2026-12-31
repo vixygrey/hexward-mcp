@@ -22,7 +22,7 @@ Work proceeds through [docs/tasks.md](docs/tasks.md) in order.
 | Scope or milestones | [docs/roadmap.md](docs/roadmap.md) |
 | Any user-facing text, CLI output, or tool result wording | [docs/experience.md](docs/experience.md) (normative), the [identity rules](docs/identity-rules.md) shared with Malefica, with the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules), and the [brand guide](.assets/BRAND.md) |
 | Security or privacy behavior | [docs/threat-model.md](docs/threat-model.md) |
-| Requirements, design, or tasks | All three, together: [requirements](docs/requirements/README.md), [design](docs/design/README.md), and [tasks](docs/tasks.md), and Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) |
+| Requirements, design, or tasks | All three, together: [specs](docs/specs/README.md), [design](docs/design/README.md), and [tasks](docs/tasks.md), and Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) |
 | Terminology | [docs/glossary.md](docs/glossary.md) |
 
 ## Document hierarchy and the spec-first rule
@@ -33,7 +33,7 @@ Documents are layered; derived documents must never contradict their sources.
 2. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, recorded only above the threshold in Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md).
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
 3. `docs/overview.md`, `docs/roadmap.md`, `docs/experience.md`, `docs/threat-model.md`: what and when.
-4. `docs/requirements/<area>.md` → `docs/design/` → `docs/tasks.md`: the build spec.
+4. `docs/specs/<spec>.md` → `docs/design/` → `docs/tasks.md`: the build spec.
 
 Behavior changes start in the documents. Code follows.
 When you change a source document, update every derived document **in the same change**.
@@ -42,10 +42,10 @@ When you change a source document, update every derived document **in the same c
 
 These identifiers link the documents. Keep them consistent.
 
-- **Capabilities:** `F01`–`F37` in the overview. Every capability that is not retired appears in at least one requirement area's `**Capabilities:**` line.
-- **Retired identifiers:** a retired capability keeps its number with a *Retired* note. A removed requirement leaves a gap in its area's IDs. No number or ID is ever reused.
+- **Capabilities:** `F01`–`F37` in the overview. Every capability that is not retired appears in at least one spec's `**Capabilities:**` line.
+- **Retired identifiers:** a retired capability keeps its number with a *Retired* note. A removed requirement leaves a gap in its spec's IDs. No number or ID is ever reused.
 - **Milestones:** `M0` Salt, `M1` Ward, `M2` Veil (MVP), `M3` Augury, `M4` Coven, `M5` Bloom (MLP).
-- **Requirements:** one file per area in `docs/requirements/`, each requirement an EARS criterion in sentence case (`When, While, or If …, the <subject> MUST, SHOULD, or MAY …`, or `The <subject> MUST …`) with an ID in the area's prefix, such as `ANCHOR-4`, and a `Check:` or `Test:` line. Cite a requirement by its ID. A `Check:` names every property test that validates the requirement, or, when none does, the tasks that cite it. The Former IDs table in [docs/requirements/](docs/requirements/README.md#former-ids) maps the old `N.M` numbers.
+- **Requirements:** one file per spec in `docs/specs/`, each requirement an EARS criterion in sentence case (`When, While, or If …, the <subject> MUST, SHOULD, or MAY …`, or `The <subject> MUST …`) with an ID in the spec's prefix, such as `ANCHOR-4`, and a `Check:` or `Test:` line. Cite a requirement by its ID. A `Check:` names every property test that validates the requirement, or, when none does, the tasks that cite it. The Former IDs table in [docs/specs/](docs/specs/README.md#former-ids) maps the old `N.M` numbers.
 - **Components:** names such as `Edit_Engine` and `Ledger` are defined in [docs/glossary.md](docs/glossary.md); use them exactly.
 - **Property tests:** each is one task in `docs/tasks.md`, `Property test: \`test_name\``, with a `_Validates: ANCHOR-1, …_` line; the requirements it validates name it in their `Check:` or `Test:` line.
 - **Tasks:** each leaf task ends with `_Requirements: …_`.
@@ -58,13 +58,13 @@ Invariants to preserve on every change:
 - every property test has exactly one task, validating requirements that exist;
 - every requirement reference points to something that exists;
 - no requirement or task depends on a component from a later milestone;
-- an anchored area changes in the same pull request as its `paths`;
+- an anchored spec changes in the same pull request as its `paths`;
 - requirement IDs are never renumbered or reused; append new ones.
 
 ## Writing style
 
 - **One sentence per line** in prose, so diffs stay readable.
-- Start every Markdown file with `<!-- markdownlint-disable MD013 -->`, except decision records and requirement areas, which start with the frontmatter Hedgewitch reads.
+- Start every Markdown file with `<!-- markdownlint-disable MD013 -->`, except decision records and specs, which start with the frontmatter Hedgewitch reads.
 - State targets as targets and measurements as measurements. Never present an unmeasured figure as a result.
 - Put costs and limitations next to the feature they belong to. Be candid about weak defenses.
 - Plain, direct language. Avoid "magic", "seamless", "simply", "just", and "AI-powered".
@@ -75,7 +75,7 @@ Invariants to preserve on every change:
 ```sh
 # Traceability invariants, crate milestone order, internal links, and Markdown lint (must pass)
 cargo xtask check
-# Decision records and requirement areas against Muniment's formats, with the Hedgewitch release CI pins
+# Decision records and specs against Muniment's formats, with the Hedgewitch release CI pins
 cargo test --workspace --all-targets --locked -- --list | hedgewitch tend --tests - --base origin/main
 ```
 

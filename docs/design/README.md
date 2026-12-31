@@ -1,6 +1,6 @@
 # Design
 
-Records own why and areas own what must hold; these files explain how Hexward meets the [requirements](../requirements/README.md).
+Records own why and specs own what must hold; these files explain how Hexward meets the [requirements](../specs/README.md).
 
 Design that isn't built yet opens with `> **Target design, not built:** #N.`, naming the issue that builds it; the change that builds it removes the marker.
 

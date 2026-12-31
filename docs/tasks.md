@@ -4,14 +4,14 @@
 
 ## Overview
 
-This plan implements the [requirements](requirements/README.md) following [design/](design/README.md), milestone by milestone.
+This plan implements the [requirements](specs/README.md) following [design/](design/README.md), milestone by milestone.
 Groups 1–9 are M0 Salt, 10–15 are M1 Ward, and 16–19 are M2 Veil; together they are the MVP.
 Groups 20–25 are M3 Augury, 26–28 are M4 Coven, and 29–33 are M5 Bloom; together they complete the MLP.
 
 Every property-test task is mandatory: a milestone checkpoint passes only when all of its property tests pass.
 Each names its test, and the requirements on its `_Validates:_` line name that test in their `Check:`.
 Each group lists what it depends on; no task depends on a component from a later milestone.
-A task that builds part of an anchored requirement area (see [docs/requirements/](requirements/README.md#areas)) turns each `Check:` its tests now satisfy into a `Test:` naming the test, in the same pull request.
+A task that builds part of an anchored spec (see [docs/specs/](specs/README.md#specs)) turns each `Check:` its tests now satisfy into a `Test:` naming the test, in the same pull request.
 
 ## Tasks
 

@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: [gate-pipeline, identity, line-anchors, malefica-boundary, project-trust, symbol-references, undo]
-areas: [anchors, change-sets, configuration, daemon, freshness, gate-pipeline, grep, hooks, indexing, library, map-and-outline, mcp-server, onboarding, packaging, packs, references, store, structural-index, symbol-edits, symbol-grounding, verification, voice]
+specs: [anchors, change-sets, configuration, daemon, freshness, gate-pipeline, grep, hooks, indexing, library, map-and-outline, mcp-server, onboarding, packaging, packs, references, store, structural-index, symbol-edits, symbol-grounding, verification, voice]
 ---
 
 # Daemon, index, and editing components
@@ -13,7 +13,7 @@ areas: [anchors, change-sets, configuration, daemon, freshness, gate-pipeline, g
 Rust code is a sketch, not final signatures.
 Each section names the requirements it implements.
 
-### IPC protocol (`hexward-protocol`, [daemon](../requirements/daemon.md), [mcp-server](../requirements/mcp-server.md), [library](../requirements/library.md))
+### IPC protocol (`hexward-protocol`, [daemon](../specs/daemon.md), [mcp-server](../specs/mcp-server.md), [library](../specs/library.md))
 
 > **Target design, not built:** #36.
 
@@ -41,7 +41,7 @@ pub struct Envelope<T> {
 - `Hello` negotiates the protocol version and opens a session.
 - Model-facing payloads have a text rendering (compact, anchored lines) and a JSON rendering; the MCP_Adapter chooses per client capability.
 
-### Daemon and sessions (`hexward-daemon`, [daemon](../requirements/daemon.md))
+### Daemon and sessions (`hexward-daemon`, [daemon](../specs/daemon.md))
 
 > **Target design, not built:** #37.
 
@@ -58,7 +58,7 @@ pub struct Session { id: SessionId, label: Option<String>, client: ClientKind, l
 - Idle exit after the configured period with no clients: checkpoint WAL, release the lock, emit a "circle closed" message to any log subscriber.
 - `Engine` is the shared core used identically by the daemon and the library's embedded mode (LIB-4).
 
-### Store (`hexward-store`, [store](../requirements/store.md))
+### Store (`hexward-store`, [store](../specs/store.md))
 
 - One writer thread owns the only read-write `rusqlite::Connection` and drains a bounded `tokio::sync::mpsc` queue in FIFO order; each request is one `IMMEDIATE` transaction, and batch requests (a change set apply, an indexing unit, a migration) run as one transaction.
 - `Store::write(f)` commits when `f` returns `Ok` and rolls back when it returns `Err` or panics; a panic is caught, reported as `StoreError::WritePanicked`, and the writer keeps running. Callers use their own error type through `From<StoreError>`.
@@ -70,7 +70,7 @@ pub struct Session { id: SessionId, label: Option<String>, client: ClientKind, l
 - The schema version is the `schema_meta` row with `key = 'version'`; a store without `schema_meta` is at version 0. Migration 0001 creates `schema_meta`, and each task that introduces tables adds the next migration.
 - `Store::open` reads the version through the Read_Pool. A version newer than `SCHEMA_VERSION` is refused with `StoreError::SchemaTooNew` and nothing changes. Otherwise each pending migration runs through the Writer_Task in its own transaction, which re-checks the version, runs the SQL, and records the new version; a failure rolls that transaction back, so the store stays at the last version that applied (STORE-5 to STORE-7).
 
-### Indexer and tiers (`hexward-index`, [indexing](../requirements/indexing.md), [structural-index](../requirements/structural-index.md))
+### Indexer and tiers (`hexward-index`, [indexing](../specs/indexing.md), [structural-index](../specs/structural-index.md))
 
 > **Target design, not built:** #41.
 
@@ -90,7 +90,7 @@ impl Indexer {
 - References: call and identifier-use queries produce `(from_symbol, target_name)`; resolution looks up the name in the same scope chain, then imports, then the repository. One in-scope definition is `exact`, any other matches are `name_match`, none is `unresolved`.
 - Exported symbols are marked using per-language visibility rules (for example `pub` in Rust, `export` in TypeScript, capitalized names in Go).
 
-### Index_Validator (`hexward-index`, [freshness](../requirements/freshness.md))
+### Index_Validator (`hexward-index`, [freshness](../specs/freshness.md))
 
 > **Target design, not built:** #47.
 
@@ -108,7 +108,7 @@ impl IndexValidator {
 - The Pipeline adds a change set's paths to an `InFlight` set before its first rename and removes them after the apply transaction commits. Events for in-flight paths are queued and re-checked after commit against the committed hashes, so Hexward's own writes never look external (PIPE-9).
 - Changes made by the Pipeline update stored size, mtime, and hash in the apply transaction, so they never look external.
 
-### Outliner, Grounding_Service, Ref_Graph (`hexward-index`, [map-and-outline](../requirements/map-and-outline.md) to [references](../requirements/references.md))
+### Outliner, Grounding_Service, Ref_Graph (`hexward-index`, [map-and-outline](../specs/map-and-outline.md) to [references](../specs/references.md))
 
 > **Target design, not built:** #51.
 
@@ -117,14 +117,14 @@ impl IndexValidator {
 - `find_symbol(name)`: exact, case-insensitive, then Damerau–Levenshtein ranking over the `symbols_name` index; a miss returns `NotInIndex { suggestions, grep_hint }`.
 - `refs(symbol, dir, depth)`: recursive CTE over `refs` bounded by depth and `limit`; returns edges with resolution.
 
-### Grep_Engine (`hexward-search`, [grep](../requirements/grep.md))
+### Grep_Engine (`hexward-search`, [grep](../specs/grep.md))
 
 > **Target design, not built:** #55.
 
 - `grep-searcher` and `grep-regex` over the `ignore` walker, filtered to full and content tiers, minus local-only paths from M2.
 - Each match is a `ServedLine` with the file token; counts beyond the limit are reported.
 
-### Ledger and anchors (`hexward-edit`, [anchors](../requirements/anchors.md))
+### Ledger and anchors (`hexward-edit`, [anchors](../specs/anchors.md))
 
 > **Target design, not built:** #50.
 
@@ -146,7 +146,7 @@ impl Ledger {
 - Relocation groups target lines into contiguous runs and searches offsets in `-window..=window`; a run relocates only when exactly one offset matches every line (ANCHOR-9).
 - `LineMap` is built from `similar` diff operations: unchanged runs shift, deleted and replaced lines drop, inserted lines are recorded from the edit result.
 
-### Edit_Engine and Pipeline (`hexward-edit`, [change-sets](../requirements/change-sets.md), [symbol-edits](../requirements/symbol-edits.md), [gate-pipeline](../requirements/gate-pipeline.md))
+### Edit_Engine and Pipeline (`hexward-edit`, [change-sets](../specs/change-sets.md), [symbol-edits](../specs/symbol-edits.md), [gate-pipeline](../specs/gate-pipeline.md))
 
 > **Target design, not built:** #66.
 
@@ -179,7 +179,7 @@ The Pipeline is a fixed list of gates around one apply step ([gate-pipeline](../
 Hexward writes nothing to the working tree in gates 1 to 7.
 A pre-apply check is a trusted project command running with the developer's privileges, so Hexward cannot stop it from writing; it receives paths but no content ([malefica-boundary](../decisions/malefica-boundary.md)).
 
-### Config_Loader (`hexward-config`, [configuration](../requirements/configuration.md))
+### Config_Loader (`hexward-config`, [configuration](../specs/configuration.md))
 
 > **Target design, not built:** #85.
 
@@ -189,13 +189,13 @@ pub enum Source { Default, User(PathBuf), Project(PathBuf), Pack { name: String,
 ```
 
 - Parse and validate every file against its `schemars` schema before merging; any failure returns `ConfigError { file, key, reason }` and nothing is applied.
-- Packs merge between defaults-plus-user and project config ([packs](../requirements/packs.md)).
+- Packs merge between defaults-plus-user and project config ([packs](../specs/packs.md)).
 - A file watcher reloads configuration; an invalid reload keeps the previous configuration and emits a message.
 - Schema fields carry a `safety` marker. When merging, a value from the project or a pack layer that is looser than the defaults-plus-user value for a safety key is dropped and recorded as `Ignored { key, layer, reason: Loosening }`, which `config explain` and `doctor` show (CONFIG-6, [project-trust](../decisions/project-trust.md)). Each safety key defines its order (for example `deny` > `ask` > `allow`).
 - A reload that changes a safety key, when no approved change set caused it, emits a `SafetyKeyChanged` event and, from M2, a logbook entry (CONFIG-7).
 - Trust: `hexward trust` stores `BLAKE3(canonical declared commands)` per repository in `<state dir>/hexward/trust.toml`; the Verifier compares it before running any project or pack command (VERIFY-9).
 
-### Onboarding, Doctor, Status (`hexward-cli`, [onboarding](../requirements/onboarding.md))
+### Onboarding, Doctor, Status (`hexward-cli`, [onboarding](../specs/onboarding.md))
 
 > **Target design, not built:** #88.
 
@@ -203,7 +203,7 @@ pub enum Source { Default, User(PathBuf), Project(PathBuf), Pack { name: String,
 - `doctor` (alias `commune`): an ordered list of checks, each returning `Ok`, `Warn { cause, fix }`, or `Fail { cause, fix, safe_to_apply }`.
 - `status` (alias `sight`): one `Admin::Status` request rendered as a card.
 
-### Message_Catalogue and rendering (`hexward-voice`, [voice](../requirements/voice.md))
+### Message_Catalogue and rendering (`hexward-voice`, [voice](../specs/voice.md))
 
 > **Target design, not built:** #86.
 
@@ -222,7 +222,7 @@ pub enum Voice { Familiar, Ritual, Plain, Quiet }
 - Glyphs come from one table with ASCII fallbacks ([identity](../decisions/identity.md)); the renderer chooses the fallback when `TermCaps` reports no Unicode or screen-reader mode is on.
 - Seasonal touches (VOICE-10) come from a pure function of the local date (full moon by a fixed synodic-month calculation, and Samhain on 31 October), applied by the renderer only for the `familiar` and `ritual` voices with color allowed and screen-reader mode off.
 
-### Library (`hexward`, [library](../requirements/library.md))
+### Library (`hexward`, [library](../specs/library.md))
 
 > **Target design, not built:** #82.
 
