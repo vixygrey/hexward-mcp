@@ -224,10 +224,11 @@ Refs: #<issue>
 ### Pull requests
 
 - **Title:** a Conventional Commit summary, the same format as a commit subject.
-- **Body:**
+- **Body:** it follows the [template](.github/pull_request_template.md), with "None." under a heading rather than deleting it, and has:
   - `Closes #N`;
   - what changed and why;
-  - the spec items affected (capabilities, requirements, properties, tasks, ADRs);
+  - the decision records affected, under `## Decision records affected`;
+  - the requirements affected, under `## Requirements affected`: requirement and threat IDs added, changed, or retired, new test vectors, and the cold-read note;
   - how it was verified (tests, property tests, lint, manual checks);
   - any follow-up issues opened.
 - **Size:** small enough to review in one sitting. Split anything larger into a stack of pull requests that each stand on their own.
