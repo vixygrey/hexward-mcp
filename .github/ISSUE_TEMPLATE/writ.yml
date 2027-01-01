@@ -34,7 +34,7 @@ body:
       label: Decision records
       description: Any record in docs/decisions/ this touches.
   - type: textarea
-    id: spec
+    id: requirements
     attributes:
-      label: Spec items
-      description: Any capability, requirement, property, or task in the specs this touches, if you know.
+      label: Requirements
+      description: The requirement IDs from docs/specs/ this meets, for example `STORE-6`, or "None apply."
