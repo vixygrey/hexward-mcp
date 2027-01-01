@@ -16,7 +16,7 @@ Hexward and [Malefica](https://github.com/vixygrey/malefica-mcp), the successor 
 - **Meanwhile:** Hexward work is limited to M0 Salt, run as a benchmark experiment: the grounded editor and the task suite, with and without Hexward.
 - **Sequencing gate:** when both Malefica's Prove gate and Hexward's M0 benchmark gate have run, their results decide what happens next:
   - if M0 shows a measurable gain, Hexward continues to M1;
-  - if it does not, Hexward stops after M0, and the results and the reasons are recorded in [open-questions.md](open-questions.md).
+  - if it does not, Hexward stops after M0, and the results and the reasons are recorded in a decision record ([#260](https://github.com/vixygrey/hexward-mcp/issues/260)).
 
 The milestone plan below is unchanged; this gate decides when, and whether, work past M0 starts.
 
@@ -139,7 +139,8 @@ Candidates, each adopted only if a benchmark shows a real gain:
 The sequencing gate above comes first.
 After it, at every milestone exit the task suite runs with and without Hexward.
 If a capability shows no measurable benefit on the tasks it targets, its role is reconsidered before the next milestone: it is simplified, made optional, or removed.
-The results and decisions are recorded in [open-questions.md](open-questions.md).
+Benchmark gates record measurements; they do not fail the build on a target.
+Each gate's results are recorded in its issue, and the decisions they lead to in decision records.
 
 ## Headline targets
 

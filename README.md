@@ -112,7 +112,6 @@ Malefica also checks edits made through Hexward: a project declares Malefica's e
 - [docs/roadmap.md](docs/roadmap.md): milestones, the MVP and MLP lines, and benchmark gates.
 - [Pacts](docs/decisions/): one record per design decision.
 - [The Bestiary](docs/threat-model.md): the threats Hexward wards against, and what it does not.
-- [docs/open-questions.md](docs/open-questions.md): what is still undecided and how each question gets answered.
 - [docs/glossary.md](docs/glossary.md): every term, with its plain-language meaning.
 - [docs/specs/](docs/specs/README.md), [docs/design/](docs/design/README.md), [docs/tasks.md](docs/tasks.md): the build spec.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to take part.

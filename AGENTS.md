@@ -264,5 +264,5 @@ Say what the command will do and wait for a yes; approval for one command never 
 ## When you're unsure
 
 - If a request conflicts with an accepted decision, stop and say so instead of quietly diverging.
-- If the specs are ambiguous, record the question in [docs/open-questions.md](docs/open-questions.md) with how it will be answered, and pick the most conservative reading.
+- If the specs are ambiguous, file a Petition that states the question and how it will be answered, and pick the most conservative reading.
 - Prefer a smaller, complete change over a larger, partial one, but never a smaller incorrect one.
