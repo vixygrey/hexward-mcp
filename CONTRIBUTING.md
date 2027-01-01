@@ -24,7 +24,7 @@ Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's co
 
 ## Workflow
 
-1. Every change, including documentation, starts with a GitHub issue that states the problem, the acceptance criteria, and the spec items it touches.
+1. Every change, including documentation, starts with a GitHub issue that states the problem, the acceptance criteria, and the requirements it touches.
 2. Agree on the approach in the issue when the change involves a design choice.
 3. Branch from the latest `main` as `<type>/<issue-number>-<short-slug>`, for example `docs/57-lease-expiry`.
 4. Write atomic, signed [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a `Refs: #N` footer.
