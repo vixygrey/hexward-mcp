@@ -60,11 +60,11 @@ pub struct Session { id: SessionId, label: Option<String>, client: ClientKind, l
 
 ### Store (`hexward-store`, [store](../specs/store.md))
 
-- One writer thread owns the only read-write `rusqlite::Connection` and drains a bounded `tokio::sync::mpsc` queue in FIFO order; each request is one `IMMEDIATE` transaction, and batch requests (a change set apply, an indexing unit, a migration) run as one transaction.
+- The Writer_Task, on its own thread, owns the only read-write `rusqlite::Connection` and drains a bounded `tokio::sync::mpsc` queue in FIFO order; each request is one `IMMEDIATE` transaction, and batch requests (a change set apply, an indexing unit, a migration) run as one transaction.
 - `Store::write(f)` commits when `f` returns `Ok` and rolls back when it returns `Err` or panics; a panic is caught, reported as `StoreError::WritePanicked`, and the writer keeps running. Callers use their own error type through `From<StoreError>`.
 - The Read_Pool holds a fixed number of read-only connections (default 4) behind a semaphore; `Store::read(f)` runs on a blocking thread, and a connection returns to the pool even if `f` panics.
 - Connection settings: WAL journal mode (verified after setting), `synchronous = FULL` so commits are durable before they return ([undo](../decisions/undo.md)), `foreign_keys = ON`, and a busy timeout (default 5 seconds).
-- The API is async only, and every SQLite call runs on the writer thread or a blocking thread, never on the async runtime (STORE-4).
+- The API is async only, and every SQLite call runs on the Writer_Task's thread or a blocking thread, never on the async runtime (STORE-4).
 - `rusqlite` uses its bundled SQLite, so the binary has no runtime SQLite dependency (PKG-2).
 - Migrations are numbered SQL files (`crates/hexward-store/migrations/NNNN_name.sql`) embedded in the binary; `SCHEMA_VERSION` is the last one's number.
 - The schema version is the `schema_meta` row with `key = 'version'`; a store without `schema_meta` is at version 0. Migration 0001 creates `schema_meta`, and each task that introduces tables adds the next migration.

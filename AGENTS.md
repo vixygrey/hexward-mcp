@@ -88,7 +88,7 @@ CI runs `cargo xtask check` on every pull request.
 These are design commitments, not preferences. Do not work around them.
 
 - **Hexward never calls a model** and contains no network client or inference code ([no-model-calls](docs/decisions/no-model-calls.md)).
-- **All file changes go through the gate pipeline**, which has a single commit point; nothing touches the working tree before it ([gate-pipeline](docs/decisions/gate-pipeline.md)).
+- **All file changes go through the gate pipeline**, which has a single apply step; nothing touches the working tree before it ([gate-pipeline](docs/decisions/gate-pipeline.md)).
 - **Lines are addressed by `LINE:HASH` anchors**; only served lines are editable ([line-anchors](docs/decisions/line-anchors.md)).
 - **Symbols keep stable keys**; re-indexing is a diff, never a replace ([symbol-keys](docs/decisions/symbol-keys.md)).
 - **One daemon per repository owns all state**, with one writer task ([daemon](docs/decisions/daemon.md)).

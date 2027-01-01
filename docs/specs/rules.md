@@ -24,7 +24,7 @@ As a Developer, I want project rules enforced in code, so that no prompt can tal
   Check: the property test `rules_equal_a_reference_matcher_and_block_before_apply`.
 - **RULES-4:** The rules MUST each have a severity of `block`, `approve`, or `warn`.
   Check: review of task 10.1.
-- **RULES-5:** When a `block` rule matches, the Pipeline MUST reject the change set before the commit point and return each violation with the rule id, path, anchor, and message.
+- **RULES-5:** When a `block` rule matches, the Pipeline MUST reject the change set before the apply step and return each violation with the rule id, path, anchor, and message.
   Check: the property test `rules_equal_a_reference_matcher_and_block_before_apply`.
 - **RULES-6:** When a `warn` rule matches, the Pipeline MUST apply the change set and include the warning in the result.
   Check: the property test `rules_equal_a_reference_matcher_and_block_before_apply`.
@@ -51,3 +51,4 @@ As a Developer, I want project rules enforced in code, so that no prompt can tal
 - 2026-12-19: first recorded (#214).
 - 2026-12-22: the requirements move to sentence case, and RULES-4 opens in the EARS form, because Muniment's requirement-areas sets that EARS form (#226); [the old text](https://github.com/vixygrey/hexward-mcp/blob/c62bc5515e7bb4045da46e28cd73b23830f043ef/docs/requirements/rules.md).
 - 2026-12-22: the property Checks name their planned property tests instead of design property numbers, because the correctness properties' rules move into the requirements, which now name each property test (#224); [the old text](https://github.com/vixygrey/hexward-mcp/blob/95c2293a597f3b566794813061f961f21bcd169c/docs/requirements/rules.md).
+- 2027-01-01: RULES-5 calls the step at which files change the apply step, not the commit point, because the glossary gives it one name (#218); [the old text](https://github.com/vixygrey/hexward-mcp/blob/316f76a9149cc50d49b6e619af574267e65ae25e/docs/specs/rules.md).

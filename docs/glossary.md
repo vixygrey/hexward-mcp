@@ -17,6 +17,7 @@ Themed words follow the vocabulary rules in [The Book of Shadows](experience.md)
 - **Malefica**: a separate verification and provenance layer by the same author, and the successor to TrueNorth MCP. It proves what happened; Hexward helps it happen correctly.
 - **Store** (`Store`): the SQLite database `.hexward/state.db`, with one writer task and a pool of readers.
 - **Writer task** (`Writer_Task`): the single task that applies every write, in order.
+  Not: writer thread.
 
 ## Index
 
@@ -41,8 +42,9 @@ Themed words follow the vocabulary rules in [The Book of Shadows](experience.md)
 - **File token**: the file-level hash served with any file view; required to delete a file.
 - **Relocation**: accepting an anchor whose line moved, when exactly one line within the window has the served hash.
 - **Change set** (`Change_Set`): a group of edits and file operations applied all-or-nothing.
-- **Gate pipeline** (`Pipeline`): the fixed sequence of checks every change set passes before and after the commit point ([gate-pipeline](decisions/gate-pipeline.md)).
-- **Commit point**: the single step at which files change on disk.
+- **Gate pipeline** (`Pipeline`): the fixed sequence of checks every change set passes before and after the apply step ([gate-pipeline](decisions/gate-pipeline.md)).
+- **Apply step**: the single step at which files change on disk.
+  Not: commit point.
 - **Undo point** (*seal* in the `familiar` voice): the state before one applied change set, which `undo` restores; one per change set ([undo](decisions/undo.md)).
 - **Journal**: the stored original contents that make undo possible.
 - **Apply journal entry**: the record written before files change, with each path's original content and intended hash, used to finish or roll back a change set after a crash ([undo](decisions/undo.md)).
