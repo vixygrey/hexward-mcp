@@ -113,7 +113,7 @@ Malefica also checks edits made through Hexward: a project declares Malefica's e
 - [Pacts](docs/decisions/): one record per design decision.
 - [The Bestiary](docs/threat-model.md): the threats Hexward wards against, and what it does not.
 - [docs/glossary.md](docs/glossary.md): every term, with its plain-language meaning.
-- [docs/specs/](docs/specs/README.md), [docs/design/](docs/design/README.md), [docs/tasks.md](docs/tasks.md): the build spec.
+- [docs/specs/](docs/specs/README.md), [docs/design/](docs/design/README.md): the build spec; the work that builds it, and what is still undecided, is in the issues, by [milestone](https://github.com/vixygrey/hexward-mcp/milestones).
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to take part.
 - [SECURITY.md](SECURITY.md): how to report a vulnerability.
 - [The Rede](CODE_OF_CONDUCT.md): how contributors treat each other.

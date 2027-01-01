@@ -1,7 +1,7 @@
 //! The `hexward` binary.
 //!
-//! Subcommands are added by the tasks that implement them (`docs/tasks.md`); until then the
-//! binary only reports its version and usage.
+//! Subcommands are added by the issues that implement them, milestone by milestone; until
+//! then the binary only reports its version and usage.
 
 use clap::Parser;
 

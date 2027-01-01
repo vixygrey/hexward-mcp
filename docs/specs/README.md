@@ -4,14 +4,14 @@
 
 Hexward's requirements, one spec per file, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 They define Hexward as a Rust library, MCP server, CLI, and host hook adapters, as described in [docs/vision.md](../vision.md), [docs/overview.md](../overview.md), and the decision records in [docs/decisions/](../decisions/).
-How each requirement is met is in [docs/design/](../design/README.md), and the work that builds it is in [docs/tasks.md](../tasks.md).
+How each requirement is met is in [docs/design/](../design/README.md), and the work that builds it is in GitHub issues, by [milestone](https://github.com/vixygrey/hexward-mcp/milestones).
 
 Each spec names the capabilities it implements (F01 to F37 in the overview) and the milestone that delivers it.
 Milestones M0 to M2 form the Minimum Viable Product (MVP); M3 to M5 complete the Minimum Lovable Product (MLP).
 Where a spec spans milestones, individual requirements carry their own milestone tag.
 
 Each requirement is an EARS criterion in sentence case (`When, While, or If …, the <subject> MUST, SHOULD, or MAY …`, or `The <subject> MUST …`) with an ID such as `ANCHOR-4`.
-Its `Check:` names the property tests that validate it, as [docs/tasks.md](../tasks.md) plans them, or, where none does, the tasks whose review covers it.
+It has a `Test:` naming the test that shows it, or a `Check:` that starts with its method and names the issue whose work shows it: `Check: inspection, in the review of #N.`, or `` Check: inspection, until the property test `name` in #N passes. `` for a property test not yet written in an anchored spec.
 All behavior is intended behavior.
 Latency and size figures are targets recorded by benchmark gates, not acceptance thresholds, unless a requirement says otherwise.
 User-facing wording follows [docs/experience.md](../experience.md).
@@ -23,7 +23,7 @@ Components named in requirements, besides the `CLI`, the Hexward binary, and the
 ## Specs
 
 The security-critical specs are anchored: a pull request that touches an anchored spec's `paths` also touches the spec.
-They have only `Check:` lines until their capability is built; the pull request that builds it turns each `Check:` its tests satisfy into a `Test:` naming the test.
+They have only `Check:` lines until their capability is built; the pull request that builds part of one turns each `Check:` its tests now satisfy into a `Test:` naming the test.
 
 | Spec | Prefix | Milestone | Requirements | Anchored |
 | :--- | :--- | :--- | ---: | :--- |

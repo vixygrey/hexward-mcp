@@ -67,7 +67,7 @@ pub struct Session { id: SessionId, label: Option<String>, client: ClientKind, l
 - The API is async only, and every SQLite call runs on the Writer_Task's thread or a blocking thread, never on the async runtime (STORE-4).
 - `rusqlite` uses its bundled SQLite, so the binary has no runtime SQLite dependency (PKG-2).
 - Migrations are numbered SQL files (`crates/hexward-store/migrations/NNNN_name.sql`) embedded in the binary; `SCHEMA_VERSION` is the last one's number.
-- The schema version is the `schema_meta` row with `key = 'version'`; a store without `schema_meta` is at version 0. Migration 0001 creates `schema_meta`, and each task that introduces tables adds the next migration.
+- The schema version is the `schema_meta` row with `key = 'version'`; a store without `schema_meta` is at version 0. Migration 0001 creates `schema_meta`, and each change that introduces tables adds the next migration.
 - `Store::open` reads the version through the Read_Pool. A version newer than `SCHEMA_VERSION` is refused with `StoreError::SchemaTooNew` and nothing changes. Otherwise each pending migration runs through the Writer_Task in its own transaction, which re-checks the version, runs the SQL, and records the new version; a failure rolls that transaction back, so the store stays at the last version that applied (STORE-5 to STORE-7).
 
 ### Indexer and tiers (`hexward-index`, [indexing](../specs/indexing.md), [structural-index](../specs/structural-index.md))
