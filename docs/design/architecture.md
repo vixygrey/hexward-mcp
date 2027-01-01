@@ -25,7 +25,7 @@ Property tests use `proptest`; benchmarks use `criterion`.
 3. Stable symbol keys, re-index by diff ([symbol-keys](../decisions/symbol-keys.md)).
 4. One daemon per repository; one writer, pooled readers ([daemon](../decisions/daemon.md)).
 5. Verify on read, hashing racy files ([freshness](../decisions/freshness.md)).
-6. One gate pipeline with a single commit point ([gate-pipeline](../decisions/gate-pipeline.md)), with a pre-apply check step for declared commands ([malefica-boundary](../decisions/malefica-boundary.md)).
+6. One gate pipeline with a single apply step ([gate-pipeline](../decisions/gate-pipeline.md)), with a pre-apply check step for declared commands ([malefica-boundary](../decisions/malefica-boundary.md)).
 7. Enforcement on native tools through host hooks ([native-writes](../decisions/native-writes.md)).
 8. Reversible per-session secret tokenization ([secret-tokens](../decisions/secret-tokens.md)).
 9. Journal-based undo; the index is re-derived ([undo](../decisions/undo.md)).
@@ -127,7 +127,7 @@ sequenceDiagram
         P->>G: request
         G-->>P: approved / denied / pending
     end
-    P->>FS: apply via temp files + rename (commit point)
+    P->>FS: apply via temp files + rename (apply step)
     P->>D: index, ledger remap, journal, logbook (one transaction)
     P->>P: verify (M1), annotate (M3)
     D-->>A: Envelope { status, payload, notices, hint }
