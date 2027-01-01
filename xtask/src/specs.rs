@@ -1,10 +1,11 @@
-//! Traceability between the overview, the specs, the design, and the tasks.
+//! Traceability between the overview, the specs, the design, and the issues that build them.
 //!
-//! Enforces the invariants listed in AGENTS.md that can be checked mechanically:
-//! every capability is named by a spec, every requirement is covered by a
-//! task and names the check that shows it, every property test has one task and is
-//! named by exactly the requirements it validates, every reference points to something
-//! that exists, and no task group depends on a later milestone.
+//! Enforces the invariants listed in AGENTS.md that can be checked mechanically: every
+//! capability is named by a spec; every requirement has a `Test:`, or a `Check:` that names
+//! the issue whose work shows it; a property test not yet written is planned in one issue,
+//! whichever `Check:` names it; every reference points to something that exists; and no
+//! document names a task by its number, since `docs/tasks.md` is retired. Which milestone an
+//! issue belongs to lives on GitHub, so it is checked in review.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -15,12 +16,12 @@ use crate::finding::{Check, Finding};
 const SPECS: &str = "docs/specs";
 /// The design files; each is checked for references.
 const DESIGN_DIR: &str = "docs/design";
-const TASKS: &str = "docs/tasks.md";
 const OVERVIEW: &str = "docs/overview.md";
 /// Files in the specs folder that aren't specs.
 const NOT_SPECS: [&str; 2] = ["README.md", "_template.md"];
 
-/// Reads the specs and the other three documents under `root`, and checks them.
+/// Reads the specs, the design, the overview, and every other Markdown file under `root`,
+/// and checks them.
 pub fn check(root: &Path) -> Result<Vec<Finding>, XtaskError> {
     let folder = root.join(SPECS);
     let unreadable = |source| XtaskError::Read {
@@ -51,11 +52,26 @@ pub fn check(root: &Path) -> Result<Vec<Finding>, XtaskError> {
         }
     }
     designs.sort();
+    let mut files = Vec::new();
+    crate::links::collect_markdown(root, &mut files)?;
+    let mut prose = Vec::new();
+    for file in files {
+        let path = file
+            .strip_prefix(root)
+            .unwrap_or(&file)
+            .to_string_lossy()
+            .replace('\\', "/");
+        let checked_already = specs.iter().chain(&designs).any(|(p, _)| *p == path);
+        if !checked_already {
+            prose.push((path, read(&file)?));
+        }
+    }
+    prose.sort();
     let docs = Documents {
         specs,
         designs,
-        tasks: read(&root.join(TASKS))?,
         overview: read(&root.join(OVERVIEW))?,
+        prose,
     };
     check_documents(&docs)
 }
@@ -66,8 +82,10 @@ pub struct Documents {
     pub specs: Vec<(String, String)>,
     /// Every design file's path, from the repository root, and its text.
     pub designs: Vec<(String, String)>,
-    pub tasks: String,
     pub overview: String,
+    /// Every other Markdown file's path, from the repository root, and its text; these are
+    /// checked only for task numbers.
+    pub prose: Vec<(String, String)>,
 }
 
 /// A spec and what it contains.
@@ -96,30 +114,6 @@ impl Requirement {
     }
 }
 
-/// A property-test task: the requirements it validates, and its line in the tasks.
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct PropertyTest {
-    validates: Vec<String>,
-    line: usize,
-}
-
-/// A top-level task group.
-#[derive(Debug)]
-struct Group {
-    number: u32,
-    milestone: Option<u8>,
-    retired: bool,
-    depends: Option<Vec<u32>>,
-    line: usize,
-}
-
-/// Every requirement ID the tasks cite: the citing task, the ID, and the line.
-struct TaskReference {
-    task: Option<String>,
-    id: String,
-    line: usize,
-}
-
 /// Every check, on already-loaded documents.
 pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
     let specs = docs
@@ -128,43 +122,28 @@ pub fn check_documents(docs: &Documents) -> Result<Vec<Finding>, XtaskError> {
         .map(|(path, text)| parse_spec(path, text))
         .collect::<Result<Vec<_>, _>>()?;
     let capabilities = parse_capabilities(&docs.overview)?;
-    let property_tests = parse_property_tests(&docs.tasks)?;
-    let task_refs = parse_task_references(&docs.tasks)?;
-    let groups = parse_groups(&docs.tasks)?;
 
     let mut findings = Vec::new();
     let ids = check_ids(&specs, &mut findings);
     check_capabilities(&specs, &capabilities, &mut findings);
-    check_coverage(&specs, &ids, &task_refs, &mut findings);
-    check_property_tests(&property_tests, &ids, &mut findings);
-    check_requirement_checks(&specs, &property_tests, &task_refs, &mut findings)?;
+    check_coverage(&specs, &mut findings)?;
+    check_planned_tests(&specs, &mut findings)?;
     let prefixes: BTreeSet<&str> = specs
         .iter()
         .flat_map(|a| a.requirements.iter().map(|r| r.prefix.as_str()))
         .collect();
-    let mut documents: Vec<(&str, &str)> = docs
-        .specs
-        .iter()
-        .map(|(path, text)| (path.as_str(), text.as_str()))
-        .collect();
-    documents.extend(
-        docs.designs
-            .iter()
-            .map(|(path, text)| (path.as_str(), text.as_str())),
-    );
-    documents.push((TASKS, &docs.tasks));
     let retired = retired_ids(&docs.specs)?;
     let no_retired = BTreeSet::new();
-    for (index, (path, text)) in documents.into_iter().enumerate() {
+    for (path, text) in &docs.specs {
         // Only a spec's History may name a retired ID.
-        let allowed = if index < docs.specs.len() {
-            &retired
-        } else {
-            &no_retired
-        };
-        check_prose_references(path, text, &prefixes, &ids, allowed, &mut findings)?;
+        check_prose_references(path, text, &prefixes, &ids, &retired, &mut findings)?;
     }
-    check_groups(&groups, &mut findings);
+    for (path, text) in &docs.designs {
+        check_prose_references(path, text, &prefixes, &ids, &no_retired, &mut findings)?;
+    }
+    for (path, text) in docs.specs.iter().chain(&docs.designs).chain(&docs.prose) {
+        check_task_numbers(path, text, &mut findings)?;
+    }
     Ok(findings)
 }
 
@@ -220,109 +199,6 @@ fn parse_capabilities(text: &str) -> Result<BTreeMap<String, bool>, XtaskError> 
         .filter_map(|line| row.captures(line))
         .map(|caps| (caps[1].to_string(), caps[2].contains("Retired")))
         .collect())
-}
-
-/// Requirement IDs in a list such as "ANCHOR-1, ANCHOR-4".
-fn ids_in(text: &str) -> Result<Vec<String>, XtaskError> {
-    let id = pattern(r"\b[A-Z][A-Z0-9]*-\d+\b")?;
-    Ok(id.find_iter(text).map(|m| m.as_str().to_string()).collect())
-}
-
-/// Each property-test task, `Property test: \`name\``, by test name, with the
-/// `_Validates:_` line that follows it.
-fn parse_property_tests(text: &str) -> Result<BTreeMap<String, Vec<PropertyTest>>, XtaskError> {
-    let task = pattern(r"Property test: `([a-z0-9_]+)`")?;
-    let validates = pattern(r"^\s*- _Validates: ([^_]*)_")?;
-    let lines: Vec<&str> = text.lines().collect();
-    let mut tests: BTreeMap<String, Vec<PropertyTest>> = BTreeMap::new();
-    for (index, line) in lines.iter().enumerate() {
-        let Some(caps) = task.captures(line) else {
-            continue;
-        };
-        let listed = match lines
-            .get(index + 1)
-            .and_then(|next| validates.captures(next))
-        {
-            Some(v) => ids_in(&v[1])?,
-            None => Vec::new(),
-        };
-        tests
-            .entry(caps[1].to_string())
-            .or_default()
-            .push(PropertyTest {
-                validates: listed,
-                line: index + 1,
-            });
-    }
-    Ok(tests)
-}
-
-/// Every requirement ID a task cites, with the leaf task that cites it and the line.
-fn parse_task_references(text: &str) -> Result<Vec<TaskReference>, XtaskError> {
-    let leaf = pattern(r"^\s*- \[[ x]\] (\d+\.\d+) ")?;
-    let group = pattern(r"^- ")?;
-    let cited = pattern(r"_(?:Requirements|Validates): ([^_]*)_")?;
-    let mut references = Vec::new();
-    let mut task: Option<String> = None;
-    for (index, line) in text.lines().enumerate() {
-        if let Some(caps) = leaf.captures(line) {
-            task = Some(caps[1].to_string());
-        } else if group.is_match(line) {
-            task = None;
-        }
-        for caps in cited.captures_iter(line) {
-            for id in ids_in(&caps[1])? {
-                references.push(TaskReference {
-                    task: task.clone(),
-                    id,
-                    line: index + 1,
-                });
-            }
-        }
-    }
-    Ok(references)
-}
-
-fn parse_groups(text: &str) -> Result<Vec<Group>, XtaskError> {
-    let active = pattern(r"^- \[[ x]\] (\d+)\. .*\(M(\d)\)\s*$")?;
-    let retired = pattern(r"^- ~~(\d+)\.")?;
-    let depends = pattern(r"^\s+- Depends on: (.*)$")?;
-    let parenthesized = pattern(r"\([^)]*\)")?;
-    let group_number = pattern(r"\d+")?;
-    let lines: Vec<&str> = text.lines().collect();
-    let mut groups = Vec::new();
-    for (index, line) in lines.iter().enumerate() {
-        if let Some(caps) = active.captures(line) {
-            let listed = lines.get(index + 1).and_then(|next| depends.captures(next));
-            let depends = listed.map(|caps| {
-                if caps[1].trim() == "nothing" {
-                    Vec::new()
-                } else {
-                    let without_notes = parenthesized.replace_all(&caps[1], "");
-                    group_number
-                        .find_iter(&without_notes)
-                        .map(|m| number(m.as_str()))
-                        .collect()
-                }
-            });
-            groups.push(Group {
-                number: number(&caps[1]),
-                milestone: caps[2].parse().ok(),
-                retired: false,
-                depends,
-                line: index + 1,
-            });
-        } else if let Some(caps) = retired.captures(line) {
-            groups.push(Group {
-                number: number(&caps[1]),
-                milestone: None,
-                retired: true,
-                depends: None,
-                line: index + 1,
-            });
-        }
-    }
-    Ok(groups)
 }
 
 /// Checks each spec's IDs, and returns every requirement ID that exists.
@@ -385,7 +261,7 @@ fn check_ids(specs: &[Spec], findings: &mut Vec<Finding>) -> BTreeSet<String> {
                     Check::Specs,
                     location,
                     format!("{id} has no Check: or Test: line"),
-                    "add an indented `Check:` line naming the properties that validate it, or the tasks that cite it",
+                    "add an indented `Test:` line naming the test that shows it, or a `Check:` naming the issue whose work shows it",
                 ));
             }
         }
@@ -439,152 +315,67 @@ fn check_capabilities(
     }
 }
 
-fn check_coverage(
-    specs: &[Spec],
-    ids: &BTreeSet<String>,
-    task_refs: &[TaskReference],
-    findings: &mut Vec<Finding>,
-) {
-    let covered: BTreeSet<&str> = task_refs.iter().map(|r| r.id.as_str()).collect();
+/// Each requirement without a `Test:` has a `Check:` that names an issue, `#N`, whose work
+/// shows it. A requirement with neither line is reported by `check_ids`.
+fn check_coverage(specs: &[Spec], findings: &mut Vec<Finding>) -> Result<(), XtaskError> {
+    let issue = pattern(r"#\d+\b")?;
     for spec in specs {
-        for requirement in &spec.requirements {
-            let id = requirement.id();
-            if !covered.contains(id.as_str()) {
+        for requirement in spec.requirements.iter().filter(|r| !r.tested) {
+            let Some((line, text)) = &requirement.check else {
+                continue;
+            };
+            if !issue.is_match(text) {
+                let id = requirement.id();
                 findings.push(Finding::new(
                     Check::Specs,
-                    format!("{}:{}", spec.path, requirement.line),
-                    format!("requirement {id} is not covered by any task"),
-                    format!(
-                        "cite {id} in a task's _Requirements:_ or _Validates:_ line in {TASKS}"
-                    ),
+                    format!("{}:{line}", spec.path),
+                    format!("{id} has no Test: line, and its Check: names no issue"),
+                    "name the issue whose work shows it, as `Check: inspection, in the review of #N.`, or name the test that shows it on a `Test:` line",
                 ));
             }
         }
     }
-    for reference in task_refs {
-        if !ids.contains(&reference.id) {
-            findings.push(Finding::new(
-                Check::Specs,
-                format!("{TASKS}:{}", reference.line),
-                format!(
-                    "task cites requirement {}, which does not exist",
-                    reference.id
-                ),
-                "cite an existing requirement, or remove the reference",
-            ));
-        }
-    }
+    Ok(())
 }
 
-fn check_property_tests(
-    tests: &BTreeMap<String, Vec<PropertyTest>>,
-    ids: &BTreeSet<String>,
-    findings: &mut Vec<Finding>,
-) {
-    for (name, entries) in tests {
-        if entries.len() > 1 {
-            findings.push(Finding::new(
-                Check::Specs,
-                format!("{TASKS}:{}", entries[1].line),
-                format!("property test {name} has {} tasks", entries.len()),
-                "keep exactly one task per property test",
-            ));
-        }
-        for entry in entries {
-            let location = format!("{TASKS}:{}", entry.line);
-            if entry.validates.is_empty() {
-                findings.push(Finding::new(
-                    Check::Specs,
-                    location.clone(),
-                    format!("property test {name} has no _Validates:_ line"),
-                    "list the requirements the property test validates on the next line",
-                ));
-            }
-            for id in &entry.validates {
-                if !ids.contains(id) {
-                    findings.push(Finding::new(
-                        Check::Specs,
-                        location.clone(),
-                        format!("property test {name} validates {id}, which does not exist"),
-                        "validate an existing requirement",
-                    ));
-                }
-            }
-        }
-    }
-}
-
-/// Each `Check:` names every property test that validates its requirement, or, when none
-/// does, tasks that cite it.
-fn check_requirement_checks(
-    specs: &[Spec],
-    tests: &BTreeMap<String, Vec<PropertyTest>>,
-    task_refs: &[TaskReference],
-    findings: &mut Vec<Finding>,
-) -> Result<(), XtaskError> {
-    let test_name = pattern(r"`([a-z0-9_]+)`")?;
-    let task_list = pattern(r"\btasks?\s+(\d+\.\d+(?:(?:,\s*(?:and\s+)?|\s+and\s+)\d+\.\d+)*)")?;
-    let digits = pattern(r"\d+(?:\.\d+)?")?;
+/// Each property test a `Check:` names carries the issue that writes it, as
+/// `` `name` in #N ``, and every `Check:` that names the same test names the same issue.
+fn check_planned_tests(specs: &[Spec], findings: &mut Vec<Finding>) -> Result<(), XtaskError> {
+    let named = pattern(r"`([a-z0-9_]+)`(?: in #(\d+)\b)?")?;
+    // Each planned test, with the first issue and location that named it.
+    let mut planned: BTreeMap<String, (u32, String)> = BTreeMap::new();
     for spec in specs {
         for requirement in &spec.requirements {
             let Some((line, text)) = &requirement.check else {
                 continue;
             };
-            let id = requirement.id();
             let location = format!("{}:{line}", spec.path);
-            let named_tests: BTreeSet<&str> = test_name
-                .captures_iter(text)
-                .filter_map(|caps| caps.get(1).map(|m| m.as_str()))
-                .collect();
-            let named_tasks: BTreeSet<String> = task_list
-                .captures_iter(text)
-                .flat_map(|caps| {
-                    digits
-                        .find_iter(caps.get(1).map_or("", |m| m.as_str()))
-                        .map(|m| m.as_str().to_string())
-                        .collect::<Vec<_>>()
-                })
-                .collect();
-            let validating: BTreeSet<&str> = tests
-                .iter()
-                .filter(|(_, entries)| entries.iter().any(|e| e.validates.contains(&id)))
-                .map(|(name, _)| name.as_str())
-                .collect();
-            if !validating.is_empty() {
-                if named_tests != validating || !named_tasks.is_empty() {
-                    findings.push(Finding::new(
-                        Check::Specs,
-                        location,
-                        format!(
-                            "{id}'s Check: names property tests {named_tests:?} and tasks {named_tasks:?}, but property tests {validating:?} validate it"
-                        ),
-                        "name exactly the property tests whose _Validates:_ line lists the requirement",
-                    ));
-                }
-                continue;
-            }
-            if !named_tests.is_empty() || named_tasks.is_empty() {
-                findings.push(Finding::new(
-                    Check::Specs,
-                    location,
-                    format!(
-                        "{id}'s Check: must name the tasks that cite it, since no property test validates it"
-                    ),
-                    "name the tasks, such as `Check: review of task 2.1.`, or add a property test that validates it",
-                ));
-                continue;
-            }
-            for task in &named_tasks {
-                let cites = task_refs
-                    .iter()
-                    .any(|r| r.task.as_deref() == Some(task.as_str()) && r.id == id);
-                if !cites {
+            for caps in named.captures_iter(text) {
+                let test = &caps[1];
+                let Some(issue) = caps.get(2) else {
                     findings.push(Finding::new(
                         Check::Specs,
                         location.clone(),
-                        format!("{id}'s Check: names task {task}, which does not cite {id}"),
-                        "name a task whose _Requirements:_ line cites the requirement",
+                        format!(
+                            "{}'s Check: names the property test {test} without the issue that writes it",
+                            requirement.id()
+                        ),
+                        format!("write it as the property test `{test}` in #N, where #N is the issue that writes it"),
                     ));
+                    continue;
+                };
+                let issue = number(issue.as_str());
+                match planned.get(test) {
+                    Some((first, at)) if *first != issue => findings.push(Finding::new(
+                        Check::Specs,
+                        location.clone(),
+                        format!("the property test {test} is planned in #{issue} here, but in #{first} at {at}"),
+                        "name the one issue that writes the test in every Check: that names it",
+                    )),
+                    Some(_) => {}
+                    None => {
+                        planned.insert(test.to_string(), (issue, location.clone()));
+                    }
                 }
             }
         }
@@ -672,55 +463,34 @@ fn check_prose_references(
                     "reference to {}, but properties are no longer numbered",
                     found.as_str()
                 ),
-                "name the property test, as its task in docs/tasks.md does",
+                "name the property test, as the requirements it shows do",
             ));
         }
     }
     Ok(())
 }
 
-fn check_groups(groups: &[Group], findings: &mut Vec<Finding>) {
-    let by_number: BTreeMap<u32, &Group> = groups.iter().map(|g| (g.number, g)).collect();
-    for group in groups.iter().filter(|g| !g.retired) {
-        let location = format!("{TASKS}:{}", group.line);
-        let Some(depends) = &group.depends else {
+/// Task numbers such as `task 2.1`, which name items of the retired `docs/tasks.md`.
+fn check_task_numbers(
+    path: &str,
+    text: &str,
+    findings: &mut Vec<Finding>,
+) -> Result<(), XtaskError> {
+    let task = pattern(r"(?i)\btasks?\s+\d+\.\d+")?;
+    for (index, line) in text.lines().enumerate() {
+        if let Some(found) = task.find(line) {
             findings.push(Finding::new(
                 Check::Specs,
-                location,
-                format!("task group {} has no \"Depends on:\" line", group.number),
-                "add `  - Depends on: …` directly under the group, or `nothing`",
+                format!("{path}:{}", index + 1),
+                format!(
+                    "names {}, but docs/tasks.md is retired, and its task numbers with it",
+                    found.as_str()
+                ),
+                "name the issue that tracks the work instead, as #N",
             ));
-            continue;
-        };
-        for dependency in depends {
-            match by_number.get(dependency) {
-                None => findings.push(Finding::new(
-                    Check::Specs,
-                    location.clone(),
-                    format!("task group {} depends on group {dependency}, which does not exist", group.number),
-                    "fix the group number",
-                )),
-                Some(dep) if dep.retired => findings.push(Finding::new(
-                    Check::Specs,
-                    location.clone(),
-                    format!("task group {} depends on retired group {dependency}", group.number),
-                    "remove the dependency on the retired group",
-                )),
-                Some(dep) if dep.milestone > group.milestone => findings.push(Finding::new(
-                    Check::Specs,
-                    location.clone(),
-                    format!(
-                        "task group {} (M{}) depends on group {dependency} from a later milestone (M{})",
-                        group.number,
-                        group.milestone.unwrap_or_default(),
-                        dep.milestone.unwrap_or_default()
-                    ),
-                    "move the work, or depend only on groups from the same or an earlier milestone",
-                )),
-                Some(_) => {}
-            }
         }
     }
+    Ok(())
 }
 
 /// Parses digits the patterns already matched. Values outside `u32` cannot occur in the
@@ -739,7 +509,7 @@ mod tests {
 ---
 spec: daemon
 paths: [crates/hexward-daemon/**]
-anchored: false
+anchored: true
 ---
 
 # Daemon
@@ -753,35 +523,27 @@ As a Developer, I want a daemon.
 ## Requirements
 
 - **DAEMON-1:** THE Daemon MUST run.
-  Check: the property test `daemon_runs`.
+  Check: inspection, until the property test `daemon_runs` in #7 passes.
 - **DAEMON-2:** THE Daemon MUST stop (DAEMON-1).
-  Check: the property test `daemon_runs`.
+  Check: inspection, until the property tests `daemon_runs` in #7 and `daemon_stops` in #8 pass.
 - **DAEMON-3:** THE Daemon MUST log.
-  Check: review of task 1.1.
+  Check: inspection, in the review of #5.
+- **DAEMON-4:** THE Daemon MUST exit.
+  Test: `daemon::tests::exits`
 
 ## Non-goals
 
 - None.
 ";
     const DESIGN_OK: &str = "# Daemon\n\nThe daemon runs.\n";
-    const TASKS_OK: &str = "\
-- [ ] 1. Daemon (M0)
-  - Depends on: nothing
-  - [ ] 1.1 Implement it
-    - _Requirements: DAEMON-1, DAEMON-2, DAEMON-3_
-  - [ ] 1.2 Property test: `daemon_runs`
-    - _Validates: DAEMON-1, DAEMON-2_
-- ~~2. Old~~ Retired.
-- [ ] 3. Later (M1)
-  - Depends on: 1
-";
+    const PROSE_OK: &str = "# Contributing\n\nEach task has an issue.\n";
 
-    fn docs(spec: &str, design: &str, tasks: &str, overview: &str) -> Documents {
+    fn docs(spec: &str, design: &str, overview: &str) -> Documents {
         Documents {
             specs: vec![("docs/specs/daemon.md".to_string(), spec.to_string())],
             designs: vec![("docs/design/daemon.md".to_string(), design.to_string())],
-            tasks: tasks.to_string(),
             overview: overview.to_string(),
+            prose: vec![("CONTRIBUTING.md".to_string(), PROSE_OK.to_string())],
         }
     }
 
@@ -802,166 +564,170 @@ As a Developer, I want a daemon.
 
     #[test]
     fn consistent_documents_pass() {
-        let found = problems(&docs(SPEC_OK, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, OVERVIEW_OK));
         assert!(found.is_empty(), "{found:?}");
     }
 
     #[test]
     fn a_retired_id_may_be_named_only_in_a_history() {
-        let history = "\n## History\n\n- 2026-12-25: retired DAEMON-4, now DAEMON-3, because it moved (#1).\n";
+        let history = "\n## History\n\n- 2026-12-25: retired DAEMON-5, now DAEMON-3, because it moved (#1).\n";
         let spec = format!("{SPEC_OK}{history}");
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
         assert!(found.is_empty(), "{found:?}");
-        let design = format!("{DESIGN_OK}See DAEMON-4.\n");
-        let found = problems(&docs(&spec, &design, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "reference to DAEMON-4, which does not exist");
-        let unretired = format!("{SPEC_OK}\n## History\n\n- 2026-12-25: DAEMON-4 moved (#1).\n");
-        let found = problems(&docs(&unretired, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "reference to DAEMON-4, which does not exist");
+        let design = format!("{DESIGN_OK}See DAEMON-5.\n");
+        let found = problems(&docs(&spec, &design, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-5, which does not exist");
+        let unretired = format!("{SPEC_OK}\n## History\n\n- 2026-12-25: DAEMON-5 moved (#1).\n");
+        let found = problems(&docs(&unretired, DESIGN_OK, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-5, which does not exist");
         let body = spec.replace(
             "THE Daemon MUST log.",
-            "THE Daemon MUST log, as DAEMON-4 did.",
+            "THE Daemon MUST log, as DAEMON-5 did.",
         );
-        let found = problems(&docs(&body, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "reference to DAEMON-4, which does not exist");
-        let design = format!("{DESIGN_OK}\n## History\n\nDAEMON-4.\n");
-        let found = problems(&docs(&spec, &design, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "reference to DAEMON-4, which does not exist");
-        let after = format!("{spec}\n## Notes\n\nDAEMON-4.\n");
-        let found = problems(&docs(&after, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "reference to DAEMON-4, which does not exist");
+        let found = problems(&docs(&body, DESIGN_OK, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-5, which does not exist");
+        let design = format!("{DESIGN_OK}\n## History\n\nDAEMON-5.\n");
+        let found = problems(&docs(&spec, &design, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-5, which does not exist");
+        let after = format!("{spec}\n## Notes\n\nDAEMON-5.\n");
+        let found = problems(&docs(&after, DESIGN_OK, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-5, which does not exist");
         let elsewhere =
-            format!("{SPEC_OK}\n## Notes\n\nretired DAEMON-4\n\n## History\n\n- DAEMON-4 moved.\n");
-        let found = problems(&docs(&elsewhere, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "reference to DAEMON-4, which does not exist");
+            format!("{SPEC_OK}\n## Notes\n\nretired DAEMON-5\n\n## History\n\n- DAEMON-5 moved.\n");
+        let found = problems(&docs(&elsewhere, DESIGN_OK, OVERVIEW_OK));
+        assert_found(&found, "reference to DAEMON-5, which does not exist");
     }
 
     #[test]
-    fn uncovered_requirement_is_reported() {
-        let tasks = TASKS_OK.replace(
-            "_Requirements: DAEMON-1, DAEMON-2, DAEMON-3_",
-            "_Requirements: DAEMON-1, DAEMON-2_",
-        );
-        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
-        assert_found(&found, "requirement DAEMON-3 is not covered");
-    }
-
-    #[test]
-    fn missing_requirement_reference_is_reported() {
-        let tasks = TASKS_OK.replace("DAEMON-2, DAEMON-3_", "DAEMON-2, DAEMON-3, DAEMON-9_");
-        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
-        assert_found(&found, "requirement DAEMON-9, which does not exist");
-    }
-
-    #[test]
-    fn property_test_with_two_tasks_is_reported() {
-        let tasks = TASKS_OK.replace(
-            "  - [ ] 1.2 Property test: `daemon_runs`\n    - _Validates: DAEMON-1, DAEMON-2_\n",
-            "  - [ ] 1.2 Property test: `daemon_runs`\n    - _Validates: DAEMON-1, DAEMON-2_\n  - [ ] 1.3 Property test: `daemon_runs`\n    - _Validates: DAEMON-1, DAEMON-2_\n",
-        );
-        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
-        assert_found(&found, "property test daemon_runs has 2 tasks");
-    }
-
-    #[test]
-    fn property_test_without_validates_is_reported() {
-        let tasks = TASKS_OK.replace("    - _Validates: DAEMON-1, DAEMON-2_\n", "");
-        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
-        assert_found(&found, "property test daemon_runs has no _Validates:_ line");
-    }
-
-    #[test]
-    fn property_test_validating_a_missing_requirement_is_reported() {
-        let tasks = TASKS_OK.replace(
-            "_Validates: DAEMON-1, DAEMON-2_",
-            "_Validates: DAEMON-1, DAEMON-2, DAEMON-9_",
-        );
-        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
-        assert_found(&found, "property test daemon_runs validates DAEMON-9");
-    }
-
-    #[test]
-    fn check_naming_a_test_that_does_not_validate_it_is_reported() {
+    fn a_check_that_names_no_issue_is_reported() {
         let spec = SPEC_OK.replace(
-            "Check: review of task 1.1.",
-            "Check: the property test `daemon_runs`.",
+            "Check: inspection, in the review of #5.",
+            "Check: inspection, by hand.",
         );
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "must name the tasks that cite it");
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
+        assert_found(
+            &found,
+            "DAEMON-3 has no Test: line, and its Check: names no issue",
+        );
+    }
+
+    #[test]
+    fn a_test_line_needs_no_issue() {
+        let spec = SPEC_OK.replace(
+            "  Check: inspection, in the review of #5.\n",
+            "  Test: `daemon::tests::logs`\n",
+        );
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
+        assert!(found.is_empty(), "{found:?}");
+    }
+
+    #[test]
+    fn a_planned_test_named_with_two_issues_is_reported() {
+        let spec = SPEC_OK.replace("`daemon_runs` in #7 and", "`daemon_runs` in #9 and");
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
+        assert_found(
+            &found,
+            "the property test daemon_runs is planned in #9 here, but in #7 at docs/specs/daemon.md:18",
+        );
+    }
+
+    #[test]
+    fn a_planned_test_named_without_its_issue_is_reported() {
+        let spec = SPEC_OK.replace("`daemon_stops` in #8 pass", "`daemon_stops` pass");
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
+        assert_found(
+            &found,
+            "DAEMON-2's Check: names the property test daemon_stops without the issue that writes it",
+        );
+    }
+
+    #[test]
+    fn task_numbers_are_reported_anywhere() {
+        let spec = SPEC_OK.replace("in the review of #5.", "in the review of #5 and task 1.1.");
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
+        assert_found(&found, "names task 1.1, but docs/tasks.md is retired");
+        let design = DESIGN_OK.replace("The daemon runs.", "Tasks 2.1 and 2.2 run it.");
+        let found = problems(&docs(SPEC_OK, &design, OVERVIEW_OK));
+        assert_found(&found, "names Tasks 2.1, but docs/tasks.md is retired");
+        let mut d = docs(SPEC_OK, DESIGN_OK, OVERVIEW_OK);
+        d.prose[0].1.push_str("See task 3.4.\n");
+        let found = problems(&d);
+        assert_found(&found, "names task 3.4, but docs/tasks.md is retired");
     }
 
     #[test]
     fn numbered_property_reference_is_reported() {
         let design = DESIGN_OK.replace("The daemon runs.", "The daemon runs (Property 1).");
-        let found = problems(&docs(SPEC_OK, &design, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, &design, OVERVIEW_OK));
         assert_found(&found, "properties are no longer numbered");
     }
 
     #[test]
     fn unnamed_capability_is_reported() {
         let overview = format!("{OVERVIEW_OK}| F03 | New | M0 | x |\n");
-        let found = problems(&docs(SPEC_OK, DESIGN_OK, TASKS_OK, &overview));
+        let found = problems(&docs(SPEC_OK, DESIGN_OK, &overview));
         assert_found(&found, "capability F03 is not named");
     }
 
     #[test]
     fn retired_capability_in_spec_is_reported() {
         let spec = SPEC_OK.replace("**Capabilities:** F01", "**Capabilities:** F01, F02");
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
         assert_found(&found, "retired capability F02");
     }
 
     #[test]
     fn dangling_prose_reference_is_reported() {
         let spec = SPEC_OK.replace("(DAEMON-1)", "(DAEMON-7)");
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
         assert_found(&found, "reference to DAEMON-7");
     }
 
     #[test]
     fn unknown_prefixes_are_not_references() {
         let spec = SPEC_OK.replace("(DAEMON-1)", "(DAEMON-1, as UTF-8)");
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
         assert!(found.is_empty(), "{found:?}");
     }
 
     #[test]
     fn former_numbering_is_reported() {
         let design = DESIGN_OK.replace("The daemon runs.", "The daemon runs (Requirement 1.1).");
-        let found = problems(&docs(SPEC_OK, &design, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(SPEC_OK, &design, OVERVIEW_OK));
         assert_found(&found, "cited by its former number");
     }
 
     #[test]
     fn repeated_or_descending_ids_are_reported() {
         let spec = SPEC_OK.replace("**DAEMON-3:**", "**DAEMON-2:**");
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
         assert_found(&found, "DAEMON-2 doesn't come after the ID before it");
         assert_found(&found, "DAEMON-2 is used twice");
     }
 
     #[test]
     fn gaps_in_ids_are_allowed() {
-        let spec = SPEC_OK.replace("**DAEMON-3:**", "**DAEMON-4:**");
-        let tasks = TASKS_OK.replace("DAEMON-2, DAEMON-3_", "DAEMON-2, DAEMON-4_");
-        let found = problems(&docs(&spec, DESIGN_OK, &tasks, OVERVIEW_OK));
+        let spec = SPEC_OK.replace("**DAEMON-4:**", "**DAEMON-6:**");
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
         assert!(found.is_empty(), "{found:?}");
     }
 
     #[test]
     fn mixed_prefix_is_reported() {
         let spec = SPEC_OK.replace("**DAEMON-3:**", "**DMN-3:**");
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
         assert_found(&found, "DMN-3 doesn't use the spec's prefix");
     }
 
     #[test]
     fn prefix_shared_by_two_specs_is_reported() {
-        let mut d = docs(SPEC_OK, DESIGN_OK, TASKS_OK, OVERVIEW_OK);
+        let mut d = docs(SPEC_OK, DESIGN_OK, OVERVIEW_OK);
         let other = SPEC_OK
-            .replace("DAEMON-1:", "DAEMON-4:")
-            .replace("DAEMON-2:", "DAEMON-5:")
-            .replace("DAEMON-3:", "DAEMON-6:");
+            .replace("DAEMON-1:", "DAEMON-5:")
+            .replace("DAEMON-2:", "DAEMON-6:")
+            .replace("DAEMON-3:", "DAEMON-7:")
+            .replace("DAEMON-4:", "DAEMON-8:")
+            .replace("(DAEMON-1)", "(DAEMON-5)");
         d.specs.push(("docs/specs/other.md".to_string(), other));
         let found = problems(&d);
         assert_found(
@@ -972,71 +738,8 @@ As a Developer, I want a daemon.
 
     #[test]
     fn requirement_without_check_is_reported() {
-        let spec = SPEC_OK.replace("  Check: review of task 1.1.\n", "");
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
+        let spec = SPEC_OK.replace("  Check: inspection, in the review of #5.\n", "");
+        let found = problems(&docs(&spec, DESIGN_OK, OVERVIEW_OK));
         assert_found(&found, "DAEMON-3 has no Check: or Test: line");
-    }
-
-    #[test]
-    fn test_line_stands_in_for_check() {
-        let spec = SPEC_OK.replace(
-            "  Check: review of task 1.1.\n",
-            "  Test: `daemon::tests::logs`\n",
-        );
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
-        assert!(found.is_empty(), "{found:?}");
-    }
-
-    #[test]
-    fn check_missing_a_validating_property_is_reported() {
-        let spec = SPEC_OK.replacen(
-            "Check: the property test `daemon_runs`.",
-            "Check: review of task 1.1.",
-            1,
-        );
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "but property tests {\"daemon_runs\"} validate it");
-    }
-
-    #[test]
-    fn check_naming_a_task_that_does_not_cite_it_is_reported() {
-        let spec = SPEC_OK.replace("Check: review of task 1.1.", "Check: review of task 1.2.");
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "names task 1.2, which does not cite DAEMON-3");
-    }
-
-    #[test]
-    fn check_without_property_or_task_is_reported() {
-        let spec = SPEC_OK.replace("Check: review of task 1.1.", "Check: by hand.");
-        let found = problems(&docs(&spec, DESIGN_OK, TASKS_OK, OVERVIEW_OK));
-        assert_found(&found, "must name the tasks that cite it");
-    }
-
-    #[test]
-    fn dependency_on_later_milestone_is_reported() {
-        let tasks = TASKS_OK.replace("  - Depends on: nothing", "  - Depends on: 3");
-        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
-        assert_found(&found, "from a later milestone");
-    }
-
-    #[test]
-    fn dependency_on_retired_group_is_reported() {
-        let tasks = TASKS_OK.replace("  - Depends on: 1\n", "  - Depends on: 1, 2\n");
-        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
-        assert_found(&found, "retired group 2");
-    }
-
-    #[test]
-    fn missing_depends_line_is_reported() {
-        let tasks = TASKS_OK.replace("  - Depends on: 1\n", "");
-        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
-        assert_found(&found, "no \"Depends on:\" line");
-    }
-
-    #[test]
-    fn dependency_notes_in_parentheses_are_ignored() {
-        let tasks = TASKS_OK.replace("  - Depends on: 1\n", "  - Depends on: 1 (3.1–3.4)\n");
-        let found = problems(&docs(SPEC_OK, DESIGN_OK, &tasks, OVERVIEW_OK));
-        assert!(found.is_empty(), "{found:?}");
     }
 }

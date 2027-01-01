@@ -11,7 +11,10 @@ A change to behavior starts as a change to the documents, and code follows.
 2. [docs/decisions/](docs/decisions/) records each design decision, one file per topic. A changed decision is rewritten in place, with a dated History line, after the maintainer approves it in the issue.
 3. [docs/overview.md](docs/overview.md), [docs/roadmap.md](docs/roadmap.md), and [docs/threat-model.md](docs/threat-model.md) describe what Hexward is, when each capability ships, and what it protects.
 4. [docs/experience.md](docs/experience.md) governs every user-facing string and interaction.
-5. [docs/specs/](docs/specs/README.md), [docs/design/](docs/design/README.md), and [docs/tasks.md](docs/tasks.md) are the build spec, derived from the above.
+5. [docs/specs/](docs/specs/README.md) and [docs/design/](docs/design/README.md) are the build spec, derived from the above.
+
+The work that builds the spec is in GitHub issues, one [milestone](https://github.com/vixygrey/hexward-mcp/milestones) per roadmap milestone.
+An issue waits only on issues in its own or an earlier milestone.
 
 When a change touches a decision or a capability, update the source document and every derived document in the same pull request, so they never drift apart.
 
@@ -47,17 +50,18 @@ Everyone who takes part follows [The Rede](CODE_OF_CONDUCT.md), the project's co
 Continuous integration runs `cargo fmt`, `cargo clippy`, and `cargo test` on Linux, and `cargo xtask check`, which verifies that:
 
 - every capability F01–F37 that is not retired appears in at least one spec;
-- every requirement is covered by at least one task, and its `Check:` names the property tests that validate it, or the tasks that cite it;
+- every requirement has a `Test:`, or a `Check:` that names the issue whose work shows it;
 - each spec's IDs share one prefix and ascend without repeats;
-- every property test has exactly one task, and every requirement its `_Validates:_` line lists exists;
-- no task group or crate depends on one from a later milestone, and the crates match the design's workspace table;
+- every property test a `Check:` names carries the one issue that writes it, the same in every `Check:`;
+- no document names a task by its number, since `docs/tasks.md` is retired;
+- no crate depends on one from a later milestone, and the crates match the design's workspace table;
 - every requirement reference, and every relative link and heading anchor, points to something that exists;
 - every Markdown file passes the rules in `.markdownlint.jsonc`, checked with rumdl. Install it once with `cargo install rumdl --locked --version 0.4.3`.
 
-Whether a requirement's wording relies on a later milestone's component is checked in review.
+Whether a requirement's wording, or an issue's work, relies on a later milestone's component is checked in review.
 Run `cargo xtask check` before opening a pull request.
 
 ## Tests
 
-The property tests in [docs/tasks.md](docs/tasks.md) are mandatory and implemented with `proptest`.
+The property tests the specs name are mandatory and implemented with `proptest`.
 A milestone is not complete until all of its property tests pass.

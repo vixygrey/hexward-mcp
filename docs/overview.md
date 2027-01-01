@@ -137,7 +137,7 @@ See [roadmap.md](roadmap.md).
 ### Deliberately out of scope
 
 An agent loop, model calls of any kind, provider adapters, a chat interface, sandboxes, web access, memory, skills, embeddings and vector search, and any hosted service.
-Some are candidates after the MLP if the benchmark shows a need; see [open-questions.md](open-questions.md).
+Some are candidates after the MLP if the benchmark shows a need; see [Beyond the MLP](roadmap.md#beyond-the-mlp) and [#264](https://github.com/vixygrey/hexward-mcp/issues/264).
 
 ## 4. The MCP tool surface
 

@@ -26,7 +26,9 @@ pub fn check(root: &Path) -> Result<Vec<Finding>, XtaskError> {
     Ok(findings)
 }
 
-fn collect_markdown(dir: &Path, files: &mut Vec<PathBuf>) -> Result<(), XtaskError> {
+/// Adds every Markdown file under `dir` to `files`, skipping directories that never hold
+/// documentation.
+pub fn collect_markdown(dir: &Path, files: &mut Vec<PathBuf>) -> Result<(), XtaskError> {
     let entries = std::fs::read_dir(dir).map_err(|source| XtaskError::Read {
         path: dir.to_path_buf(),
         source,

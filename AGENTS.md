@@ -21,7 +21,7 @@ It plugs into existing agent hosts; it is **not** an agent harness ([library-and
 | Scope or milestones | [docs/roadmap.md](docs/roadmap.md) |
 | Any user-facing text, CLI output, or tool result wording | [docs/experience.md](docs/experience.md) (normative), the [identity rules](docs/identity-rules.md) shared with Malefica, with the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules), and the [brand guide](.assets/BRAND.md) |
 | Security or privacy behavior | [docs/threat-model.md](docs/threat-model.md) |
-| Requirements, design, or tasks | All three, together: [specs](docs/specs/README.md), [design](docs/design/README.md), and [tasks](docs/tasks.md), and Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) |
+| Requirements or design | Both, together: [specs](docs/specs/README.md) and [design](docs/design/README.md), and Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) |
 | Terminology | [docs/glossary.md](docs/glossary.md) |
 
 ## Document hierarchy and the spec-first rule
@@ -32,7 +32,8 @@ Documents are layered; derived documents must never contradict their sources.
 2. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, recorded only above the threshold in Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md).
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
 3. `docs/overview.md`, `docs/roadmap.md`, `docs/experience.md`, `docs/threat-model.md`: what and when.
-4. `docs/specs/<spec>.md` → `docs/design/` → `docs/tasks.md`: the build spec.
+4. `docs/specs/<spec>.md` → `docs/design/`: the build spec.
+   The work that builds it is in GitHub issues, one [milestone](https://github.com/vixygrey/hexward-mcp/milestones) per roadmap milestone.
 
 Behavior changes start in the documents. Code follows.
 When you change a source document, update every derived document **in the same change**.
@@ -44,19 +45,21 @@ These identifiers link the documents. Keep them consistent.
 - **Capabilities:** `F01`–`F37` in the overview. Every capability that is not retired appears in at least one spec's `**Capabilities:**` line.
 - **Retired identifiers:** a retired capability keeps its number with a *Retired* note. A removed requirement leaves a gap in its spec's IDs. No number or ID is ever reused.
 - **Milestones:** `M0` Salt, `M1` Ward, `M2` Veil (MVP), `M3` Augury, `M4` Coven, `M5` Bloom (MLP).
-- **Requirements:** one file per spec in `docs/specs/`, each requirement an EARS criterion in sentence case (`When, While, or If …, the <subject> MUST, SHOULD, or MAY …`, or `The <subject> MUST …`) with an ID in the spec's prefix, such as `ANCHOR-4`, and a `Check:` or `Test:` line. Cite a requirement by its ID. A `Check:` names every property test that validates the requirement, or, when none does, the tasks that cite it. The Former IDs table in [docs/specs/](docs/specs/README.md#former-ids) maps the old `N.M` numbers.
+- **Requirements:** one file per spec in `docs/specs/`, each requirement an EARS criterion in sentence case (`When, While, or If …, the <subject> MUST, SHOULD, or MAY …`, or `The <subject> MUST …`) with an ID in the spec's prefix, such as `ANCHOR-4`, and a `Check:` or `Test:` line. Cite a requirement by its ID. A `Test:` names the test that shows the requirement; otherwise a `Check:` starts with its method and names the issue whose work shows it, as `Check: inspection, in the review of #N.`, or, in an anchored spec, `` Check: inspection, until the property test `name` in #N passes. `` The Former IDs table in [docs/specs/](docs/specs/README.md#former-ids) maps the old `N.M` numbers.
 - **Components:** names such as `Edit_Engine` and `Ledger` are defined in [docs/glossary.md](docs/glossary.md); use them exactly.
-- **Property tests:** each is one task in `docs/tasks.md`, `Property test: \`test_name\``, with a `_Validates: ANCHOR-1, …_` line; the requirements it validates name it in their `Check:` or `Test:` line.
-- **Tasks:** each leaf task ends with `_Requirements: …_`.
+- **Property tests:** each has one issue, `` writ: property test `test_name` ``, whose Requirements field lists the requirements it validates; those requirements name it in their `Test:` line, or, in an anchored spec until it exists, in their `Check:` with that issue.
+  Every property-test issue is mandatory: a milestone is complete only when all of its property tests pass.
+- **Issues:** each issue for planned work lists the requirements it meets, the milestone it belongs to, and the issues it waits on.
+  A pull request that builds part of an anchored spec turns each `Check:` its tests now satisfy into a `Test:` naming the test, in the same pull request.
 - **Decisions:** cite a record by its topic, with a relative link, such as [gate-pipeline](docs/decisions/gate-pipeline.md). The former `ADR-NNNN` numbers resolve through the Former numbers table in [docs/decisions/](docs/decisions/README.md#former-numbers).
 
 Invariants to preserve on every change:
 
-- every requirement is covered by at least one task;
-- every requirement's `Check:` names the property tests that validate it, or the tasks that cite it;
-- every property test has exactly one task, validating requirements that exist;
+- every requirement has a `Test:`, or a `Check:` that names an issue;
+- every `Check:` that names a property test not yet written names the same issue for it;
+- no document names a task by its number, since `docs/tasks.md` is retired;
 - every requirement reference points to something that exists;
-- no requirement or task depends on a component from a later milestone;
+- no requirement or issue depends on a component from a later milestone;
 - an anchored spec changes in the same pull request as its `paths`;
 - requirement IDs are never renumbered or reused; append new ones.
 
@@ -78,7 +81,7 @@ cargo xtask check
 cargo test --workspace --all-targets --locked -- --list | hedgewitch tend --tests - --base origin/main
 ```
 
-`cargo xtask check` enforces the invariants above except one: whether a requirement's wording relies on a later milestone's component is checked in review.
+`cargo xtask check` enforces the invariants above except one: whether a requirement or an issue relies on a later milestone's component is checked in review.
 Its Markdown lint runs rumdl with the rules in `.markdownlint.jsonc`, so it needs rumdl at the version CI pins: `cargo install rumdl --locked --version 0.4.3`.
 `cargo xtask check markdown` runs the lint alone, and `rumdl fmt <file>` fixes most of what it reports.
 CI runs `cargo xtask check` on every pull request.
@@ -111,7 +114,7 @@ CI runs the same commands on Linux on every pull request and every push to `main
 
 - Rust 2024 edition. `rust-toolchain.toml` pins the Rust release Hexward builds with, and Dependabot moves it to each new stable release. `Cargo.toml`'s `rust-version` is the oldest Rust Hexward supports; raise it only when the code needs a newer release.
 - Crates depend downward only; a feature crate must not depend on one first delivered in a later milestone. Only the composition crates named in the design may, and later features plug in through traits (see the workspace layout in `docs/design/`).
-- Each property-test task is one `proptest` test with the name the task gives (for example `served_positions_stay_true_after_edits`), with at least 256 cases. Property tests are mandatory.
+- Each property test is one `proptest` test with the name its requirements and its issue give (for example `served_positions_stay_true_after_edits`), with at least 256 cases. Property tests are mandatory.
 - Run blocking SQLite calls off the async runtime.
 - Every error is typed and carries what happened, why, and what to do next.
 - No `unwrap()` or `expect()` outside tests, except for invariants documented in a comment.
@@ -264,5 +267,5 @@ Say what the command will do and wait for a yes; approval for one command never 
 ## When you're unsure
 
 - If a request conflicts with an accepted decision, stop and say so instead of quietly diverging.
-- If the specs are ambiguous, record the question in [docs/open-questions.md](docs/open-questions.md) with how it will be answered, and pick the most conservative reading.
+- If the specs are ambiguous, file a Petition that states the question and how it will be answered, and pick the most conservative reading.
 - Prefer a smaller, complete change over a larger, partial one, but never a smaller incorrect one.
